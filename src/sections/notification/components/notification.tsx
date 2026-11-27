@@ -3,7 +3,7 @@ import { useState } from "react"
 import NotificationPopup from "./notification-popup"
 import { AnimatePresence, motion } from "framer-motion"
 
-const Notification = () => {
+const Notification = ({ onViewAll }: { onViewAll?: () => void }) => {
     const [open, setOpen] = useState(false)
 
     return (
@@ -26,7 +26,7 @@ const Notification = () => {
                         transition={{ duration: 0.2 }}
                         className="absolute right-0 z-50"
                     >
-                        <NotificationPopup />
+                        <NotificationPopup onViewAll={onViewAll ? () => { setOpen(false); onViewAll(); } : undefined} />
                     </motion.div>
                 )}
             </AnimatePresence>

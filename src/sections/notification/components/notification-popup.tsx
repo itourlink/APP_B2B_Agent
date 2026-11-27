@@ -16,7 +16,7 @@ import {
 import { Calendar } from "lucide-react";
 import { useState } from "react";
 
-const NotificationPopup = () => {
+const NotificationPopup = ({ onViewAll }: { onViewAll?: () => void }) => {
   const { t } = useTranslate("noti")
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -57,7 +57,11 @@ const NotificationPopup = () => {
             queryKey: [QUERY_KEYS.USER.LIST_AGENT_NOTIFY],
           });
 
-          router.push(`${paths.shop.notification.list}?company=${company}`);
+          if (onViewAll) {
+            onViewAll();
+          } else {
+            router.push(`${paths.shop.notification.list}?company=${company}`);
+          }
         },
       },
     );
@@ -140,7 +144,7 @@ const NotificationPopup = () => {
           </div>
 
           <button
-            onClick={() => router.push(`${paths.shop.notification.list}?company=${company}`)}
+            onClick={() => onViewAll ? onViewAll() : router.push(`${paths.shop.notification.list}?company=${company}`)}
             className="cursor-pointer p-2 border-t border-gray-50 mt-1 w-full py-2 text-[12px] text-gray-500 hover:text-[#004b91] hover:bg-gray-50 rounded-lg transition-colors font-medium"
           >
             {t("viewAllNotifications")}

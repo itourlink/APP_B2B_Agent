@@ -19,6 +19,7 @@ interface Props {
   isOverflowHidden?: boolean;
   lang?: boolean;
   logout?: boolean;
+  headerActions?: React.ReactNode;
   className?: string;
   footer?: React.ReactNode;
   bodyClassName?: string;
@@ -37,6 +38,7 @@ const PanelPopup = ({
   footer,
   lang,
   logout,
+  headerActions,
   bodyClassName,
 }: Props) => {
 
@@ -107,7 +109,7 @@ const PanelPopup = ({
                   className
                 )}
               >
-                <div className="flex shrink-0 items-start justify-between gap-4 border-b border-gray-200 bg-white px-5 py-4 md:px-6">
+                <div className="relative z-10 flex shrink-0 items-start justify-between gap-4 border-b border-gray-200 bg-white px-5 py-4 md:px-6">
                   <div className="flex min-w-0 items-start gap-3">
                     {onBack && !hideBack && (
                       <button
@@ -137,6 +139,7 @@ const PanelPopup = ({
 
 
                   <div className="flex items-center gap-2">
+                    {headerActions}
                     {onClose && (
                       <button
                         type="button"

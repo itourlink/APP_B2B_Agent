@@ -9,12 +9,20 @@ import { paths } from "@/routes/paths";
 import { useCompanyOwnerListInfo } from "@/hooks/actions/useCompanyOwnerInfo";
 import PanelPopup from "@/components/popup/panel-popup";
 import { useTranslate } from "@/locales";
+import AgentCompanyView from "@/sections/agent-company/agent-company-view";
+import CartIcon from "@/sections/cart/components/cart-icon";
+import CartView from "@/sections/cart/cart-view";
+import Notification from "@/sections/notification/components/notification";
+import NotificationView from "@/sections/notification/notification-view";
 
 const AgentView = () => {
 
-    console.log("ssssssssssssssssssssssssssssss")
     const router = useRouter();
     const { t } = useTranslate("agent");
+    const { t: tHeader } = useTranslate("header");
+    const { t: tCart } = useTranslate("cart");
+    const { t: tNoti } = useTranslate("noti");
+    const [activeView, setActiveView] = useState<"agent" | "agentHost" | "cart" | "noti">("agent");
     const IS_DEMO_SINGLE_DATA = false;
 
     const [filters, setFilters] = useState({
@@ -174,14 +182,47 @@ const AgentView = () => {
         },
     ];
 
+    const titleMap = {
+        agent: t("agentList"),
+        agentHost: t("supplierList"),
+        cart: tCart("cart"),
+        noti: tNoti("yourNotifications"),
+    };
+
     return (
         <PanelPopup
-            title={t("agentList")}
+            title={titleMap[activeView]}
             open={true}
+            onBack={activeView !== "agent" ? () => setActiveView("agent") : undefined}
             className="w-[90vw] max-w-none"
+            bodyClassName={
+                activeView !== "agent"
+                    ? "bg-slate-50 [&_h1]:hidden [&>div]:!min-h-0 [&>div]:!max-w-none [&>div]:!py-0 [&>div]:!mt-0 [&>div>div]:!max-w-none [&>div>div]:!py-0 [&>div>div]:!px-0 [&>div>.mb-8]:hidden [&>div>div>.mb-8]:!mb-3"
+                    : ""
+            }
             lang={true}
             logout={true}
+            headerActions={
+                <>
+                    <CartIcon onClick={() => setActiveView("cart")} />
+                    <Notification onViewAll={() => setActiveView("noti")} />
+                    <button
+                        onClick={() => setActiveView(activeView === "agentHost" ? "agent" : "agentHost")}
+                        className={`cursor-pointer h-10 rounded-lg border px-3 py-2 text-[14px] font-medium transition-all duration-200 active:scale-95 ${
+                            activeView === "agentHost"
+                                ? "border-[#2566b0] bg-blue-50 text-[#2566b0]"
+                                : "border-[rgba(64,64,64,0.5)] text-gray-700 hover:text-[#2566b0] hover:bg-blue-50"
+                        }`}
+                    >
+                        {tHeader("listAgentHost")}
+                    </button>
+                </>
+            }
         >
+            {activeView === "agentHost" && <AgentCompanyView />}
+            {activeView === "cart" && <CartView />}
+            {activeView === "noti" && <NotificationView />}
+            {activeView === "agent" && (
             <div>
                 <div
                     className="flex items-end gap-3"
@@ -237,8 +278,8 @@ const AgentView = () => {
                     )}
                 </div>
             </div>
+            )}
         </PanelPopup>
-
     );
 };
 
