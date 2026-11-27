@@ -45,5 +45,11 @@
     "logo": "Logo",
     "logoutMessage": "Bạn có chắc chắn muốn đăng xuất khỏi tài khoản của mình không?",
     "cancel": "Hủy",
-    "logout": "Đăng xuất"
+    "logout": "Đăng xuất",
+    "confirm": "Xác nhận",
+    "sending": "Đang gửi...",
+    "confirmSendRequestTitle": "Xác nhận gửi liên kết",
+    "confirmSendRequestMessage": "Bạn có chắc chắn muốn gửi yêu cầu liên kết đại lý đến công ty này không?",
+    "sendRequestSuccess": "Gửi yêu cầu liên kết thành công",
+    "sendRequestFailed": "Gửi yêu cầu liên kết thất bại"
 }

@@ -45,5 +45,11 @@
     "logo": "Logo",
     "logoutMessage": "Are you sure you want to sign out of your account?",
     "cancel": "Cancel",
-    "logout": "Log Out"
+    "logout": "Log Out",
+    "confirm": "Confirm",
+    "sending": "Sending...",
+    "confirmSendRequestTitle": "Confirm Link Request",
+    "confirmSendRequestMessage": "Are you sure you want to send an agent link request to this company?",
+    "sendRequestSuccess": "Link request sent successfully",
+    "sendRequestFailed": "Failed to send link request"
 }

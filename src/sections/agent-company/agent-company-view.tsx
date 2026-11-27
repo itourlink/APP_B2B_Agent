@@ -1,4 +1,14 @@
-import { useListAgentHost } from "@/hooks/actions/useCompanyOwner";
+import {
+  addAgentHostToAgent,
+  fetchGetEmailSendRequestLinkAgentHost,
+  useListAgentHost,
+} from "@/hooks/actions/useCompanyOwner";
+import { fetchGetSendEmail } from "@/hooks/actions/useBooking";
+import { useUser } from "@/hooks/actions/useAuth";
+import { QUERY_KEYS } from "@/hooks/actions/query-keys";
+import PanelPopup from "@/components/popup/panel-popup";
+import { useToastStore } from "@/zustand/useToastStore";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { getUrlImage } from "@/utils/format-image";
 import { isValidValue } from "@/utils/utilts";
 import { FileCheck } from "lucide-react";
@@ -33,6 +43,76 @@ type TempFiltersType = {
 
 const AgentCompanyView = () => {
   const { t } = useTranslate("agent");
+  const { user } = useUser();
+  const queryClient = useQueryClient();
+  const { showToast } = useToastStore();
+  const [confirmCompany, setConfirmCompany] = useState<any>(null);
+  const [isSending, setIsSending] = useState(false);
+
+  const { mutateAsync: addAgentHostApi } = useMutation({
+    mutationFn: addAgentHostToAgent,
+  });
+  const { mutateAsync: getEmailReqApi } = useMutation({
+    mutationFn: fetchGetEmailSendRequestLinkAgentHost,
+  });
+  const { mutateAsync: sendEmailApi } = useMutation({
+    mutationFn: fetchGetSendEmail,
+  });
+
+  const handleConfirmSendRequest = async () => {
+    if (!confirmCompany || isSending) return;
+    setIsSending(true);
+    try {
+      const ownerGUID = confirmCompany?.strCompanyGUID;
+
+      await addAgentHostApi({
+        strUserGUID: user?.strUserGUID,
+        strCompanyPartnerGUID: user?.strCompanyGUID,
+        strCompanyOwnerGUID: ownerGUID,
+      });
+
+      try {
+        const resEmail = await getEmailReqApi({
+          strUserGUID: user?.strUserGUID,
+          strCompanyOwnerGUID: ownerGUID,
+          strCompanyPartnerGUID: user?.strCompanyGUID,
+          intLangID: user?.intLangID ?? 18,
+        });
+
+        const emailData = resEmail?.[0]?.[0] ?? resEmail?.[0] ?? resEmail;
+
+        if (emailData?.strEmailsSendTo) {
+          await sendEmailApi({
+            strUserGUID: "",
+            strEmailsSendTo: emailData.strEmailsSendTo || null,
+            strEmailsCC: emailData.strEmailsCC || null,
+            strEmailsBCC: emailData.strEmailsBCC || null,
+            strAttachments: null,
+            strSubject:
+              emailData.strEmailTemplateSubject || emailData.strSubject || null,
+            IsBodyHtml: true,
+            strBody:
+              emailData.strEmailTemplateContent || emailData.strBody || null,
+            intEmailConfigID: null,
+          });
+        }
+      } catch (emailErr) {
+        console.error("Send email request link agent host error:", emailErr);
+      }
+
+      await queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.COMPANY_OWNER.LIST_COMPANY_DES_DAY],
+      });
+
+      showToast("success", t("sendRequestSuccess"));
+      setConfirmCompany(null);
+    } catch (err) {
+      console.error("AddAgentHostToAgent error:", err);
+      showToast("error", t("sendRequestFailed"));
+    } finally {
+      setIsSending(false);
+    }
+  };
 
   const { ctData: cityData = [] } = useListCity({
     strTableName: "MC04",
@@ -423,9 +503,13 @@ const AgentCompanyView = () => {
                           {t("pendingApproval")}
                         </span>
                       ) : (
-                        <span className="cursor-pointer inline-block text-slate-200 bg-[#2566b0] hover:bg-slate-50 hover:border hover:border-slate-400 hover:text-[#2566b0] px-3 py-1 rounded text-xs">
+                        <button
+                          type="button"
+                          onClick={() => setConfirmCompany(company)}
+                          className="cursor-pointer inline-block text-slate-200 bg-[#2566b0] hover:bg-slate-50 hover:border hover:border-slate-400 hover:text-[#2566b0] px-3 py-1 rounded text-xs"
+                        >
                           {t("sendRequest")}
-                        </span>
+                        </button>
                       )}
                     </div>
                   </div>
@@ -434,6 +518,44 @@ const AgentCompanyView = () => {
             })}
         </div>
       </div>
+
+      <PanelPopup
+        open={!!confirmCompany}
+        onClose={() => !isSending && setConfirmCompany(null)}
+        title={t("confirmSendRequestTitle")}
+        className="w-[420px]"
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-gray-600 leading-relaxed">
+            {t("confirmSendRequestMessage")}
+          </p>
+          {confirmCompany?.strCompanyName && (
+            <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-sm font-semibold text-[#004b91]">
+              {confirmCompany.strCompanyName}
+            </div>
+          )}
+
+          <div className="mt-6 flex justify-end gap-3">
+            <button
+              type="button"
+              disabled={isSending}
+              onClick={() => setConfirmCompany(null)}
+              className="cursor-pointer rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            >
+              {t("cancel")}
+            </button>
+
+            <button
+              type="button"
+              disabled={isSending}
+              onClick={handleConfirmSendRequest}
+              className="cursor-pointer rounded-lg bg-[#004b91] px-4 py-2 text-sm font-medium text-white hover:bg-[#003566] disabled:opacity-50"
+            >
+              {isSending ? t("sending") : t("confirm")}
+            </button>
+          </div>
+        </div>
+      </PanelPopup>
     </div>
   );
 };

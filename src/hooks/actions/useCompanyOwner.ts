@@ -139,6 +139,25 @@ export const useCompanyDes = (filters?: {
 
 
 
+export const addAgentHostToAgent = async (body: {
+    strUserGUID?: string | null;
+    strCompanyPartnerGUID?: string | null;
+    strCompanyOwnerGUID?: string | null;
+}) => {
+    const res = await apiClient.post("user/AddAgentHostToAgent", body);
+    return res.data;
+};
+
+export const fetchGetEmailSendRequestLinkAgentHost = async (body: {
+    strUserGUID?: string | null;
+    strCompanyOwnerGUID?: string | null;
+    strCompanyPartnerGUID?: string | null;
+    intLangID?: number | null;
+}) => {
+    const res = await apiClient.post("public/GetEmailSendRequestLinkAgentHost", body);
+    return res.data;
+};
+
 const fetchListAgentHost = async (body: any) => {
     const res = await apiClient.post("user/GetListAgentHostNoAddByAgent", body);
     return res.data;
