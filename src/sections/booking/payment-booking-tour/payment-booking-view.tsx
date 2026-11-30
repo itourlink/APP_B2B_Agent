@@ -6,7 +6,8 @@ import { statusTabMap, TITLES_OPTIONS } from "@/utils/option-data";
 import { useMutation } from "@tanstack/react-query";
 import { z } from "zod";
 import React, { useEffect, useMemo, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { paths } from "@/routes/paths";
 import PaymentCountdown from "../components/payment-countdown";
 import { getFlagClass, isValidValue } from "@/utils/utilts";
 import BookingPopup from "../components/booking-popup";
@@ -29,6 +30,7 @@ const PaymentBookingView: React.FC = () => {
 
   const { setGlobalLoading } = useGlobalLoading();
   const location = useLocation();
+  const navigate = useNavigate();
   const item = location?.state?.item;
   const price = location?.state?.price;
   const payloadItem = location.state?.payload;
@@ -485,6 +487,17 @@ console.log("🔴 ĐANG CHẠY FILE 2 - payment-booking-view.tsx (cấp ngoài)"
           // Luôn đá trang, kể cả email/TMS lỗi
           bookingTab?.location.replace(
             `https://myagentmember.itourlink.com/service?activeTab=${activeTab}`,
+          );
+
+          navigate(
+            {
+              pathname: paths.shop.tour.detail,
+              search: location.search,
+            },
+            {
+              replace: true,
+              state: { item },
+            },
           );
         },
 
