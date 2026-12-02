@@ -31,6 +31,7 @@ import { normalizeDestinationDisplay } from "@/utils/normalize-destination-displ
 type TourDay = {
   No: number;
   strTourDayGUID?: string;
+  strDayTitleAndMeals?: string | null;
   strDayContent?: string | null;
 };
 
@@ -79,11 +80,15 @@ const TourDetail = () => {
     strLocationCode: null,
   };
 
-  const filters3 = {
-    strTourGUID: item?.item?.strTourGUID,
-  };
-
   const { tdData, tdLoading, tdError } = useDetailTour(filters);
+
+  const ListData = tdData?.[0]?.[0] || {};
+  const sourceTourGUID =
+    item?.item?.strTourGUID || ListData?.strTourGUID;
+
+  const filters3 = {
+    strTourGUID: sourceTourGUID,
+  };
 
   const { tdpData, tdpLoading, tdpError } = useListTourPublish(filters2);
 
@@ -121,9 +126,6 @@ const TourDetail = () => {
     }
   };
 
-  const ListData = tdData?.[0]?.[0] || {};
-  const sourceTourGUID =
-    item?.item?.strTourGUID || ListData?.strTourGUID;
   const bookingItem = {
     ...item?.item,
     ...ListData,
@@ -377,8 +379,10 @@ const TourDetail = () => {
               transition-colors
             "
                     >
-                      <div
-                        className="
+                      <div className="flex items-center gap-4 text-left">
+                        <div
+                          className="
+    shrink-0
     inline-flex
     items-center
     rounded-r-full
@@ -389,8 +393,19 @@ const TourDetail = () => {
     font-medium
     text-[#2566b0]
   "
-                      >
-                        {t("day")} {tdd?.No}
+                        >
+                          {t("day")} {tdd?.No}
+                        </div>
+
+                        {tdd?.strDayTitleAndMeals?.trim() && (
+                          <span
+                            className={`text-sm font-semibold ${
+                              isOpen ? "text-[#2566b0]" : "text-slate-800"
+                            }`}
+                          >
+                            {tdd.strDayTitleAndMeals}
+                          </span>
+                        )}
                       </div>
 
                       {isOpen ? (

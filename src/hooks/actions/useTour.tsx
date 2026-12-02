@@ -208,7 +208,7 @@ export const useListTourDay = (filters?: { strTourGUID?: string }) => {
                 strOrder: null,
                 tblsReturn: "[0][2]",
             }),
-        enabled: !!user,
+        enabled: !!user && !!strTourGUID,
         placeholderData: keepPreviousData,
         refetchOnWindowFocus: false,
     });
