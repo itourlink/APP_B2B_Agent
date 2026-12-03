@@ -1,4 +1,4 @@
-import { useTranslate } from "@/locales";
+﻿import { useTranslate } from "@/locales";
 import { getUrlImage } from "@/utils/format-image";
 import { fCurrency } from "@/utils/format-number";
 import { isValidValue } from "@/utils/utilts";
@@ -8,7 +8,7 @@ import { useListCurrency } from "@/components/currency/useListCurrency";
 // import { useRouter } from "@/routes/hooks/use-router";
 import { useNavigate } from "react-router-dom";
 import { normalizeDestinationDisplay } from "@/utils/normalize-destination-display";
-import { getTourType } from "@/utils/tour-type";
+import { getTourTypeLabel } from "@/utils/tour-type";
 
 export const TourCard = ({ tour }: any) => {
     const { t } = useTranslate("tour");
@@ -16,13 +16,7 @@ export const TourCard = ({ tour }: any) => {
     // const router = useRouter()
     const navigate = useNavigate()
     const { selectedCurrency } = useListCurrency()
-    const tourType = getTourType(tour);
-    const tourTypeLabel =
-        tourType === "fixed"
-            ? t("fixedTour")
-            : tourType === "package"
-                ? `${t("packageTour")} - FIT`
-                : `${t("dailyTour")} - FIT`;
+    const tourTypeLabel = getTourTypeLabel(tour, t);
 
     return (
         <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col h-full">

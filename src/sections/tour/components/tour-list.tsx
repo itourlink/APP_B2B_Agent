@@ -10,7 +10,7 @@ import { useListCurrency } from '@/components/currency/useListCurrency';
 import { fCurrency } from '@/utils/format-number';
 import Pagination from '@/components/pagination/pagination';
 import { normalizeDestinationDisplay } from '@/utils/normalize-destination-display';
-import { getTourType } from '@/utils/tour-type';
+import { getTourTypeLabel } from '@/utils/tour-type';
 
 const TourList = () => {
     const { t } = useTranslate("tour")
@@ -213,13 +213,7 @@ const TourItem = ({ tour, viewMode }: TourItemProps) => {
     const { t } = useTranslate("tour");
     const router = useRouter();
     const { selectedCurrency } = useListCurrency()
-    const tourType = getTourType(tour);
-    const tourTypeLabel =
-        tourType === "fixed"
-            ? t("fixedTour")
-            : tourType === "package"
-                ? `${t("packageTour")} - FIT`
-                : `${t("dailyTour")} - FIT`;
+    const tourTypeLabel = getTourTypeLabel(tour, t);
 
     const isGrid = viewMode === "grid";
     const price = fCurrency(

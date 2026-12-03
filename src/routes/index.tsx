@@ -32,6 +32,7 @@ const PaymentBookingPage = lazy(() => import("@/pages/booking/payment-booking"))
 const PaymentBookingCartPage = lazy(() => import("@/pages/booking/payment-booking-cart"));
 const PaymentBookingHotelPage = lazy(() => import("@/pages/booking/payment-booking-hotel"));
 const AgentPage = lazy(() => import("@/pages/content/agent"));
+const ProfilePage = lazy(() => import("@/pages/content/profile"));
 const AgentHostPage = lazy(() => import("@/pages/overlay/agent-host"));
 const TariffPage = lazy(() => import("@/pages/tariff/list"));
 
@@ -83,6 +84,10 @@ export function Router() {
             {
               path: paths.content.agent,
               element: <AgentPage />,
+            },
+            {
+              path: paths.content.profile,
+              element: <ProfilePage />,
             },
 
           ],

@@ -6,8 +6,11 @@ import { CONFIG } from "@/config-global";
 import { truncateEmail, truncateText } from "@/utils/format-number";
 import { isValidValue } from "@/utils/utilts";
 import { useTranslate } from "@/locales";
+import { useRouter } from "@/routes/hooks/use-router";
+import { paths } from "@/routes/paths";
 
 const AuthUserInfo = () => {
+  const router = useRouter();
   const { user, userLoading } = useUser();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -79,8 +82,8 @@ const AuthUserInfo = () => {
           <div className="mt-2">
             <button
               onClick={() => {
-                // router.push(paths.content.info);
-                window.open("https://myagentmember.itourlink.com", "_blank");
+                setIsOpen(false);
+                router.push(paths.content.profile);
               }}
               className="cursor-pointer w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 transition-colors text-sm"
             >

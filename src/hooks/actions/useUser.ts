@@ -256,6 +256,17 @@ export const useCheckMemberPassword = async (body: any) => {
     );
     return res.data;
 };
+export const updMemberPassword = async (body: {
+    strMemberGUID: string;
+    strOldPassword: string;
+    strNewPassword: string;
+}) => {
+    const res = await apiClient.post(
+        "user/UpdMemberPassword",
+        body
+    );
+    return res.data;
+};
 export const useUpdCompanyInfo = async (body: any) => {
     const res = await apiClient.post(
         "user/UpdCompanyInfo",

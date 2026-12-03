@@ -82,6 +82,7 @@ export const paths = {
   content: {
     agent: "/agent",
     agentHost: "/agent-host",
+    profile: "/profile",
   },
 
   overlay: {

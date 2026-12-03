@@ -31,7 +31,7 @@ import { normalizeDestinationDisplay } from "@/utils/normalize-destination-displ
 type TourDay = {
   No: number;
   strTourDayGUID?: string;
-  strDayTitleAndMeals?: string | null;
+  strDayTitleAndMeals?: string | Record<string, never> | null;
   strDayContent?: string | null;
 };
 
@@ -397,7 +397,8 @@ const TourDetail = () => {
                           {t("day")} {tdd?.No}
                         </div>
 
-                        {tdd?.strDayTitleAndMeals?.trim() && (
+                        {typeof tdd?.strDayTitleAndMeals === "string" &&
+                          tdd.strDayTitleAndMeals.trim() && (
                           <span
                             className={`text-sm font-semibold ${
                               isOpen ? "text-[#2566b0]" : "text-slate-800"
@@ -542,7 +543,8 @@ const TourDetail = () => {
 
               <ErrorBlock />
             </div>
-          ) : ListData?.strTermAndCondition?.trim() ? (
+          ) : typeof ListData?.strTermAndCondition === "string" &&
+            ListData.strTermAndCondition.trim() ? (
             <div className="space-y-4">
               <button
                 type="button"

@@ -1,4 +1,4 @@
-import { useRouter } from "@/routes/hooks/use-router";
+﻿import { useRouter } from "@/routes/hooks/use-router";
 import { paths } from "@/routes/paths";
 import { getUrlImage } from "@/utils/format-image";
 import { fCurrency } from "@/utils/format-number";
@@ -7,7 +7,7 @@ import { Clock, Flag, MapPin, Star } from "lucide-react";
 import { useTranslate } from "@/locales";
 import { useListCurrency } from "@/components/currency/useListCurrency";
 import { normalizeDestinationDisplay } from "@/utils/normalize-destination-display";
-import { getTourType } from "@/utils/tour-type";
+import { getTourTypeLabel } from "@/utils/tour-type";
 
 const TOUR_DEFAULT_IMAGE = "/image/tour.png";
 
@@ -15,13 +15,7 @@ export const TourListCard = ({ tour }: any) => {
     const router = useRouter();
     const { t } = useTranslate("search");
     const { selectedCurrency } = useListCurrency()
-    const tourType = getTourType(tour);
-    const tourTypeLabel =
-        tourType === "fixed"
-            ? t("fixedTour")
-            : tourType === "package"
-                ? `${t("packageTour")} - FIT`
-                : `${t("dailyTour")} - FIT`;
+    const tourTypeLabel = getTourTypeLabel(tour, t);
 
     const starList = String(isValidValue(tour?.strListEasiaCateID || ""))
         .split(",")
