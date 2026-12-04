@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { paths } from "@/routes/paths";
 import { getUrlImage } from "@/utils/format-image";
 import { fCurrency } from "@/utils/format-number";
@@ -8,6 +9,7 @@ import { normalizeDestinationDisplay } from "@/utils/normalize-destination-displ
 
 type TourSeriesCardProps = {
     item: any;
+    variants?: any[];
     index: number;
 
     payloadSearch: any;
@@ -28,7 +30,8 @@ type TourSeriesCardProps = {
 };
 
 const TourSeriesCard = ({
-    item,
+    item: baseItem,
+    variants,
     index,
 
     payloadSearch,
@@ -45,6 +48,10 @@ const TourSeriesCard = ({
 
     getDateRange,
 }: TourSeriesCardProps) => {
+    const tourVariants = variants?.length ? variants : [baseItem];
+    const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
+    const item = tourVariants[selectedVariantIdx] ?? baseItem;
+
     const price = {
         dblTotalPrice: item?.dblTotalPrice,
         strTourPriceItemLevelGUID:
@@ -131,13 +138,15 @@ const TourSeriesCard = ({
                     <div className="flex gap-4 mb-4">
 
                         <select
+                            value={selectedVariantIdx}
+                            onChange={(e) => setSelectedVariantIdx(Number(e.target.value))}
                             className="border border-gray-300 rounded px-3 py-1 text-sm bg-white w-48 cursor-pointer"
                         >
-                            <option>
-                                {isValidValue(
-                                    item?.strEasiaCateName
-                                )}
-                            </option>
+                            {tourVariants.map((variant, vIdx) => (
+                                <option key={variant?.strTourPriceItemLevelGUID ?? vIdx} value={vIdx}>
+                                    {isValidValue(variant?.strEasiaCateName)}
+                                </option>
+                            ))}
                         </select>
 
 

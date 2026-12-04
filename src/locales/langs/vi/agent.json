@@ -51,5 +51,11 @@
     "confirmSendRequestTitle": "Xác nhận gửi liên kết",
     "confirmSendRequestMessage": "Bạn có chắc chắn muốn gửi yêu cầu liên kết đại lý đến công ty này không?",
     "sendRequestSuccess": "Gửi yêu cầu liên kết thành công",
-    "sendRequestFailed": "Gửi yêu cầu liên kết thất bại"
+    "sendRequestFailed": "Gửi yêu cầu liên kết thất bại",
+    "noLinkedAgentsTitle": "Chưa có đại lý nào được liên kết",
+    "noLinkedAgentsDesc": "Tài khoản của bạn hiện chưa liên kết với đại lý (Agent Host) nào. Hãy tìm và gửi yêu cầu liên kết để xem bảng giá và bắt đầu đặt dịch vụ.",
+    "findAndLinkAgent": "Tìm & Liên kết đại lý",
+    "noMatchingAgentsTitle": "Không tìm thấy đại lý phù hợp",
+    "noMatchingAgentsDesc": "Không có đại lý nào khớp với từ khóa bạn vừa nhập. Thử kiểm tra lại hoặc đặt lại bộ lọc.",
+    "resetFilter": "Đặt lại bộ lọc"
 }

@@ -1,6 +1,6 @@
 import PrimaryButton from "@/components/button/primary-button";
 import CustomFilter from "@/components/form/custom-filter";
-import { Building2, RotateCcw, Search } from "lucide-react";
+import { Building2, Link2, Plus, RotateCcw, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { TableCore, type ColumnDef } from "@/components/table/table-core";
 import Pagination from "@/components/pagination/pagination";
@@ -189,6 +189,49 @@ const AgentView = () => {
         noti: tNoti("yourNotifications"),
     };
 
+    const hasSearchFilter = Boolean(appliedFilters.nameProvider.trim());
+
+    const emptyState = hasSearchFilter ? (
+        <div className="flex flex-col items-center justify-center text-center px-6 animate-in fade-in duration-300">
+            <div className="w-12 h-12 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center mb-3">
+                <Search size={22} strokeWidth={1.75} />
+            </div>
+            <h3 className="text-sm font-semibold text-gray-800">
+                {t("noMatchingAgentsTitle")}
+            </h3>
+            <p className="text-xs text-gray-500 max-w-sm mt-1 leading-relaxed">
+                {t("noMatchingAgentsDesc")}
+            </p>
+            <button
+                type="button"
+                onClick={handleReset}
+                className="cursor-pointer mt-4 px-4 py-2 rounded-lg text-xs font-medium border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+                {t("resetFilter")}
+            </button>
+        </div>
+    ) : (
+        <div className="flex flex-col items-center justify-center text-center px-6 animate-in fade-in duration-300">
+            <div className="w-14 h-14 rounded-2xl bg-blue-50 text-[#004b91] flex items-center justify-center mb-4">
+                <Link2 size={26} strokeWidth={1.75} />
+            </div>
+            <h3 className="text-base font-semibold text-gray-800">
+                {t("noLinkedAgentsTitle")}
+            </h3>
+            <p className="text-xs text-gray-500 max-w-md mt-1.5 leading-relaxed">
+                {t("noLinkedAgentsDesc")}
+            </p>
+            <button
+                type="button"
+                onClick={() => setActiveView("agentHost")}
+                className="cursor-pointer mt-5 px-4 py-2.5 rounded-lg text-xs font-medium text-white bg-[#2c4a7a] hover:bg-[#223b63] transition-colors flex items-center gap-2 shadow-sm"
+            >
+                <Plus size={16} strokeWidth={2} />
+                {t("findAndLinkAgent")}
+            </button>
+        </div>
+    );
+
     return (
         <PanelPopup
             title={titleMap[activeView]}
@@ -265,9 +308,10 @@ const AgentView = () => {
                         rowData={listData}
                         columnDefs={colDefs}
                         loading={isLoading}
+                        emptyState={emptyState}
                     />
 
-                    {!isError && (
+                    {!isError && finalTotalRecords > 0 && (
                         <Pagination
                             currentPage={page}
                             onPageChange={(value) =>

@@ -19,6 +19,7 @@ type TableCoreProps<T> = {
   loading?: boolean;
   onSort?: (sort: { field: keyof T; direction: "asc" | "desc" | "" }) => void;
   title?: boolean;
+  emptyState?: React.ReactNode;
 };
 
 export function TableCore<T extends object>({
@@ -26,6 +27,7 @@ export function TableCore<T extends object>({
   columnDefs,
   loading = false,
   onSort,
+  emptyState,
 }: TableCoreProps<T>) {
   const { t } = useTranslate("exchange");
   const [sortState, setSortState] = useState<{
@@ -136,14 +138,16 @@ export function TableCore<T extends object>({
             ) : rowData.length === 0 ? (
               <tr>
                 <td colSpan={columnDefs.length} className="py-16">
-                  <div className="flex flex-col items-center justify-center animate-in fade-in duration-500">
-                    <div className="flex items-center justify-center w-16 h-16 bg-blue-50/80 rounded-full mb-4">
-                      <Folder size={32} strokeWidth={1.5} className="text-[#4a6fa5]" />
+                  {emptyState ?? (
+                    <div className="flex flex-col items-center justify-center animate-in fade-in duration-500">
+                      <div className="flex items-center justify-center w-16 h-16 bg-blue-50/80 rounded-full mb-4">
+                        <Folder size={32} strokeWidth={1.5} className="text-[#4a6fa5]" />
+                      </div>
+                      <span className="text-gray-500 text-sm font-medium">
+                        {t("Không có dữ liệu")}
+                      </span>
                     </div>
-                    <span className="text-gray-500 text-sm font-medium">
-                      {t("Không có dữ liệu")}
-                    </span>
-                  </div>
+                  )}
                 </td>
               </tr>
             ) : (

@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import Pagination from "@/components/pagination/pagination";
 import TourSeriesCard from "./tour-series-card";
 
@@ -49,6 +50,35 @@ const TourListSeries = ({
     isSeries,
 }: TourListSeriesProps) => {
 
+    const groupedTours = useMemo(() => {
+        if (!data?.length) return [];
+
+        const groupMap = new Map<string, any[]>();
+        data.forEach((item, idx) => {
+            const key = item?.strTourGUID || `__idx_${idx}`;
+            const existing = groupMap.get(key);
+            if (!existing) {
+                groupMap.set(key, [item]);
+            } else {
+                const isDuplicateVariant = existing.some(
+                    (v) =>
+                        v?.strTourPriceItemLevelGUID &&
+                        item?.strTourPriceItemLevelGUID &&
+                        v.strTourPriceItemLevelGUID === item.strTourPriceItemLevelGUID &&
+                        v.strEasiaCateName === item.strEasiaCateName
+                );
+                if (!isDuplicateVariant) {
+                    existing.push(item);
+                }
+            }
+        });
+
+        return Array.from(groupMap.values()).map((variants) => ({
+            item: variants[0],
+            variants,
+        }));
+    }, [data]);
+
     return (
         <div>
             {/* SERIES */}
@@ -60,10 +90,11 @@ const TourListSeries = ({
 
             {!loading && isSeries && (
                 <div className="grid gap-6">
-                    {data?.map((item, index) => (
+                    {groupedTours.map(({ item, variants }, index) => (
                         <TourSeriesCard
                             key={item?.strTourGUID ?? index}
                             item={item}
+                            variants={variants}
                             index={index}
 
                             payloadSearch={payloadSearch}

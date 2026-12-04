@@ -51,5 +51,11 @@
     "confirmSendRequestTitle": "Confirm Link Request",
     "confirmSendRequestMessage": "Are you sure you want to send an agent link request to this company?",
     "sendRequestSuccess": "Link request sent successfully",
-    "sendRequestFailed": "Failed to send link request"
+    "sendRequestFailed": "Failed to send link request",
+    "noLinkedAgentsTitle": "No linked agents yet",
+    "noLinkedAgentsDesc": "Your account is not linked to any Agent Host yet. Browse the Agent Host list and send a link request to access tariffs and start booking.",
+    "findAndLinkAgent": "Find & Link Agent Host",
+    "noMatchingAgentsTitle": "No matching agents found",
+    "noMatchingAgentsDesc": "No linked agents match your search keyword. Try another name or reset the filter.",
+    "resetFilter": "Reset Filter"
 }
