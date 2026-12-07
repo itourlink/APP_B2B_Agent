@@ -102,6 +102,37 @@ const fetchListTourPublish = async (body: Record<string, unknown>) => {
     return res.data;
 };
 
+const fetchListCateByCompanyGUID = async (body: Record<string, unknown>) => {
+    const res = await apiClient.post("tour/GetListCateByCompanyGUID", body);
+    return res.data;
+};
+
+export const useListCateByCompanyGUID = (enabled = true) => {
+    const { user } = useUser();
+    const { coData } = useListCompanyOwner();
+
+    const query = useQuery({
+        queryKey: [
+            QUERY_KEYS.TOUR.LIST_CATE_BY_COMPANY,
+            coData?.strCompanyGUID,
+            user?.strUserGUID,
+        ],
+        queryFn: () =>
+            fetchListCateByCompanyGUID({
+                strCompanyGUID: coData?.strCompanyGUID,
+                strUserGUID: user?.strUserGUID,
+            }),
+        enabled: enabled && !!user?.strUserGUID && !!coData?.strCompanyGUID,
+        placeholderData: keepPreviousData,
+    });
+
+    return {
+        cateData: query.data?.[0] ?? [],
+        cateLoading: query.isLoading || query.isFetching,
+        cateError: query.isError,
+    };
+};
+
 export const useListTourPublish = (filters?: {
     page?: number | null;
     pageSize?: number | null;
@@ -112,6 +143,7 @@ export const useListTourPublish = (filters?: {
     strListEasiaCateID?: string | null;
     strListTransportOptionID?: string | null;
     strLocationCode?: string | null;
+    dtmFilterDateStart?: string | null;
     dtmFilterDateValidFrom?: string | null;
     dtmFilterDateValidTo?: string | null;
     strPriceFromRange?: string | null;
@@ -130,10 +162,14 @@ export const useListTourPublish = (filters?: {
         strListEasiaCateID,
         strListTransportOptionID,
         strLocationCode,
+        dtmFilterDateStart,
         dtmFilterDateValidFrom,
         dtmFilterDateValidTo,
         strPriceFromRange,
     } = filters || {};
+
+    const normalizedCateID = toNullableNumber(intCateID);
+    const isFixedTour = normalizedCateID === 33;
 
     const query = useQuery({
         queryKey: [QUERY_KEYS.TOUR.LIST_TOUR_PUBLISH, filters, coData?.strCompanyGUID, currencyId],
@@ -147,15 +183,21 @@ export const useListTourPublish = (filters?: {
                 intLangID: user?.intLangID,
                 strPriceLevelGUID: null,
 
-                intCateID: toNullableNumber(intCateID),
+                intCateID: normalizedCateID,
                 intProductID: toNullableNumber(intProductID),
                 strNoOfDayRange: strNoOfDayRange ?? null,
                 strFilterServiceName: strFilterServiceName ?? null,
                 strListEasiaCateID: strListEasiaCateID ?? null,
                 strListTransportOptionID: strListTransportOptionID ?? null,
-                dtmFilterDateStart: null,
-                dtmFilterDateValidFrom: dtmFilterDateValidFrom ?? null,
-                dtmFilterDateValidTo: dtmFilterDateValidTo ?? null,
+                dtmFilterDateStart: !isFixedTour
+                    ? (dtmFilterDateStart ?? dtmFilterDateValidFrom ?? null)
+                    : null,
+                dtmFilterDateValidFrom: isFixedTour
+                    ? (dtmFilterDateValidFrom ?? null)
+                    : null,
+                dtmFilterDateValidTo: isFixedTour
+                    ? (dtmFilterDateValidTo ?? null)
+                    : null,
                 strOrder: null,
                 strPriceFromRange: strPriceFromRange ?? null,
                 intCurrencyView: currencyId,
@@ -449,6 +491,7 @@ export const useListTourSeries = (filters?: {
         queryKey: [QUERY_KEYS.TOUR.LIST_TOUR_SERIES, filters, currencyId],
         queryFn: () =>
             fetchListTourSeries({
+                strUserGUID: user?.strUserGUID,
                 strTourGUID: null,
 
                 strCompanyOwnerGUID:

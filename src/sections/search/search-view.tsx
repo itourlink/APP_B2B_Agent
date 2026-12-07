@@ -1,5 +1,5 @@
 import { useLocation } from "react-router-dom";
-import { useListTourPublish, useListTourSeries } from "@/hooks/actions/useTour";
+import { useListCateByCompanyGUID, useListTourPublish, useListTourSeries } from "@/hooks/actions/useTour";
 import { TourListCard } from "./tour-list-card";
 import { useListHotel, useSearchHotel } from "@/hooks/actions/useHotel";
 import SearchFilter from "./search-filter";
@@ -135,6 +135,11 @@ const SearchView = () => {
   }, [tourFilter]);
 
   // ================= API =================
+
+  const isFixedTourSearch =
+    !isSeries && !isSearchHotel && Number(tourFilter?.intCateID) === 33;
+
+  useListCateByCompanyGUID(isFixedTourSearch);
 
   const { tdpData, tdpLoading } = useListTourPublish(
     !isSeries && !isSearchHotel
