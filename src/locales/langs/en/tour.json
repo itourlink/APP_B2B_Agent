@@ -173,5 +173,17 @@
     "loadingDepartures": "Loading departure dates...",
     "loadDeparturesFailed": "Unable to load departure dates. Select to try again.",
     "noDepartures": "No departure dates match the selected filters.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "slidesTour1": {
+        "title": "Explore the world",
+        "desc": "Experience wonderful trips at the best prices"
+    },
+    "slidesTour2": {
+        "title": "Smart travel",
+        "desc": "Connect with thousands of high-quality travel services"
+    },
+    "slidesTour3": {
+        "title": "Memorable journeys",
+        "desc": "Create unforgettable memories with us"
+    }
 }

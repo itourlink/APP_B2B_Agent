@@ -5,7 +5,9 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs, { Dayjs } from "dayjs";
+import "dayjs/locale/en";
 import "dayjs/locale/vi";
+import "dayjs/locale/ru";
 import { useTranslate } from "@/locales";
 
 interface GuestCounts {
@@ -14,7 +16,7 @@ interface GuestCounts {
 }
 
 const BookingCard: React.FC = () => {
-  const { t } = useTranslate("booking");
+  const { t, currentLang } = useTranslate("booking");
 
   const [departureDate, setDepartureDate] = useState<Dayjs | null>(
     dayjs("2026-04-15")
@@ -63,7 +65,7 @@ const BookingCard: React.FC = () => {
             {t("departureDate")} <span className="text-red-500">*</span>
           </label>
 
-          <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="vi">
+          <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale={currentLang.adapterLocale}>
             <DatePicker
               value={departureDate}
               onChange={(newValue) => setDepartureDate(newValue)}

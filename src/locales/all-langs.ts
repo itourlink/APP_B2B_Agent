@@ -1,14 +1,16 @@
 // core (MUI)
-import { viVN as viVNCore } from "@mui/material/locale";
+import { viVN as viVNCore, ruRU as ruRUCore } from "@mui/material/locale";
 import {
   enUS as enUSDate,
   viVN as viVNDate,
+  ruRU as ruRUDate,
 } from "@mui/x-date-pickers/locales";
 // data grid (MUI)
 import {
   enUS as enUSDataGrid,
   // frFR as frFRDataGrid,
   viVN as viVNDataGrid,
+  ruRU as ruRUDataGrid,
 
   // zhCN as zhCNDataGrid,
   // arSD as arSDDataGrid,
@@ -38,6 +40,20 @@ export const allLangs = [
         ...viVNCore.components,
         ...viVNDate.components,
         ...viVNDataGrid.components,
+      },
+    },
+  },
+  {
+    value: "ru",
+    label: "Русский",
+    countryCode: "RU",
+    adapterLocale: "ru",
+    numberFormat: { code: "ru-RU", currency: "RUB" },
+    systemValue: {
+      components: {
+        ...ruRUCore.components,
+        ...ruRUDate.components,
+        ...ruRUDataGrid.components,
       },
     },
   },

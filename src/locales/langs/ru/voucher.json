@@ -1,0 +1,13 @@
+{
+  "appliedVoucher": "Применённый ваучер",
+  "totalAfterVoucher": "Итого после ваучера",
+  "firstPaymentAfterVoucher": "Первый платёж после ваучера",
+  "totalSaving": "Общая экономия",
+  "voucherCode": "Код ваучера",
+  "voucherName": "Название ваучера",
+  "validity": "Срок действия",
+  "issuer": "Эмитент",
+  "balance": "Баланс",
+  "loadingVoucher": "Загрузка ваучеров...",
+  "noVoucher": "Нет ваучеров"
+}

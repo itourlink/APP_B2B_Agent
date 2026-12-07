@@ -20,17 +20,18 @@ export function useTranslate(ns?: string) {
 
   const onChangeLang = useCallback(
     async (newLang: LanguageValue) => {
-      i18n.changeLanguage(newLang);
+      await i18n.changeLanguage(newLang);
 
       try {
-        if (currentLang) {
-          dayjs.locale(currentLang.adapterLocale);
+        const nextLang = allLangs.find((lang) => lang.value === newLang);
+        if (nextLang) {
+          dayjs.locale(nextLang.adapterLocale);
         }
       } catch (error) {
         console.error(error);
       }
     },
-    [currentLang, i18n]
+    [i18n]
   );
 
   return {

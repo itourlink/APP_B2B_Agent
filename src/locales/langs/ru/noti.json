@@ -1,0 +1,13 @@
+{
+  "yourNotifications": "Ваши уведомления",
+  "notificationsDescription": "Управляйте уведомлениями и следите за последними событиями в системе iTourlink.",
+  "allNotifications": "Все уведомления",
+  "unread": "Непрочитанные",
+  "noNotifications": "Нет уведомлений",
+  "allNotificationsRead": "Вы прочитали все уведомления",
+  "noNotificationsAvailable": "В настоящее время уведомлений нет",
+  "notifications": "Уведомления",
+  "failedToLoadNotifications": "Не удалось загрузить уведомления",
+  "retry": "Повторить",
+  "viewAllNotifications": "Посмотреть все уведомления"
+}

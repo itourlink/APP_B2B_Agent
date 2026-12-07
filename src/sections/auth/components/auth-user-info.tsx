@@ -103,7 +103,7 @@ const AuthUserInfo = () => {
               className="cursor-pointer w-full flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 transition-colors text-sm"
             >
               <ClipboardList size={18} />
-              Danh sách đặt dịch vụ
+              {t("serviceBookingList")}
             </button>
           </div>
           <div className="mt-2 pt-2 border-t border-slate-50">

@@ -32,7 +32,7 @@ const AgentView = () => {
     const [appliedFilters, setAppliedFilters] = useState(filters);
     const [page, setPage] = useState(1);
 
-    const pageSize = 5;
+    const pageSize = 10;
 
     const {
         data,

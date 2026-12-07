@@ -1,0 +1,45 @@
+{
+  "slidesBoat1": {
+    "title": "Роскошные круизы",
+    "desc": "Премиальное морское путешествие по океану"
+  },
+  "slidesBoat2": {
+    "title": "Закат в море",
+    "desc": "Наслаждайтесь завораживающими моментами на палубе"
+  },
+  "slidesBoat3": {
+    "title": "Морские приключения",
+    "desc": "Откройте самые красивые акватории мира"
+  },
+  "featuredCruises": "Популярные круизы",
+  "displayMode": "Режим отображения:",
+  "cruise": "Круиз",
+  "priceFrom": "От",
+  "viewDetails": "Подробнее",
+  "cannotLoadCruiseList": "Не удалось загрузить список круизов",
+  "noData": "Нет данных",
+  "boatDetail": "Информация о судне",
+  "description": "Описание",
+  "selectItinerary": "Выберите маршрут",
+  "selectSupplier": "Выберите поставщика",
+  "boatName": "Название судна",
+  "filter": "Фильтр",
+  "reset": "Сбросить",
+  "serialNumber": "№",
+  "boat": "Судно",
+  "shipName": "Название корабля",
+  "boatType": "Тип судна",
+  "quantity": "Количество",
+  "unitPrice": "Цена за ед.",
+  "totalPrice": "Итого",
+  "action": "Действие",
+  "sendRequest": "Отправить запрос",
+  "availableQuantity": "Доступно: {{count}}",
+  "unableToLoadData": "Не удалось загрузить данные",
+  "mainBoatImage": "Основное судно",
+  "bookBoat": "Забронировать судно",
+  "departureDate": "Дата отправления",
+  "adultChildOption1": "1 взрослый - 0 детей",
+  "adultChildOption2": "2 взрослых - 1 ребёнок",
+  "checkPrice": "УЗНАТЬ ЦЕНУ"
+}

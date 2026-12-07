@@ -1,0 +1,20 @@
+{
+  "salesChannelSetup": "Настройка канала продаж",
+  "listAgentHost": "Список агентов-хостов",
+  "login": "Войти",
+  "information": "Информация",
+  "serviceBookingList": "Список бронирований",
+  "myRequest": "Мои запросы",
+  "member": "Участник",
+  "salesChannelSettings": "Настройки канала продаж",
+  "profile": "Профиль",
+  "logout": "Выйти",
+  "tour": "Тур",
+  "hotel": "Отель",
+  "boat": "Круиз / Лодка",
+  "vehicle": "Транспорт",
+  "voucher": "Ваучер",
+  "restaurant": "Ресторан",
+  "guide": "Гид",
+  "flight": "Авиабилеты"
+}

@@ -162,7 +162,8 @@ const PaymentBookingView: React.FC = () => {
 
     date.setHours(date.getHours() + holdHours);
 
-    return date.toLocaleString(i18next.language === "vi" ? "vi-VN" : "en-US", {
+    const dateLocale = ({ vi: "vi-VN", ru: "ru-RU" } as Record<string, string>)[i18next.language] ?? "en-US";
+    return date.toLocaleString(dateLocale, {
       weekday: "short",
       day: "2-digit",
       month: "short",

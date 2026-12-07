@@ -1153,7 +1153,7 @@ const PaymentBookingHotelView: React.FC = () => {
                             <div className="text-red-600 text-[11px] font-medium leading-relaxed">
                                 {t("paymentNoticePrefix")}{" "}
                                 {new Date().toLocaleString(
-                                    i18next.language === "vi" ? "vi-VN" : "en-US",
+                                    ({ vi: "vi-VN", ru: "ru-RU" } as Record<string, string>)[i18next.language] ?? "en-US",
                                     {
                                         weekday: "short",
                                         day: "2-digit",

@@ -106,5 +106,7 @@
     "night": "Đêm",
     "selectGitRoomNoticePrefix": "Bạn hãy chọn ",
     "selectGitRoomNoticeSuffix": " phòng trở lên để được giá GIT.",
-    "includedExclusions": "Bao gồm / Không bao gồm"
+    "includedExclusions": "Bao gồm / Không bao gồm",
+    "markupDiscount": "Markup/Giảm giá",
+    "languageRussian": "Tiếng Nga"
 }

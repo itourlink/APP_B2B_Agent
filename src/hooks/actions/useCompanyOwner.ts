@@ -163,6 +163,9 @@ const fetchListAgentHost = async (body: any) => {
     return res.data;
 };
 
+const asNonEmptyString = (value: unknown): string | null =>
+    typeof value === "string" && value.trim() ? value.trim() : null;
+
 export const useListAgentHost = (filters?: {
     page?: number | null;
     pageSize?: number | null;
@@ -172,23 +175,31 @@ export const useListAgentHost = (filters?: {
 
 }) => {
     const { user } = useUser();
+    const strUserGUID = asNonEmptyString(user?.strUserGUID);
+    const strCompanyGUID = asNonEmptyString(user?.strCompanyGUID);
 
-    const page = filters?.page;
-    const pageSize = filters?.pageSize;
+    const page = filters?.page ?? 1;
+    const pageSize = filters?.pageSize ?? 9999;
     const query = useQuery({
-        queryKey: [QUERY_KEYS.COMPANY_OWNER.LIST_COMPANY_DES_DAY, filters],
+        queryKey: [
+            QUERY_KEYS.COMPANY_OWNER.LIST_COMPANY_DES_DAY,
+            filters,
+            strUserGUID,
+            strCompanyGUID,
+        ],
         queryFn: () =>
             fetchListAgentHost({
-                strCompanyGUID: user?.strCompanyGUID,
-                strFilterCompanyName: filters?.strFilterCompanyName ?? null,
-                strFilterLocationCode: filters?.strFilterLocationCode ?? null,
-                intCateID: filters?.intCateID ?? null,
-                intCurPage: page ?? null,
-                intPageSize: pageSize ?? null,
+                strUserGUID,
+                strCompanyGUID,
+                strFilterCompanyName: filters?.strFilterCompanyName ?? "",
+                strFilterLocationCode: asNonEmptyString(filters?.strFilterLocationCode),
+                intCateID: asNonEmptyString(filters?.intCateID),
+                intCurPage: page,
+                intPageSize: pageSize,
                 strOrder: null,
                 tblsReturn: "[0]",
             }),
-        enabled: !!user,
+        enabled: !!strUserGUID,
         placeholderData: keepPreviousData,
     });
 

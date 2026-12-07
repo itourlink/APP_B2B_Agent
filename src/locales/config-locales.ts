@@ -1,9 +1,9 @@
 // ----------------------------------------------------------------------
 
-export type LanguageValue = "en" | "vi";
+export type LanguageValue = "en" | "vi" | "ru";
 
 export const fallbackLng = "en";
-export const languages = ["en", "vi"];
+export const languages = ["en", "vi", "ru"];
 export const defaultNS = "common";
 export const cookieName = "i18next";
 
@@ -39,6 +39,11 @@ export const changeLangMessages: Record<
     success: "Ngôn ngữ đã được thay đổi!",
     error: "Lỗi khi thay đổi ngôn ngữ!",
     loading: "Đang tải...",
+  },
+  ru: {
+    success: "Язык успешно изменен!",
+    error: "Ошибка при смене языка!",
+    loading: "Загрузка...",
   },
 };
 

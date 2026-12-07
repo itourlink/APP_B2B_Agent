@@ -7,20 +7,14 @@ import { twMerge } from "tailwind-merge";
 const fagsMock: Record<string, string> = {
   en: "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/1f1ec-1f1e7.svg",
   vi: "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/1f1fb-1f1f3.svg",
+  ru: "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/1f1f7-1f1fa.svg",
 };
 
-const listLangs = [
-  {
-    label: "EN",
-    value: "en",
-    icon: "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/1f1ec-1f1e7.svg",
-  },
-  {
-    label: "VI",
-    value: "vi",
-    icon: "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/1f1fb-1f1f3.svg",
-  },
-];
+const listLangs = allLangs.map((lang) => ({
+  label: lang.value.toUpperCase(),
+  value: lang.value,
+  icon: fagsMock[lang.value] || "",
+}));
 
 interface SelectLangsProps {
   handleEnter: () => void;

@@ -3,6 +3,9 @@ import { QUERY_KEYS } from "@/hooks/actions/query-keys";
 import { useUser } from "./useAuth";
 import apiClient from "@/axios";
 
+const asNonEmptyString = (value: unknown): string | null =>
+    typeof value === "string" && value.trim() ? value.trim() : null;
+
 export const fetchCompanyOwnerList = async (body: any) => {
     const res = await apiClient.post("user/GetListCompanyOwner", body);
     return res.data;
@@ -18,51 +21,32 @@ export const useCompanyOwnerListInfo = (params: {
     tblsReturn?: string | null;
 }) => {
     const { user } = useUser();
+    const strUserPartnerGUID = asNonEmptyString(user?.strUserGUID);
+    const strCompanyPartnerGUID = asNonEmptyString(user?.strCompanyGUID);
 
     const query = useQuery({
         queryKey: [
             QUERY_KEYS.USER.LIST_COMPANY_OWNER,
             params.page,
+            params.pageSize,
             params.nameProvider,
-            user?.strUserGUID,
-            user?.strCompanyGUID,
+            strUserPartnerGUID,
+            strCompanyPartnerGUID,
         ],
         queryFn: () =>
             fetchCompanyOwnerList({
-                strUserPartnerGUID: user?.strUserGUID || null,
-                strCompanyPartnerGUID: user?.strCompanyGUID || null,
-
-                strCompanyOwnerGUID:
-                    typeof params.strCompanyOwnerGUID === "string"
-                        ? params.strCompanyOwnerGUID
-                        : null,
-
+                strUserPartnerGUID,
+                strCompanyPartnerGUID,
+                strCompanyOwnerGUID: asNonEmptyString(params.strCompanyOwnerGUID),
                 intCurPage: params.page ?? null,
                 intPageSize: params.pageSize ?? null,
-
-                strOrder:
-                    typeof params.strOrder === "string"
-                        ? params.strOrder
-                        : null,
-
-                strFilterCompanyName:
-                    typeof params.nameProvider === "string"
-                        ? params.nameProvider
-                        : null,
-
-                strCompanyNameUrl:
-                    typeof params.strCompanyNameUrl === "string"
-                        ? params.strCompanyNameUrl
-                        : null,
-
+                strOrder: asNonEmptyString(params.strOrder),
+                strFilterCompanyName: asNonEmptyString(params.nameProvider),
+                strCompanyNameUrl: asNonEmptyString(params.strCompanyNameUrl),
                 IsOwnerFriend: true,
-
-                tblsReturn:
-                    typeof params.tblsReturn === "string"
-                        ? params.tblsReturn
-                        : "[0]",
+                tblsReturn: asNonEmptyString(params.tblsReturn) ?? "[0]",
             }),
-        enabled: !!user?.strUserGUID && !!user?.strCompanyGUID,
+        enabled: !!strUserPartnerGUID,
         placeholderData: keepPreviousData,
     });
 
