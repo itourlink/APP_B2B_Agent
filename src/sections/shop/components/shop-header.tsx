@@ -17,7 +17,7 @@ import { CONFIG } from "@/config-global";
 import AuthUserInfo from "@/sections/auth/components/auth-user-info";
 import { useUser } from "@/hooks/actions/useAuth";
 import { useListMenu } from "@/hooks/actions/useMenu";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { buildMenu } from "@/components/header-outside/data-menu";
 import { useTranslate } from "@/locales";
 import { useListCompanyOwner } from "@/hooks/actions/useCompanyOwner";
@@ -56,6 +56,12 @@ const ShopHeader = () => {
 
     const { user, userLoading } = useUser();
     const { coData } = useListCompanyOwner();
+    const companyLogo = isValidValue(coData?.strCompanyLogo);
+    const [logoError, setLogoError] = useState(false);
+
+    useEffect(() => {
+        setLogoError(false);
+    }, [companyLogo]);
 
     const handleLogin = async () => {
         if (company) {
@@ -192,17 +198,20 @@ const ShopHeader = () => {
                         onClick={() => router.push(paths?.shop?.home)}
                         className="cursor-pointer rounded-lg px-3 py-2 text-[14px] font-medium text-gray-700 hover:text-[#2566b0] hover:bg-blue-50 transition-all duration-200 active:scale-95"
                     >
-                        {isValidValue(coData?.strCompanyLogo) ?
-
-                            <div className="w-10 flex items-center justify-center text-white overflow-hidden">
-                                <img src={getUrlImage(isValidValue(coData?.strCompanyLogo))} alt={isValidValue(coData?.strCompanyLogo)} className="w-full h-full object-cover" />
+                        {companyLogo && !logoError ? (
+                            <div className="w-10 h-10 flex items-center justify-center overflow-hidden">
+                                <img
+                                    src={getUrlImage(companyLogo)}
+                                    alt="company logo"
+                                    onError={() => setLogoError(true)}
+                                    className="w-full h-full object-contain"
+                                />
                             </div>
-                            :
+                        ) : (
                             <div className="w-8 h-8 bg-[#2566b0] rounded-full flex items-center justify-center text-white">
                                 <Home />
                             </div>
-
-                        }
+                        )}
                     </button>
 
                     <div className="h-10 w-px bg-[rgba(64,64,64,0.5)]" />
@@ -254,9 +263,9 @@ const ShopHeader = () => {
                 </div>
             </div>
 
-            <div className="flex items-center gap-5 overflow-x-auto">
+            <div className="flex items-center gap-5 overflow-x-auto shrink-0">
                 {menu?.length > 0 && (
-                    <div className="flex items-center gap-5 overflow-x-auto">
+                    <div className="flex items-center gap-5 overflow-x-auto shrink-0">
                         {menu.map((item) => {
                             if (!item) return null;
 
