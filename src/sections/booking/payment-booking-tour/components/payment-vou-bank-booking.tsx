@@ -240,22 +240,6 @@ const PaymentVouBank = ({
 
                                         <div className="font-bold">
                                             {bankInfo.accountNumber}
-
-                                            <button
-                                                className="ml-2"
-                                                onClick={() => {
-                                                    navigator.clipboard.writeText(
-                                                        bankInfo.accountNumber
-                                                    );
-
-                                                    showToast(
-                                                        "success",
-                                                        t("copied")
-                                                    );
-                                                }}
-                                            >
-                                                📋
-                                            </button>
                                         </div>
                                     </div>
 

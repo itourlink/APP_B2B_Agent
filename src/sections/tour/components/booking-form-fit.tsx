@@ -219,21 +219,18 @@ const BookingFormFit = ({ item }: Props) => {
   }, []);
 
   const queryDateRange = useMemo(() => {
-    if (calendarOpen && calendarView === "calendar") {
-      const start = startOfWeek(startOfMonth(visibleMonth), { weekStartsOn: 1 });
-      const end = endOfWeek(endOfMonth(visibleMonth), { weekStartsOn: 1 });
-      end.setHours(23, 59, 59, 999);
-      return { start: start.getTime(), end: end.getTime() };
-    }
-
-    if (appliedFilters.start && appliedFilters.end) {
-      return {
-        start: appliedFilters.start,
-        end: appliedFilters.end,
-      };
-    }
-
     if (!calendarOpen) return defaultDepartureRange;
+
+    if (calendarView === "list") {
+      if (appliedFilters.start && appliedFilters.end) {
+        return {
+          start: appliedFilters.start,
+          end: appliedFilters.end,
+        };
+      }
+
+      return { start: null, end: null };
+    }
 
     const start = startOfWeek(startOfMonth(visibleMonth), { weekStartsOn: 1 });
     const end = endOfWeek(endOfMonth(visibleMonth), { weekStartsOn: 1 });
@@ -298,9 +295,9 @@ const BookingFormFit = ({ item }: Props) => {
     () =>
       starList.map((star) => ({
         value: star,
-        label: "★".repeat(star),
+        label: `${"⭐".repeat(star)} (${star} ${t("star")})`,
       })),
-    [starList]
+    [starList, t]
   );
 
   const departuresByDay = useMemo(() => {

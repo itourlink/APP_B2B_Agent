@@ -1,9 +1,11 @@
 import { useLocation } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { QUERY_KEYS } from "@/hooks/actions/query-keys";
 import { useListCateByCompanyGUID, useListTourPublish, useListTourSeries } from "@/hooks/actions/useTour";
 import { TourListCard } from "./tour-list-card";
 import { useListHotel, useSearchHotel } from "@/hooks/actions/useHotel";
 import SearchFilter from "./search-filter";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Pagination from "@/components/pagination/pagination";
 import { useListCompanyOwner } from "@/hooks/actions/useCompanyOwner";
 import { useUser } from "@/hooks/actions/useAuth";
@@ -19,6 +21,7 @@ import { useRouter } from "@/routes/hooks/use-router";
 
 const SearchView = () => {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const { t } = useTranslate("search")
   const { currencyId } = useCurrency();
   const { selectedCurrency } = useListCurrency();
@@ -318,6 +321,25 @@ const SearchView = () => {
   const resultCount = rawData?.[0]?.intTotalRecords || 0;
 
   const [selectedDates, setSelectedDates] = useState<Record<string, string>>({});
+  const prevLocationKeyRef = useRef(location.key);
+
+  const invalidateActiveSearch = () => {
+    if (isSeries) {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.TOUR.LIST_TOUR_SERIES],
+      });
+    } else if (isSearchHotel) {
+      queryClient.invalidateQueries({
+        queryKey: [
+          isQuick ? QUERY_KEYS.HOTEL.LIST_SEARCH_HOTEL : QUERY_KEYS.HOTEL.LIST_HOTEL,
+        ],
+      });
+    } else {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.TOUR.LIST_TOUR_PUBLISH],
+      });
+    }
+  };
 
   useEffect(() => {
     const nextPayload =
@@ -366,6 +388,11 @@ const SearchView = () => {
     setPageSeries(1);
     setPageTour(1);
     setPageHotel(1);
+
+    if (prevLocationKeyRef.current !== location.key) {
+      prevLocationKeyRef.current = location.key;
+      invalidateActiveSearch();
+    }
 
   }, [location.key]);
 
@@ -445,6 +472,8 @@ const SearchView = () => {
 
                   setPageTour(1);
                 }
+
+                invalidateActiveSearch();
               }}
             />
           </div>

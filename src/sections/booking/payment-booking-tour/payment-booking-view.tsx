@@ -251,12 +251,23 @@ const { paymentPreviewData, paymentPreviewLoading } = useTourPaymentPreview({
         strPassengerFirstName: z.string().trim().min(1, t("pleaseEnterFirstName") || "Vui lòng nhập tên"),
         strPassengerLastName: z.string().trim().min(1, t("pleaseEnterLastName") || "Vui lòng nhập họ và tên đệm"),
         strCountryGUID: z.string().min(1, t("pleaseSelectCountry") || "Vui lòng chọn quốc tịch"),
-        dtmPassengerBirthday: z.string().min(1, t("pleaseEnterDateOfBirth") || "Vui lòng chọn ngày sinh"),
+        dtmPassengerBirthday: z.string().optional().default(""),
         strPassengerEmail: z.string()
           .trim()
-          .min(1, t("pleaseEnterEmail") || "Vui lòng nhập email")
-          .email(t("pleaseEnterValidEmail") || "Email không hợp lệ"),
-        strPassengerPhone: z.string().trim().min(1, t("pleaseEnterPhoneNumber") || "Vui lòng nhập số điện thoại"),
+          .optional()
+          .default("")
+          .refine(
+            (val) => !val || /^[\w-.]+@([\w-]+\.)+[\w-]{2,10}$/.test(val),
+            t("pleaseEnterValidEmail") || "Email không hợp lệ"
+          ),
+        strPassengerPhone: z.string()
+          .trim()
+          .optional()
+          .default("")
+          .refine(
+            (val) => !val || /^([+]\d{2})?\d{9,15}$/.test(val),
+            t("pleaseEnterValidPhone") || "Số điện thoại không hợp lệ"
+          ),
       });
 
       const validation = travellerSchema.safeParse(travellerForm);
@@ -275,10 +286,12 @@ const { paymentPreviewData, paymentPreviewLoading } = useTourPaymentPreview({
       setTravellerErrors({});
     }
 
-    const bookingTab = window.open(
-      "https://myagentmember.itourlink.com/service?activeTab=loading",
-      "_blank",
-    );
+    const bookingTab = window.open("", "_blank");
+    if (bookingTab) {
+      bookingTab.document.title = t("loading") || "Processing...";
+      bookingTab.document.body.innerHTML =
+        `<div style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;color:#374151;font-size:15px;">${t("loading") || "Processing booking..."}</div>`;
+    }
 
     try {
       // apply voucher trước
@@ -524,8 +537,8 @@ console.log("🔴 ĐANG CHẠY FILE 2 - payment-booking-view.tsx (cấp ngoài)"
       />
 
       <div className="max-w-5xl mx-auto px-4 mt-6 space-y-5">
-        <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
-          <div className="bg-gray-50 border-b border-gray-200 px-5 py-3">
+        <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-visible">
+          <div className="bg-gray-50 border-b border-gray-200 px-5 py-3 rounded-t-lg">
             <h2 className="text-base font-semibold text-gray-700">
               {t("mainContact")}
             </h2>

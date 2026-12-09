@@ -385,12 +385,8 @@ export const useListFixedTourDepartures = (filters?: {
         intNoOfSGLSup: Number(filters?.intNoOfSGLSup ?? 0),
         intNoOfTPLRec: Number(filters?.intNoOfTPLRec ?? 0),
         IsHasPriceKid: Boolean(filters?.IsHasPriceKid),
-        dtmDateValidFrom: isListView
-            ? null
-            : toPaxBookingDate(filters?.dtmDateValidFrom),
-        dtmDateValidTo: isListView
-            ? null
-            : toPaxBookingDate(filters?.dtmDateValidTo, true),
+        dtmDateValidFrom: toPaxBookingDate(filters?.dtmDateValidFrom),
+        dtmDateValidTo: toPaxBookingDate(filters?.dtmDateValidTo, true),
         intCurrencyView:
             currencyId === null || currencyId === undefined
                 ? null

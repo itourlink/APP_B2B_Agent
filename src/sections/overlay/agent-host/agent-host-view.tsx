@@ -137,6 +137,16 @@ const AgentHostView = () => {
         return matchType && matchBadge && matchContract;
     });
 
+    const handleSearch = () => {
+        setFilters({
+            ...tempFilters,
+            strFilterCompanyName: tempFilters.strFilterCompanyName || null,
+            strFilterLocationCode: tempFilters.strFilterLocationCode || null,
+            intCateID: tempFilters.intCateID || null,
+            page: 1,
+        });
+    };
+
     const selectClass =
         "w-full h-10 px-3 border border-slate-200 rounded-md text-sm outline-none bg-white cursor-pointer";
     return (
@@ -149,7 +159,13 @@ const AgentHostView = () => {
                 </h1>
 
                 {/* FILTER */}
-                <div className="bg-white p-5 rounded-xl shadow-sm border border-slate-100 space-y-4">
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        handleSearch();
+                    }}
+                    className="bg-white p-5 rounded-xl shadow-sm border border-slate-100 space-y-4"
+                >
 
                     <div className="grid grid-cols-12 gap-4 items-end">
 
@@ -200,6 +216,7 @@ const AgentHostView = () => {
                         {/* Button */}
                         <div className="col-span-12 md:col-span-2 flex gap-2">
                             <button
+                                type="button"
                                 onClick={handleReset}
                                 className="cursor-pointer w-1/2 h-10 flex items-center justify-center bg-slate-200 text-slate-700 rounded-md hover:bg-slate-300"
                             >
@@ -207,15 +224,7 @@ const AgentHostView = () => {
                             </button>
 
                             <button
-                                onClick={() =>
-                                    setFilters({
-                                        ...tempFilters,
-                                        strFilterCompanyName: tempFilters.strFilterCompanyName || null,
-                                        strFilterLocationCode: tempFilters.strFilterLocationCode || null,
-                                        intCateID: tempFilters.intCateID || null,
-                                        page: 1,
-                                    })
-                                }
+                                type="submit"
                                 className="cursor-pointer w-1/2 h-10 flex items-center justify-center bg-[#004b91] text-white rounded-md hover:bg-[#003566]"
                             >
                                 Search
@@ -294,7 +303,7 @@ const AgentHostView = () => {
                             </select>
                         </div>
                     </div>
-                </div>
+                </form>
 
                 {/* LIST */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
