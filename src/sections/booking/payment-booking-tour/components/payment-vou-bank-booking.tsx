@@ -1,4 +1,3 @@
-import type { ToastType } from "@/zustand/useToastStore";
 import VoucherList from "../../components/voucher-list";
 
 interface PaymentDetailSectionProps {
@@ -32,11 +31,6 @@ interface PaymentDetailSectionProps {
 
     paidRemark: string;
     setPaidRemark: (value: string) => void;
-
-    showToast: (
-        type: ToastType,
-        message: string
-    ) => void;
 
     isLoading: boolean;
     setIsOpenConfirm: (value: boolean) => void;
@@ -73,8 +67,6 @@ const PaymentVouBank = ({
 
     paidRemark,
     setPaidRemark,
-
-    showToast,
 
     isLoading,
     setIsOpenConfirm,

@@ -745,7 +745,6 @@ console.log("🔵 ĐANG CHẠY FILE 1 - payment-booking-tour/payment-booking-vie
             bankInfo={bankInfo}
             paidRemark={paidRemark}
             setPaidRemark={setPaidRemark}
-            showToast={showToast}
             isLoading={isLoading}
             setIsOpenConfirm={setIsOpenConfirm}
           />

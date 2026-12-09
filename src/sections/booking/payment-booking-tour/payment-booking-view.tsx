@@ -670,8 +670,6 @@ console.log("🔴 ĐANG CHẠY FILE 2 - payment-booking-view.tsx (cấp ngoài)"
             paidRemark={paidRemark}
             setPaidRemark={setPaidRemark}
 
-            showToast={showToast}
-
             isLoading={isLoading || paymentPreviewLoading}
             setIsOpenConfirm={setIsOpenConfirm}
 
