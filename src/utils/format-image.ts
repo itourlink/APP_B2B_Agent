@@ -1,29 +1,22 @@
 import { CONFIG } from "@/config-global";
 import { baseUrlImage } from "@/locales";
 
-export const getUrlImage = (path?: string | null) => {
+const resolveImageUrl = (path: string | null | undefined, baseUrl: string) => {
   if (!path || typeof path !== "string" || path.trim() === "") return "/no-image.png";
 
   const trimmed = path.trim();
   if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-    return encodeURI(trimmed);
+    return trimmed;
   }
 
+  const normalizedBase = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
   const cleanPath = trimmed.startsWith("/") ? trimmed.slice(1) : trimmed;
-  return `${baseUrlImage}/${encodeURI(cleanPath)}`;
+  const encodedPath = /%[0-9A-Fa-f]{2}/.test(cleanPath) ? cleanPath : encodeURI(cleanPath);
+  return `${normalizedBase}${encodedPath}`;
 };
 
-export const getUrlImageUp = (path?: string | null) => {
-  if (!path || typeof path !== "string" || path.trim() === "") return "/no-image.png";
+export const getUrlImage = (path?: string | null) =>
+  resolveImageUrl(path, baseUrlImage);
 
-  const trimmed = path.trim();
-  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-    return encodeURI(trimmed);
-  }
-
-  const base = CONFIG.serverUrlSP.endsWith("/")
-    ? CONFIG.serverUrlSP
-    : `${CONFIG.serverUrlSP}/`;
-  const cleanPath = trimmed.startsWith("/") ? trimmed.slice(1) : trimmed;
-  return `${base}${encodeURI(cleanPath)}`;
-};
+export const getUrlImageUp = (path?: string | null) =>
+  resolveImageUrl(path, CONFIG.serverUrlSP);
