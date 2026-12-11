@@ -23,6 +23,7 @@ type Props = {
   options: Option[];
   placeholder?: string;
   disabled?: boolean;
+  closeOnSelect?: boolean;
 };
 
 export function RHFMultiSelect({
@@ -31,6 +32,7 @@ export function RHFMultiSelect({
   options,
   placeholder,
   disabled = false,
+  closeOnSelect = false,
 }: Props) {
   const { t } = useTranslation("hook-form");
 
@@ -116,6 +118,11 @@ export function RHFMultiSelect({
               ...selectedValues,
               val,
             ]);
+          }
+
+          if (closeOnSelect) {
+            setOpen(false);
+            setSearch("");
           }
         };
 

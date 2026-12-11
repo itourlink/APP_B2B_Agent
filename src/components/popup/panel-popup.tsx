@@ -91,7 +91,7 @@ const PanelPopup = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[9999] overflow-y-auto bg-black/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[9999] overflow-hidden bg-black/50 p-4"
           onClick={onClose}
         >
           <div className="flex min-h-full items-center justify-center">
@@ -171,7 +171,7 @@ const PanelPopup = ({
 
                 <div
                   className={twMerge(
-                    "min-h-0 flex-1 overflow-y-auto px-5 py-5 md:px-6",
+                    "min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-smooth px-5 py-5 md:px-6",
                     bodyMaxHeightClass,
                     bodyClassName
                   )}

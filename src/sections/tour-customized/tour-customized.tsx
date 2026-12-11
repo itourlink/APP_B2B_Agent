@@ -19,11 +19,7 @@ const TourCustomized = () => {
                 onClose={() => setOpenPopup(false)}
                 className="w-[900px]"
             >
-                <div className="max-h-[80vh] flex flex-col">
-                    <div className="flex-1">
-                        <TourCustomizedPopup onClose={() => setOpenPopup(false)} />
-                    </div>
-                </div>
+                <TourCustomizedPopup onClose={() => setOpenPopup(false)} />
             </PanelPopup>
         </>
     )

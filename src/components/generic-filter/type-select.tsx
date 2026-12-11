@@ -33,18 +33,18 @@ const TypeSelect = ({ value, onChange, options }: Props) => {
         <div ref={ref} className="relative">
             <div
                 onClick={() => setOpen(!open)}
-                className={`flex items-center justify-between gap-2 px-4 py-2 rounded-lg border cursor-pointer min-w-[150px]
-        ${open ? "border-[#2566b0]" : "border-gray-300"}`}
+                className={`flex items-center justify-between gap-2 px-2.5 py-1 rounded-lg border bg-white text-xs font-semibold text-slate-700 cursor-pointer min-w-[115px] transition-colors
+        ${open ? "border-[#2566b0]" : "border-slate-200 hover:border-slate-300"}`}
             >
-                <span>{selected}</span>
+                <span className="whitespace-nowrap">{selected}</span>
                 <ChevronDown
-                    size={16}
-                    className={`transition ${open ? "rotate-180" : ""}`}
+                    size={14}
+                    className={`shrink-0 text-slate-400 transition ${open ? "rotate-180 text-[#2566b0]" : ""}`}
                 />
             </div>
 
             {open && (
-                <div className="absolute left-0 mt-[30px] w-full bg-white rounded-xl shadow-lg py-2 z-50">
+                <div className="absolute left-0 top-full mt-2 min-w-full w-max bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50 text-xs">
                     {options.map((item) => {
                         const isActive = item.value === value;
 

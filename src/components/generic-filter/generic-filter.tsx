@@ -48,10 +48,35 @@ export const GenericFilter = ({
     const dateOneRef = useRef<HTMLDivElement>(null);
     const locadesRef = useRef<HTMLDivElement>(null);
     const searchInputRef = useRef<HTMLInputElement>(null);
+    const lastScrollYRef = useRef(0);
 
+    const [isBarVisible, setIsBarVisible] = useState(true);
     const [active, setActive] = useState<
         "guest" | "guestRoom" | "date" | "dateOne" | "locades" | "search" | null
     >(null);
+
+    useEffect(() => {
+        lastScrollYRef.current = window.scrollY;
+
+        const handleScroll = () => {
+            const currentY = window.scrollY;
+            const delta = currentY - lastScrollYRef.current;
+
+            if (currentY <= 120) {
+                setIsBarVisible(true);
+            } else if (delta > 6) {
+                setIsBarVisible(false);
+                setActive(null);
+            } else if (delta < -6) {
+                setIsBarVisible(true);
+            }
+
+            lastScrollYRef.current = currentY;
+        };
+
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
 
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
@@ -77,23 +102,23 @@ export const GenericFilter = ({
         switch (item.type) {
             case "toggle":
                 return (
-                    <div className="flex items-center gap-3">
+                    <div
+                        onClick={() => onChange(item.key, !values[item.key])}
+                        className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl hover:bg-slate-100/80 transition cursor-pointer shrink-0"
+                    >
                         <StarIcon currentColor="#6b7280" />
 
-                        <div className="text-sm font-semibold">
+                        <div className="text-xs font-semibold text-slate-700 whitespace-nowrap">
                             {item.label || t("toggle")}
                         </div>
 
                         <div
-                            onClick={() =>
-                                onChange(item.key, !values[item.key])
-                            }
-                            className={`flex items-center w-12 h-[25px] rounded-full cursor-pointer ${values[item.key] ? "bg-[#2566b0]" : "bg-gray-300"
+                            className={`flex items-center w-9 h-5 rounded-full transition-colors ${values[item.key] ? "bg-[#2566b0]" : "bg-slate-300"
                                 }`}
                         >
                             <div
-                                className={`w-5 h-5 bg-white rounded-full transition ${values[item.key]
-                                    ? "translate-x-[25px]"
+                                className={`w-4 h-4 bg-white rounded-full shadow transition-transform ${values[item.key]
+                                    ? "translate-x-[18px]"
                                     : "translate-x-[2px]"
                                     }`}
                             />
@@ -103,11 +128,11 @@ export const GenericFilter = ({
 
             case "search":
                 return (
-                    <div ref={locadesRef} className="relative flex items-center gap-2">
-                        <Search size={18} />
+                    <div ref={locadesRef} className="relative flex items-center gap-2.5 px-2.5 py-1 rounded-xl hover:bg-slate-100/80 focus-within:bg-blue-50/50 transition min-w-[180px]">
+                        <Search size={16} className="text-[#2566b0] shrink-0" />
 
-                        <div>
-                            <div className="text-sm font-semibold">{item.label ?? t("search")}</div>
+                        <div className="min-w-0 flex-1">
+                            <div className="text-[11px] font-medium text-slate-400 leading-tight">{item.label ?? t("search")}</div>
 
                             <input
                                 ref={searchInputRef}
@@ -127,12 +152,12 @@ export const GenericFilter = ({
                                     }
                                 }}
                                 placeholder={item.placeholder}
-                                className="outline-0"
+                                className="w-full bg-transparent text-xs font-semibold text-slate-800 placeholder:text-slate-400 placeholder:font-normal outline-0"
                             />
                         </div>
 
                         {active === "search" && (
-                            <div className="absolute top-[81px] z-50">
+                            <div className="absolute left-0 top-full mt-2.5 z-50">
                                 {item.renderDropdown?.({
                                     value: values[item.key],
                                     close: () => {
@@ -151,26 +176,27 @@ export const GenericFilter = ({
 
             case "guest":
                 return (
-                    <div ref={guestRef} className="relative">
+                    <div ref={guestRef} className="relative shrink-0">
                         <button
+                            type="button"
                             onClick={() =>
                                 setActive(active === "guest" ? null : "guest")
                             }
-                            className="flex items-center gap-2 cursor-pointer"
+                            className="flex items-center gap-2.5 px-2.5 py-1 rounded-xl hover:bg-slate-100/80 transition cursor-pointer text-left"
                         >
-                            <Users size={18} />
+                            <Users size={16} className="text-slate-500 shrink-0" />
                             <div>
-                                <div className="text-sm font-semibold">
+                                <div className="text-[11px] font-medium text-slate-400 leading-tight">
                                     {item.label || t("guest")}
                                 </div>
-                                <div className="text-sm">
+                                <div className="text-xs font-semibold text-slate-700 whitespace-nowrap">
                                     {values[item.key]?.adults || 1} {t("adult")}
                                 </div>
                             </div>
                         </button>
 
                         {active === "guest" && (
-                            <div className="absolute top-20">
+                            <div className="absolute left-0 top-full mt-2.5 z-50">
                                 <GuestPopup
                                     isOpen
                                     value={values[item.key]}
@@ -199,20 +225,21 @@ export const GenericFilter = ({
                 };
 
                 return (
-                    <div ref={guestRef} className="relative">
+                    <div ref={guestRef} className="relative shrink-0">
                         <button
+                            type="button"
                             onClick={() =>
                                 setActive(active === "guestRoom" ? null : "guestRoom")
                             }
-                            className="flex items-center gap-2 cursor-pointer"
+                            className="flex items-center gap-2.5 px-2.5 py-1 rounded-xl hover:bg-slate-100/80 transition cursor-pointer text-left"
                         >
-                            <Users size={18} />
+                            <Users size={16} className="text-slate-500 shrink-0" />
                             <div>
-                                <div className="text-sm font-semibold">
+                                <div className="text-[11px] font-medium text-slate-400 leading-tight">
                                     {item.label || t("guestAndRoom")}
                                 </div>
 
-                                <div className="text-sm">
+                                <div className="text-xs font-semibold text-slate-700 whitespace-nowrap">
                                     {val.rooms} {t("room")} • {val.adults} {t("adult")}
                                     {val.children > 0 ? ` • ${val.children} ${t("child")}` : ""}
                                 </div>
@@ -220,7 +247,7 @@ export const GenericFilter = ({
                         </button>
 
                         {active === "guestRoom" && (
-                            <div className="absolute top-20 z-50">
+                            <div className="absolute left-0 top-full mt-2.5 z-50">
                                 <GuestRoomPopup
                                     isOpen
                                     isRoomDetail={item.isRoomDetail ?? false}
@@ -236,17 +263,18 @@ export const GenericFilter = ({
                 );
             case "dateRange":
                 return (
-                    <div ref={dateRef} className="relative">
+                    <div ref={dateRef} className="relative shrink-0">
                         <button
+                            type="button"
                             onClick={() =>
                                 setActive(active === "date" ? null : "date")
                             }
-                            className="cursor-pointer"
+                            className="px-2.5 py-1 rounded-xl hover:bg-slate-100/80 transition cursor-pointer text-left"
                         >
-                            <div className="text-sm font-semibold">
+                            <div className="text-[11px] font-medium text-slate-400 leading-tight">
                                 {item.label || t("dateRange")}
                             </div>
-                            <div className="text-sm">
+                            <div className="text-xs font-semibold text-slate-700 whitespace-nowrap">
                                 {values[item.keyStart] && values[item.keyEnd]
                                     ? `${format(values[item.keyStart], "dd/MM")} - ${format(
                                         values[item.keyEnd],
@@ -257,7 +285,7 @@ export const GenericFilter = ({
                         </button>
 
                         {active === "date" && (
-                            <div className="absolute top-[81px]">
+                            <div className="absolute left-0 top-full mt-2.5 z-50">
                                 <DateRangePopup
                                     isOpen
                                     allowSameDay={item.allowSameDay}
@@ -278,17 +306,18 @@ export const GenericFilter = ({
 
             case "date":
                 return (
-                    <div ref={dateOneRef} className="relative">
+                    <div ref={dateOneRef} className="relative shrink-0">
                         <button
+                            type="button"
                             onClick={() =>
                                 setActive(active === "dateOne" ? null : "dateOne")
                             }
-                            className="cursor-pointer"
+                            className="px-2.5 py-1 rounded-xl hover:bg-slate-100/80 transition cursor-pointer text-left"
                         >
-                            <div className="text-sm font-semibold">
+                            <div className="text-[11px] font-medium text-slate-400 leading-tight">
                                 {item.label || t("date")}
                             </div>
-                            <div className="text-sm">
+                            <div className="text-xs font-semibold text-slate-700 whitespace-nowrap">
                                 {values[item.key]
                                     ? format(values[item.key], "dd/MM")
                                     : t("selectDate")}
@@ -296,7 +325,7 @@ export const GenericFilter = ({
                         </button>
 
                         {active === "dateOne" && (
-                            <div className="absolute top-[81px]">
+                            <div className="absolute left-0 top-full mt-2.5 z-50">
                                 <DatePopup
                                     isOpen
                                     value={values[item.key]}
@@ -313,10 +342,10 @@ export const GenericFilter = ({
 
             case "select":
                 return (
-                    <div className="flex items-center gap-2">
-                        <Badge size={18} />
+                    <div className="flex items-center gap-2 px-2.5 py-1 rounded-xl hover:bg-slate-100/80 transition shrink-0">
+                        <Badge size={16} className="text-slate-500 shrink-0" />
                         <div>
-                            <div className="text-sm font-semibold">
+                            <div className="text-[11px] font-medium text-slate-400 leading-tight mb-0.5">
                                 {item.label || t("select")}
                             </div>
 
@@ -331,8 +360,8 @@ export const GenericFilter = ({
 
             case "tourType":
                 return (
-                    <div className="flex flex-col gap-1">
-                        <div className="text-sm font-semibold">
+                    <div className="px-2.5 py-1 rounded-xl hover:bg-slate-100/80 transition shrink-0">
+                        <div className="text-[11px] font-medium text-slate-400 leading-tight mb-0.5">
                             {item.label || t("tourType")}
                         </div>
                         <TourTypeSelect
@@ -349,8 +378,13 @@ export const GenericFilter = ({
     };
 
     return (
-        <div className="w-full flex justify-center">
-            <div className="bg-white rounded-xl shadow-2xl p-6 flex gap-5 items-center">
+        <div
+            className={`w-full flex justify-center px-4 transition-all duration-300 ease-out ${isBarVisible
+                ? "translate-y-0 opacity-100"
+                : "-translate-y-6 opacity-0 pointer-events-none"
+                }`}
+        >
+            <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-[0_10px_30px_-8px_rgba(15,23,42,0.18)] border border-slate-200/90 p-2 flex flex-wrap lg:flex-nowrap gap-1.5 items-center max-w-full">
 
 
                 {filters
@@ -366,20 +400,21 @@ export const GenericFilter = ({
                         return true;
                     })
                     .map((item, i, arr) => (
-                        <div key={i} className="flex items-center gap-5">
+                        <div key={i} className="flex items-center gap-1.5">
                             {renderItem(item)}
 
                             {i !== arr.length - 1 && (
-                                <div className="h-10 w-px bg-gray-300" />
+                                <div className="hidden lg:block h-7 w-px bg-slate-200 shrink-0" />
                             )}
                         </div>
                     ))}
 
                 <button
+                    type="button"
                     onClick={onSearch}
-                    className="cursor-pointer flex items-center gap-2 px-6 py-3 bg-[#2566b0] hover:bg-[#003566] text-white rounded-lg"
+                    className="cursor-pointer flex items-center justify-center gap-2 px-5 py-2.5 bg-[#2566b0] hover:bg-[#1b4e8c] active:scale-[0.98] text-white text-xs font-semibold rounded-xl shadow-sm transition shrink-0"
                 >
-                    <SearchIcon size={16} />
+                    <SearchIcon size={15} />
                     {t("search")}
                 </button>
             </div>

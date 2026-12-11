@@ -4,14 +4,16 @@ import { z as zod } from "zod";
 
 import { Field, Form } from "@/components/hook-form";
 import { useToastStore } from "@/zustand/useToastStore";
-import { RotateCcw, Trash2, CircleX } from "lucide-react";
+import { RotateCcw, Trash2, CircleX, CalendarDays, X } from "lucide-react";
+import { format, isValid, parseISO } from "date-fns";
+import { DatePopup } from "@/components/generic-filter/date-popup";
 import { CURRENCYS_OPTIONS, STARS2_OPTIONS } from "@/utils/option-data";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
 import { addNewTourCustomized } from "@/hooks/actions/useTour";
 import { useUser } from "@/hooks/actions/useAuth";
 import { useListCompanyOwner } from "@/hooks/actions/useCompanyOwner";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useListCity } from "@/hooks/actions/useCity";
 import { useListTourCustomized } from "@/hooks/actions/useUser";
 import BannerMediaField from "@/components/media/banner-media-field";
@@ -67,6 +69,18 @@ const TourCustomizedPopup = ({ onClose }: Props) => {
     const { user } = useUser();
     const { coData, coLoading } = useListCompanyOwner();
     const [nationalityCode, setNationalityCode] = useState("");
+    const [openDateStart, setOpenDateStart] = useState(false);
+    const dateStartRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const handleClickOutside = (e: MouseEvent) => {
+            if (dateStartRef.current && !dateStartRef.current.contains(e.target as Node)) {
+                setOpenDateStart(false);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
 
     const AGENT_HOST_OPTIONS = coData
         ? [
@@ -463,7 +477,10 @@ const TourCustomizedPopup = ({ onClose }: Props) => {
 
                 <Field.SearchSelect
                     name="nationality"
-                    label={{ text: t("nationality") }}
+                    label={{
+                        text: t("nationality"),
+                        icon: <span className="text-red-500">*</span>,
+                    }}
                     options={COUNTRY_OPTIONS}
                     placeholder={t("choice")}
 
@@ -478,15 +495,80 @@ const TourCustomizedPopup = ({ onClose }: Props) => {
                     placeholder={t("enterTourName")}
                 />
 
-                <Field.Text
-                    name="dateStart"
-                    type="date"
-                    min={today}
-                    label={{
-                        text: t("dateStart"),
-                        icon: <span className="text-red-500">*</span>,
-                    }}
-                />
+                <div ref={dateStartRef} className="relative flex flex-col gap-1 w-full">
+                    <div className="flex gap-1 mb-1">
+                        <span>{t("dateStart")}</span>
+                        <span className="text-red-500">*</span>
+                    </div>
+
+                    {(() => {
+                        const dateStartValue = watch("dateStart");
+                        const parsedDate = dateStartValue ? parseISO(dateStartValue) : null;
+                        const validDate = parsedDate && isValid(parsedDate) ? parsedDate : null;
+                        const minStartDate = new Date();
+                        minStartDate.setHours(0, 0, 0, 0);
+                        const dateError = methods.formState.errors.dateStart;
+
+                        return (
+                            <>
+                                <button
+                                    type="button"
+                                    onClick={() => setOpenDateStart((prev) => !prev)}
+                                    className={`flex items-center justify-between px-4 py-2 min-h-[48px] w-full rounded-[10px] border bg-white text-left transition-all cursor-pointer ${
+                                        dateError ? "border-red-500" : "border-gray-300"
+                                    }`}
+                                >
+                                    <span className={validDate ? "text-gray-800" : "text-[#b7b9c0]"}>
+                                        {validDate ? format(validDate, "dd/MM/yyyy") : "DD/MM/YY"}
+                                    </span>
+
+                                    <div className="flex items-center gap-2 text-gray-400">
+                                        {validDate && (
+                                            <span
+                                                role="button"
+                                                tabIndex={0}
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setValue("dateStart", "", { shouldValidate: true, shouldDirty: true });
+                                                }}
+                                                className="hover:text-gray-600"
+                                            >
+                                                <X size={15} />
+                                            </span>
+                                        )}
+                                        <CalendarDays size={18} />
+                                    </div>
+                                </button>
+
+                                {openDateStart && (
+                                    <div className="absolute left-0 top-full mt-2 z-50">
+                                        <DatePopup
+                                            isOpen={openDateStart}
+                                            value={validDate}
+                                            minDate={minStartDate}
+                                            compact
+                                            onApply={(date) => {
+                                                setValue(
+                                                    "dateStart",
+                                                    date ? format(date, "yyyy-MM-dd") : "",
+                                                    { shouldValidate: true, shouldDirty: true }
+                                                );
+                                                setOpenDateStart(false);
+                                            }}
+                                        />
+                                    </div>
+                                )}
+
+                                {dateError?.message && (
+                                    <div className="flex items-center gap-1.5 text-red-500 text-xs mt-1">
+                                        <CircleX size={15} />
+                                        <span>{dateError.message}</span>
+                                    </div>
+                                )}
+                            </>
+                        );
+                    })()}
+                </div>
 
                 <Field.Text min={0} name="sgl" type="number" label={{ text: t("singleRoom") }} placeholder="0" />
                 <Field.Text min={0} name="dbl" type="number" label={{ text: t("doubleRoom") }} placeholder="0" />
@@ -523,6 +605,7 @@ const TourCustomizedPopup = ({ onClose }: Props) => {
                         icon: <span className="text-red-500">*</span>,
                     }}
                     options={STARS2_OPTIONS}
+                    closeOnSelect
                 />
             </div>
 

@@ -34,7 +34,7 @@ const TourTypeSelect = ({ value, onChange, mainOptions, getSubOptions }: Props) 
     const subOptions = getSubOptions(value.mainType);
 
     return (
-        <div className="flex items-center gap-3 animate-in fade-in duration-300">
+        <div className="flex items-center gap-1.5 animate-in fade-in duration-300">
             {/* Select Chính */}
             <TypeSelect
                 value={value.mainType as string}
@@ -44,7 +44,7 @@ const TourTypeSelect = ({ value, onChange, mainOptions, getSubOptions }: Props) 
 
             {/* Select Phụ - Chỉ hiện khi chọn loại tour cụ thể */}
             {showSubSelect && subOptions.length > 0 && (
-                <div className="flex items-center gap-3 animate-in slide-in-from-left-2 duration-300">
+                <div className="flex items-center gap-1.5 animate-in slide-in-from-left-2 duration-300">
                     <TypeSelect
                         value={value.subType as string}
                         options={subOptions}
