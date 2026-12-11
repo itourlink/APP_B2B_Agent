@@ -2,16 +2,19 @@ import { useListSupplierVoucherByAgent } from "@/hooks/actions/useVoucher.tsx";
 import { useRouter } from "@/routes/hooks/use-router";
 import { paths } from "@/routes/paths";
 import { Loader2, Ticket } from "lucide-react";
+import { useTranslate } from "@/locales";
+import { fCurrency } from "@/utils/format-number";
 
 const VoucherList = () => {
     const router = useRouter();
+    const { t } = useTranslate("voucher");
     const { voucherData, voucherLoading, voucherError } = useListSupplierVoucherByAgent();
 
     if (voucherLoading) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[400px] gap-2">
                 <Loader2 className="w-8 h-8 animate-spin text-[#2566b0]" />
-                <p className="text-gray-500 font-medium">Đang tải danh sách voucher...</p>
+                <p className="text-gray-500 font-medium">{t("loadingVoucherList")}</p>
             </div>
         );
     }
@@ -19,7 +22,7 @@ const VoucherList = () => {
     if (voucherError) {
         return (
             <div className="p-8 text-center text-red-500">
-                Có lỗi xảy ra khi tải danh sách voucher. Vui lòng thử lại sau.
+                {t("loadVoucherError")}
             </div>
         );
     }
@@ -30,12 +33,12 @@ const VoucherList = () => {
                 <div className="p-2 bg-blue-50 rounded-lg">
                     <Ticket className="w-6 h-6 text-[#2566b0]" />
                 </div>
-                <h1 className="text-2xl font-bold text-gray-800">Danh sách Voucher</h1>
+                <h1 className="text-2xl font-bold text-gray-800">{t("voucherList")}</h1>
             </div>
 
             {voucherData?.length === 0 ? (
                 <div className="bg-gray-50 rounded-2xl p-12 text-center border-2 border-dashed border-gray-200">
-                    <p className="text-gray-500">Hiện không có voucher nào khả dụng.</p>
+                    <p className="text-gray-500">{t("noVoucherAvailable")}</p>
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -58,7 +61,7 @@ const VoucherList = () => {
                                     </p>
                                     <div className="flex items-center justify-between mt-auto">
                                         <span className="text-[#2566b0] font-bold">
-                                            {voucher.dblPrice?.toLocaleString()} {voucher.strCurrencyCode}
+                                            {fCurrency(voucher.dblPrice, voucher.strCurrencyCode)}
                                         </span>
                                     </div>
                                 </div>

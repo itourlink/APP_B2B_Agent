@@ -13,6 +13,9 @@ import { useRouter } from "@/routes/hooks/use-router";
 import { paths } from "@/routes/paths";
 
 import { getUrlImage } from "@/utils/format-image";
+import { fCurrency } from "@/utils/format-number";
+import { useListCurrency } from "@/components/currency/useListCurrency";
+import { useTranslate } from "@/locales";
 
 /* ───────────────────────────────────────── */
 /* FLIGHT CARD */
@@ -23,6 +26,9 @@ const FlightCard = ({
   viewMode,
 }: any) => {
   const router = useRouter();
+  const { t } = useTranslate("flight");
+  const { selectedCurrency } = useListCurrency();
+  const hasPrice = Number(flight?.dblPriceFrom) > 0;
 
   return (
     <div
@@ -120,7 +126,7 @@ const FlightCard = ({
           >
             {String(
               flight?.strSupplierAddr ||
-                "Đang cập nhật..."
+                t("updating")
             )}
           </p>
         </div>
@@ -136,9 +142,8 @@ const FlightCard = ({
           <span className="inline-block bg-[#e6f0ff] text-[#3b82f6] text-[11px] font-medium px-3 py-1 rounded-full">
             {typeof flight?.tag ===
             "object"
-              ? "Chuyến bay nổi bật"
-              : flight?.tag ||
-                "Chuyến bay nổi bật"}
+              ? t("featuredFlight")
+              : flight?.tag || t("featuredFlight")}
           </span>
         </div>
 
@@ -147,7 +152,7 @@ const FlightCard = ({
           {/* PRICE */}
           <div>
             <p className="text-[11px] text-gray-500 mb-0.5">
-              Giá từ
+              {t("priceFrom")}
             </p>
 
             <p
@@ -157,18 +162,15 @@ const FlightCard = ({
                   : "text-[38px]"
               }`}
             >
-              {typeof flight?.dblPriceFrom ===
-                "object" ||
-              flight?.dblPriceFrom ===
-                "$0" ||
-              flight?.dblPriceFrom ===
-                "N/A" ||
-              !flight?.dblPriceFrom ? (
+              {!hasPrice ? (
                 <span className="text-gray-400">
                   N/A
                 </span>
               ) : (
-                flight?.dblPriceFrom
+                fCurrency(
+                  flight?.dblPriceFrom,
+                  selectedCurrency?.label
+                )
               )}
             </p>
           </div>
@@ -189,7 +191,7 @@ const FlightCard = ({
                 : "bg-[#2563eb] hover:bg-[#1d4ed8] text-white px-6 py-3 rounded-xl text-sm"
             }`}
           >
-            Xem chi tiết
+            {t("viewDetails")}
           </button>
         </div>
       </div>
@@ -202,6 +204,7 @@ const FlightCard = ({
 /* ───────────────────────────────────────── */
 
 const FlightList = () => {
+  const { t } = useTranslate("flight");
   const [viewMode, setViewMode] =
     useState<"grid" | "list">(
       "grid"
@@ -220,13 +223,13 @@ const FlightList = () => {
       {/* HEADER */}
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold text-gray-800">
-          Chuyến bay nổi bật
+          {t("featuredFlights")}
         </h2>
 
         {/* VIEW MODE */}
         <div className="flex items-center gap-3 bg-white p-1.5 rounded-lg border border-gray-200 shadow-sm">
           <span className="text-sm text-gray-500 ml-2">
-            Hiển thị dạng:
+            {t("displayMode")}
           </span>
 
           {/* GRID */}

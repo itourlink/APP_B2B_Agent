@@ -1,0 +1,22 @@
+{
+  "featuredFlights": "Популярные рейсы",
+  "featuredFlight": "Популярный рейс",
+  "displayMode": "Режим отображения:",
+  "updating": "Обновляется...",
+  "priceFrom": "От",
+  "viewDetails": "Подробнее",
+  "noData": "Нет данных",
+  "address": "Адрес",
+  "description": "Описание",
+  "selectItinerary": "Выберите маршрут",
+  "selectSupplier": "Выберите поставщика",
+  "perTicket": "Билет",
+  "flightName": "Название рейса",
+  "duration": "Продолжительность",
+  "price": "Цена",
+  "days": "{{count}} дн.",
+  "filter": "Фильтр",
+  "serialNumber": "№",
+  "supplierName": "Название поставщика",
+  "action": "Действие"
+}

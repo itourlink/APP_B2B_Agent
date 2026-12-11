@@ -137,9 +137,10 @@ export const useListVehicleMappingPrice = (filters?: {
 
   const { user } = useUser();
   const { coData } = useListCompanyOwner();
+  const { currencyId } = useCurrency();
 
   const query = useQuery({
-    queryKey: [QUERY_KEYS.VEHICLE.LIST_MAPPING_PRICE, filters],
+    queryKey: [QUERY_KEYS.VEHICLE.LIST_MAPPING_PRICE, filters, currencyId],
     queryFn: () =>
       fetchVehicleMappingPrice({
         strSupplierGUID: filters?.strSupplierGUID || null,
@@ -162,6 +163,7 @@ export const useListVehicleMappingPrice = (filters?: {
 
         intCurPage: page,
         intPageSize: pageSize,
+        intCurrencyView: currencyId,
 
         strOrder: null,
         tblsReturn: filters?.tblsReturn,

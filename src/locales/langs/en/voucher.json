@@ -1,13 +1,17 @@
 {
-"appliedVoucher": "Applied Voucher",
-"totalAfterVoucher": "Total After Voucher",
-"firstPaymentAfterVoucher": "First Payment After Voucher",
-"totalSaving": "Total saving",
-"voucherCode": "Voucher Code",
-"voucherName": "Voucher Name",
-"validity": "Validity",
-"issuer": "Issuer",
-"balance": "Balance",
-"loadingVoucher": "Loading vouchers...",
-"noVoucher": "No vouchers"
+  "appliedVoucher": "Applied Voucher",
+  "totalAfterVoucher": "Total After Voucher",
+  "firstPaymentAfterVoucher": "First Payment After Voucher",
+  "totalSaving": "Total saving",
+  "voucherCode": "Voucher Code",
+  "voucherName": "Voucher Name",
+  "validity": "Validity",
+  "issuer": "Issuer",
+  "balance": "Balance",
+  "loadingVoucher": "Loading vouchers...",
+  "noVoucher": "No vouchers",
+  "voucherList": "Voucher List",
+  "loadingVoucherList": "Loading voucher list...",
+  "loadVoucherError": "An error occurred while loading the voucher list. Please try again later.",
+  "noVoucherAvailable": "There are currently no vouchers available."
 }

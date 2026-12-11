@@ -14,6 +14,12 @@ import { useRouter } from "@/routes/hooks/use-router";
 import { paths } from "@/routes/paths";
 
 import { getUrlImage } from "@/utils/format-image";
+import { fCurrency } from "@/utils/format-number";
+import { useListCurrency } from "@/components/currency/useListCurrency";
+import { useTranslate } from "@/locales";
+
+const formatPriceFrom = (price: any, currency?: string) =>
+  Number(price) > 0 ? fCurrency(price, currency) : "N/A";
 
 /* ─────────────────────────────────────────────────────────── */
 /* GRID CARD */
@@ -25,6 +31,8 @@ const RestaurantCardGrid = ({
   restaurant: any;
 }) => {
   const router = useRouter();
+  const { t } = useTranslate("restaurant");
+  const { selectedCurrency } = useListCurrency();
 
   return (
     <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:shadow-md">
@@ -73,7 +81,7 @@ const RestaurantCardGrid = ({
             className="shrink-0 text-gray-400"
           />
 
-          <span>Nhà hàng</span>
+          <span>{t("restaurant")}</span>
         </div>
 
         {/* ADDRESS */}
@@ -84,16 +92,14 @@ const RestaurantCardGrid = ({
           />
 
           <span className="line-clamp-2 leading-relaxed">
-            {restaurant?.strSupplierAddr ||
-              "Đang cập nhật..."}
+            {restaurant?.strSupplierAddr || t("updating")}
           </span>
         </div>
 
         {/* TAG */}
         <div className="mb-4">
           <span className="rounded-full bg-orange-50 px-3 py-1 text-[11px] font-medium text-orange-700">
-            {restaurant?.tag ||
-              "Nhà hàng nổi bật"}
+            {restaurant?.tag || t("featuredRestaurant")}
           </span>
         </div>
 
@@ -101,14 +107,14 @@ const RestaurantCardGrid = ({
         <div className="mt-auto flex items-end justify-between border-t border-gray-100 pt-4">
           <div>
             <p className="mb-1 text-[11px] text-gray-500">
-              Giá từ
+              {t("priceFrom")}
             </p>
 
             <p className="text-xl font-bold leading-none text-[#2563eb]">
-              {restaurant?.dblPriceFrom === "$0" ||
-                restaurant?.dblPriceFrom === "N/A"
-                ? "N/A"
-                : restaurant?.dblPriceFrom}
+              {formatPriceFrom(
+                restaurant?.dblPriceFrom,
+                selectedCurrency?.label
+              )}
             </p>
           </div>
 
@@ -136,7 +142,7 @@ const RestaurantCardGrid = ({
               hover:bg-blue-50
             "
           >
-            Xem chi tiết
+            {t("viewDetails")}
           </button>
         </div>
       </div>
@@ -154,6 +160,8 @@ const RestaurantCardList = ({
   restaurant: any;
 }) => {
   const router = useRouter();
+  const { t } = useTranslate("restaurant");
+  const { selectedCurrency } = useListCurrency();
 
   return (
     <div className="group flex overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:shadow-md">
@@ -188,7 +196,7 @@ const RestaurantCardList = ({
               className="shrink-0 text-gray-400"
             />
 
-            <span>Nhà hàng</span>
+            <span>{t("restaurant")}</span>
           </div>
 
           {/* ADDRESS */}
@@ -199,30 +207,28 @@ const RestaurantCardList = ({
             />
 
             <span className="leading-relaxed">
-              {restaurant?.strSupplierAddr ||
-                "Đang cập nhật..."}
+              {restaurant?.strSupplierAddr || t("updating")}
             </span>
           </div>
 
           {/* TAG */}
           <div className="mt-4">
             <span className="rounded-full bg-orange-50 px-3 py-1 text-[11px] font-medium text-orange-700">
-              {restaurant?.tag ||
-                "Nhà hàng nổi bật"}
+              {restaurant?.tag || t("featuredRestaurant")}
             </span>
           </div>
 
           {/* PRICE */}
           <div className="mt-auto pt-5">
             <p className="mb-1 text-[13px] text-gray-500">
-              Giá từ
+              {t("priceFrom")}
             </p>
 
             <p className="text-[38px] font-bold leading-none text-[#2563eb]">
-              {restaurant?.dblPriceFrom === "$0" ||
-                restaurant?.dblPriceFrom === "N/A"
-                ? "N/A"
-                : restaurant?.dblPriceFrom}
+              {formatPriceFrom(
+                restaurant?.dblPriceFrom,
+                selectedCurrency?.label
+              )}
             </p>
           </div>
         </div>
@@ -267,7 +273,7 @@ const RestaurantCardList = ({
               hover:bg-[#1d4ed8]
             "
           >
-            Xem chi tiết
+            {t("viewDetails")}
           </button>
         </div>
       </div>
@@ -306,14 +312,16 @@ const RestaurantSkeleton = () => {
 /* ─────────────────────────────────────────────────────────── */
 
 const EmptyState = () => {
+  const { t } = useTranslate("restaurant");
+
   return (
     <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
       <h3 className="text-lg font-semibold text-gray-700">
-        Không có nhà hàng nào
+        {t("noRestaurants")}
       </h3>
 
       <p className="mt-1 text-sm text-gray-500">
-        Hiện tại chưa có dữ liệu phù hợp
+        {t("noMatchingData")}
       </p>
     </div>
   );
@@ -324,6 +332,8 @@ const EmptyState = () => {
 /* ─────────────────────────────────────────────────────────── */
 
 const ErrorState = () => {
+  const { t } = useTranslate("restaurant");
+
   return (
     <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
       <div className="mb-3 text-5xl text-red-400">
@@ -331,11 +341,11 @@ const ErrorState = () => {
       </div>
 
       <h3 className="text-lg font-semibold text-gray-800">
-        Có lỗi xảy ra
+        {t("errorOccurred")}
       </h3>
 
       <p className="mt-1 text-sm text-gray-500">
-        Không thể tải danh sách nhà hàng
+        {t("cannotLoadRestaurantList")}
       </p>
     </div>
   );
@@ -346,6 +356,7 @@ const ErrorState = () => {
 /* ─────────────────────────────────────────────────────────── */
 
 export const RestaurantList = () => {
+  const { t } = useTranslate("restaurant");
   const [viewMode, setViewMode] = useState<
     "grid" | "list"
   >("grid");
@@ -370,13 +381,13 @@ export const RestaurantList = () => {
       {/* HEADER */}
       <div className="mb-8 flex items-center justify-between">
         <h2 className="text-2xl font-bold text-gray-800">
-          Khám phá nhà hàng
+          {t("exploreRestaurants")}
         </h2>
 
         {/* VIEW MODE */}
         <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-1.5 shadow-sm">
           <span className="ml-2 text-sm text-gray-500">
-            Hiển thị dạng:
+            {t("displayMode")}
           </span>
 
           {/* GRID */}

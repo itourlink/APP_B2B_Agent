@@ -1,0 +1,22 @@
+{
+  "featuredFlights": "Chuyến bay nổi bật",
+  "featuredFlight": "Chuyến bay nổi bật",
+  "displayMode": "Hiển thị dạng:",
+  "updating": "Đang cập nhật...",
+  "priceFrom": "Giá từ",
+  "viewDetails": "Xem chi tiết",
+  "noData": "Không có dữ liệu",
+  "address": "Địa chỉ",
+  "description": "Mô tả",
+  "selectItinerary": "Chọn hành trình",
+  "selectSupplier": "Lựa chọn nhà cung cấp",
+  "perTicket": "Vé",
+  "flightName": "Tên chuyến bay",
+  "duration": "Thời lượng",
+  "price": "Giá",
+  "days": "{{count}} ngày",
+  "filter": "Lọc",
+  "serialNumber": "STT",
+  "supplierName": "Tên nhà cung cấp",
+  "action": "Thao tác"
+}
