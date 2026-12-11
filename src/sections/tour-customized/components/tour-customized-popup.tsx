@@ -200,6 +200,8 @@ const TourCustomizedPopup = ({ onClose }: Props) => {
             strRemark: data.remark,
 
             strListLocation: buildListLocation(),
+
+            LinkImgBannerTCM: data.bannerImg || null,
         };
 
         addNewTourCustomizedApi(payload, {
@@ -719,7 +721,7 @@ const TourCustomizedPopup = ({ onClose }: Props) => {
                 title={t("bannerImg")}
                 value={preview}
                 onChange={(path) => {
-                    setPreview(`${CONFIG.serverUrlSP}${path.replace(/^\//, "")}`);
+                    setPreview(path ? `${CONFIG.serverUrlSP}${path.replace(/^\//, "")}` : "");
 
                     setValue("bannerImg", path);
                 }}
