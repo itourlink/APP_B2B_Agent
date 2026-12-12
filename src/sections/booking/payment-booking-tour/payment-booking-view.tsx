@@ -286,12 +286,10 @@ const { paymentPreviewData, paymentPreviewLoading } = useTourPaymentPreview({
       setTravellerErrors({});
     }
 
-    const bookingTab = window.open("", "_blank");
-    if (bookingTab) {
-      bookingTab.document.title = t("loading") || "Processing...";
-      bookingTab.document.body.innerHTML =
-        `<div style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;color:#374151;font-size:15px;">${t("loading") || "Processing booking..."}</div>`;
-    }
+    const bookingTab = window.open(
+      "https://myagentmember.itourlink.com/service?activeTab=loading",
+      "_blank",
+    );
 
     try {
       // apply voucher trước

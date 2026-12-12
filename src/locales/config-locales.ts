@@ -2,7 +2,7 @@
 
 export type LanguageValue = "en" | "vi" | "ru";
 
-export const fallbackLng = "en";
+export const fallbackLng = "vi";
 export const languages = ["en", "vi", "ru"];
 export const defaultNS = "common";
 export const cookieName = "i18next";
