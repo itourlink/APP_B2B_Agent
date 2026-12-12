@@ -256,9 +256,10 @@ export const useListMappingPrice = (filters?: {
   const pageSize = filters?.pageSize ?? 10;
   const { user } = useUser();
   const { coData } = useListCompanyOwner();
+  const { currencyId } = useCurrency();
 
   const query = useQuery({
-    queryKey: [QUERY_KEYS.FLIGHT.LIST_MAPPING_PRICE, filters],
+    queryKey: [QUERY_KEYS.FLIGHT.LIST_MAPPING_PRICE, filters, currencyId],
     queryFn: () =>
       fetchMappingPrice({
         strSupplierMappingPriceGUID: null,
@@ -273,6 +274,7 @@ export const useListMappingPrice = (filters?: {
         strPriceRange: null,
         intCurPage: page,
         intPageSize: pageSize,
+        intCurrencyView: currencyId,
         strOrder: null,
         tblsReturn: filters?.tblsReturn,
       }),

@@ -1,0 +1,22 @@
+{
+  "featuredFlights": "Featured Flights",
+  "featuredFlight": "Featured Flight",
+  "displayMode": "Display mode:",
+  "updating": "Updating...",
+  "priceFrom": "From",
+  "viewDetails": "View Details",
+  "noData": "No data available",
+  "address": "Address",
+  "description": "Description",
+  "selectItinerary": "Select Itinerary",
+  "selectSupplier": "Select Supplier",
+  "perTicket": "Ticket",
+  "flightName": "Flight Name",
+  "duration": "Duration",
+  "price": "Price",
+  "days": "{{count}} days",
+  "filter": "Filter",
+  "serialNumber": "No.",
+  "supplierName": "Supplier Name",
+  "action": "Action"
+}

@@ -9,8 +9,10 @@ import { useListMappingPrice } from "@/hooks/actions/useBoat";
 import { TableCore, type ColumnDef } from "@/components/table/table-core";
 import { getUrlImage } from "@/utils/format-image";
 import { paths } from "@/routes/paths";
+import { useTranslate } from "@/locales";
 
 const RestaurantDetail = () => {
+  const { t } = useTranslate("restaurant");
   const location = useLocation();
   const item = location?.state?.item;
   const companyUrl =
@@ -41,30 +43,30 @@ const RestaurantDetail = () => {
   const colDefs: ColumnDef<any>[] = [
     {
       field: "No",
-      headerName: "STT",
+      headerName: t("serialNumber"),
       render: (value: any) => (
         <span className="text-gray-400 font-medium">{value}</span>
       ),
     },
     {
       field: "No",
-      headerName: "Menu",
+      headerName: t("menu"),
     },
     {
       field: "No",
-      headerName: "Số lượng",
+      headerName: t("quantity"),
     },
     {
       field: "No",
-      headerName: "Bữa ăn",
+      headerName: t("meal"),
     },
     {
       field: "No",
-      headerName: "Đơn giá",
+      headerName: t("unitPrice"),
     },
     {
       field: "No",
-      headerName: "Tổng giá",
+      headerName: t("totalPrice"),
     },
   ];
 
@@ -86,8 +88,7 @@ const RestaurantDetail = () => {
             className="hover:text-[#2566b0] transition-colors"
           ></Link>
           <span className="text-slate-600 font-medium line-clamp-1">
-            {restaurant?.strSupplierName ||
-              "Chi tiết tour"}
+            {restaurant?.strSupplierName || t("restaurantDetail")}
           </span>
         </nav>
       </div>
@@ -151,7 +152,7 @@ const RestaurantDetail = () => {
                     />
                   ) : (
                     <div className="w-full h-14 flex items-center text-sm text-gray-400">
-                      Không có ảnh
+                      {t("noImage")}
                     </div>
                   )}
                 </div>
@@ -160,7 +161,7 @@ const RestaurantDetail = () => {
               {/* INFO */}
               <div className="flex-1">
                 <h1 className="text-3xl font-medium uppercase">
-                  {restaurant?.strSupplierName || "Nhà hàng"}
+                  {restaurant?.strSupplierName || t("restaurant")}
                 </h1>
 
                 <div className="flex text-orange-400 mt-2">
@@ -179,15 +180,15 @@ const RestaurantDetail = () => {
                   <div className="flex items-start gap-2">
                     {/* <MapPin className="w-4 h-4 text-[#1b4998] mt-0.5" /> */}
                     <span>
-                      Địa chỉ: {restaurant?.strSupplierAddr || "Chưa có địa chỉ"}
+                      {t("address")}: {restaurant?.strSupplierAddr || t("noAddress")}
                     </span>
                   </div>
 
                   <div className="">
-                    <p className="bold text-500">Mô tả:</p>
+                    <p className="bold text-500">{t("description")}:</p>
                     <span className="italic text-gray-500">
                       {" "}
-                      {restaurant?.strDescription || "Chưa có mô tả"}
+                      {restaurant?.strDescription || t("noDescription")}
                     </span>
                   </div>
                 </div>
@@ -200,7 +201,7 @@ const RestaurantDetail = () => {
               <div className="space-y-4">
                 <div>
                   <label className="mb-2 block text-sm font-semibold text-slate-700">
-                    Lựa chọn nhà cung cấp
+                    {t("selectSupplier")}
                   </label>
                   <select className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none">
                     {company?.map((item: any, index: any) => (
@@ -221,7 +222,7 @@ const RestaurantDetail = () => {
                   ) : (
                     <ChevronDown size={16} />
                   )}
-                  {showSearch ? "Ẩn tìm kiếm" : "Hiển thị tìm kiếm"}
+                  {showSearch ? t("hideSearch") : t("showSearch")}
                 </button>
 
                 {showSearch && (
@@ -235,7 +236,7 @@ const RestaurantDetail = () => {
                         type="text"
                         value={searchKeyword}
                         onChange={(event) => setSearchKeyword(event.target.value)}
-                        placeholder="Tìm kiếm menu..."
+                        placeholder={t("searchMenu")}
                         className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 text-sm text-slate-700 outline-none"
                       />
                     </div>
@@ -307,7 +308,7 @@ const RestaurantDetail = () => {
         {/* RIGHT */}
         <div className="w-full lg:w-[320px]">
           <div className="bg-white p-6 rounded-xl shadow-sm">
-            <h2 className="text-blue-600 font-medium mb-4">Đặt thực đơn</h2>
+            <h2 className="text-blue-600 font-medium mb-4">{t("bookMenu")}</h2>
 
             <input
               defaultValue="11/04/2026"
@@ -315,11 +316,11 @@ const RestaurantDetail = () => {
             />
 
             <select className="border px-3 py-2 w-full mb-3 rounded-md">
-              <option>1 N.Lớn - 0 T.Em</option>
+              <option>{t("adultChildOption1")}</option>
             </select>
 
             <button className="w-full bg-blue-600 text-white py-2 rounded-md">
-              Xác nhận
+              {t("confirm")}
             </button>
           </div>
         </div>

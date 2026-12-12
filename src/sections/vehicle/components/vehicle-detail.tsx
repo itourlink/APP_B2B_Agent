@@ -16,6 +16,9 @@ import { getUrlImage } from "@/utils/format-image";
 import { useState } from "react";
 import { TableCore, type ColumnDef } from "@/components/table/table-core";
 import { paths } from "@/routes/paths";
+import { fCurrency } from "@/utils/format-number";
+import { useListCurrency } from "@/components/currency/useListCurrency";
+import { useTranslate } from "@/locales";
 
 const safeText = (value: any, fallback = "---") => {
   if (value === null || value === undefined) return fallback;
@@ -25,6 +28,8 @@ const safeText = (value: any, fallback = "---") => {
   return String(value);
 };
 const VehicleDetail = () => {
+  const { t } = useTranslate("vehicle");
+  const { selectedCurrency } = useListCurrency();
   const location = useLocation();
   const item = location?.state?.item;
   const companyUrl =
@@ -51,14 +56,14 @@ const VehicleDetail = () => {
   const colDefs: ColumnDef<any>[] = [
     {
       field: "No",
-      headerName: "STT",
+      headerName: t("serialNumber"),
       render: (value: any) => (
         <span className="text-[15px] text-[#2f3a4a]">{value ?? "-"}</span>
       ),
     },
     {
       field: "strItineraryName",
-      headerName: "Tên xe",
+      headerName: t("vehicleName"),
       render: (value: any) => (
         <div className="text-[15px] text-[#2f3a4a] leading-[22px] max-w-[220px]">
           {value || "-"}
@@ -67,7 +72,7 @@ const VehicleDetail = () => {
     },
     {
       field: "dtmDateStart",
-      headerName: "Ngày bắt đầu",
+      headerName: t("startDate"),
       render: (value: any) => (
         <input
           type="text"
@@ -79,7 +84,7 @@ const VehicleDetail = () => {
     },
     {
       field: "intQuantity",
-      headerName: "Số lượng",
+      headerName: t("quantity"),
       render: (value: any) => (
         <input
           type="text"
@@ -91,7 +96,7 @@ const VehicleDetail = () => {
     },
     {
       field: "strCarTypeName",
-      headerName: "Chọn xe",
+      headerName: t("selectVehicle"),
       render: (value: any, row: any) => (
         <select
           defaultValue={value || ""}
@@ -110,31 +115,31 @@ const VehicleDetail = () => {
     },
     {
       field: "dblPrice",
-      headerName: "Đơn giá",
+      headerName: t("unitPrice"),
       render: (value: any) => (
         <div className="text-[15px] text-[#2f3a4a] whitespace-nowrap">
-          ${value ?? 0}
+          {fCurrency(value ?? 0, selectedCurrency?.label)}
         </div>
       ),
     },
     {
       field: "dblTotalPrice",
-      headerName: "Tổng giá",
+      headerName: t("totalPrice"),
       render: (value: any) => (
         <div className="text-[15px] text-[#2f3a4a] whitespace-nowrap">
-          ${value ?? 0}
+          {fCurrency(value ?? 0, selectedCurrency?.label)}
         </div>
       ),
     },
     {
       field: "action",
-      headerName: "Thao tác",
+      headerName: t("action"),
       render: (_: any) => (
         <button
           type="button"
           className="min-w-[60px] h-[42px] rounded-[4px] bg-[#e9edf2] px-4 text-[15px] font-medium text-[#2f5f9f] hover:bg-[#dfe6ee]"
         >
-          Chọn
+          {t("select")}
         </button>
       ),
     },
@@ -155,8 +160,7 @@ const VehicleDetail = () => {
             className="hover:text-[#2566b0] transition-colors"
           ></Link>
           <span className="text-slate-600 font-medium line-clamp-1">
-            {vehicle?.strSupplierName ||
-              "Chi tiết nhà xe" /* Nếu có tên nhà xe thì hiển thị, không có thì hiển thị "Chi tiết nhà xe" */}
+            {vehicle?.strSupplierName || t("vehicleDetail")}
           </span>
         </nav>
       </div>
@@ -182,7 +186,7 @@ const VehicleDetail = () => {
 
             <div className="flex flex-col pt-2">
               <h1 className="text-3xl font-medium text-gray-800 uppercase tracking-wide">
-                {safeText(vehicle?.strSupplierName, "Không có dữ liệu")}
+                {safeText(vehicle?.strSupplierName, t("noData"))}
               </h1>
 
               <div className="flex text-orange-400 mt-2 mb-3">
@@ -192,13 +196,13 @@ const VehicleDetail = () => {
               </div>
 
               <p className="text-sm text-gray-700 mb-1">
-                <span className="font-medium">Địa chỉ:</span>{" "}
-                {safeText(vehicle?.strSupplierAddr, "Không có dữ liệu")}
+                <span className="font-medium">{t("address")}:</span>{" "}
+                {safeText(vehicle?.strSupplierAddr, t("noData"))}
               </p>
 
-              <p className="text-sm text-gray-700 italic">Mô tả:</p>
+              <p className="text-sm text-gray-700 italic">{t("description")}:</p>
               <p className="text-sm text-gray-500 italic mt-1">
-                {safeText(vehicle?.strRemark, "Không có dữ liệu")}
+                {safeText(vehicle?.strRemark, t("noData"))}
               </p>
             </div>
           </div>
@@ -206,22 +210,22 @@ const VehicleDetail = () => {
           {/* 2. Phần Chọn hành trình */}
           <div className="space-y-4">
             <h2 className="text-[22px] font-medium text-gray-800">
-              Chọn hành trình
+              {t("selectItinerary")}
             </h2>
 
             <div className="rounded-[20px] border border-gray-200 bg-white p-4 md:p-5">
               <div className="flex flex-col gap-4">
                 <div>
                   <label className="mb-2 block text-[15px] text-gray-800">
-                    Lựa chọn nhà cung cấp
+                    {t("selectSupplier")}
                   </label>
 
                   <select className="h-[44px] w-full rounded border border-gray-300 bg-white px-3 text-[15px] text-gray-700 outline-none focus:border-[#2566b0]">
                     <option>
-                      {company?.strCompanyName || "Không có dữ liệu"}
+                      {company?.strCompanyName || t("noData")}
                       {company?.dblPriceFrom !== null &&
                         company?.dblPriceFrom !== undefined
-                        ? ` (Giá từ: $${company.dblPriceFrom}/Xe)`
+                        ? ` (${t("priceFrom")}: ${fCurrency(company.dblPriceFrom, selectedCurrency?.label)}/${t("perVehicle")})`
                         : ""}
                     </option>
                   </select>
@@ -230,7 +234,7 @@ const VehicleDetail = () => {
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8">
                   <div>
                     <label className="mb-2 block text-[15px] text-gray-800">
-                      Tên xe
+                      {t("vehicleName")}
                     </label>
                     <input
                       type="text"
@@ -240,7 +244,7 @@ const VehicleDetail = () => {
 
                   <div>
                     <label className="mb-2 block text-[15px] text-gray-800">
-                      Thời lượng
+                      {t("duration")}
                     </label>
                     <div className="px-2 pt-2">
                       <div className="relative h-[5px] rounded-full bg-gray-200">
@@ -249,15 +253,15 @@ const VehicleDetail = () => {
                         <div className="absolute right-0 top-1/2 h-6 w-6 translate-x-1/2 -translate-y-1/2 rounded-full border border-gray-300 bg-white shadow-sm" />
                       </div>
                       <div className="mt-3 flex justify-between text-[14px] text-gray-800">
-                        <span>0 ngày</span>
-                        <span>3 ngày</span>
+                        <span>{t("days", { count: 0 })}</span>
+                        <span>{t("days", { count: 3 })}</span>
                       </div>
                     </div>
                   </div>
 
                   <div>
                     <label className="mb-2 block text-[15px] text-gray-800">
-                      Giá
+                      {t("price")}
                     </label>
                     <div className="px-2 pt-2">
                       <div className="relative h-[5px] rounded-full bg-gray-200">
@@ -266,8 +270,8 @@ const VehicleDetail = () => {
                         <div className="absolute right-0 top-1/2 h-6 w-6 translate-x-1/2 -translate-y-1/2 rounded-full border border-gray-300 bg-white shadow-sm" />
                       </div>
                       <div className="mt-3 flex justify-between text-[14px] text-gray-800">
-                        <span>$0</span>
-                        <span>$295</span>
+                        <span>{fCurrency(0, selectedCurrency?.label)}</span>
+                        <span>{fCurrency(295, selectedCurrency?.label)}</span>
                       </div>
                     </div>
                   </div>
@@ -276,7 +280,7 @@ const VehicleDetail = () => {
                 <div className="flex items-center gap-2 pt-1">
                   <button className="flex h-[34px] items-center gap-1.5 rounded bg-[#0b56a8] px-4 text-sm font-medium text-white hover:bg-blue-800">
                     <Filter className="h-4 w-4 fill-current" />
-                    Lọc
+                    {t("filter")}
                   </button>
 
                   <button className="flex h-[34px] w-[38px] items-center justify-center rounded border border-gray-300 bg-white text-slate-600 hover:bg-gray-50">
@@ -391,12 +395,12 @@ const VehicleDetail = () => {
 
         <div className="w-full lg:w-[320px] flex-shrink-0 sticky top-[150px] self-start h-fit">
           <div className="bg-white rounded-xl shadow-md p-6 border border-gray-100">
-            <h2 className="text-xl font-medium text-[#2566b0] mb-5">Đặt Xe</h2>
+            <h2 className="text-xl font-medium text-[#2566b0] mb-5">{t("bookVehicle")}</h2>
 
             <div className="space-y-4">
               <div className="flex flex-col">
                 <label className="text-sm font-medium text-gray-800 mb-1.5">
-                  Ngày khởi hành <span className="text-red-500">*</span>
+                  {t("departureDate")} <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -407,7 +411,7 @@ const VehicleDetail = () => {
 
               <div className="flex flex-col">
                 <select className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-[#2566b0] bg-white text-gray-700 w-full mt-2">
-                  <option>1 N.Lớn - 0 T.Em</option>
+                  <option>{t("adultChildOption1")}</option>
                 </select>
               </div>
             </div>

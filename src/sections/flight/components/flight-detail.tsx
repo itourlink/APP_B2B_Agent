@@ -8,11 +8,15 @@ import {
   useListMappingPrice,
 } from "@/hooks/actions/useFilght";
 import BookingForm from "@/sections/flight/components/booking-form";
-import { formatPrice } from "@/utils/format-number";
+import { fCurrency } from "@/utils/format-number";
+import { useListCurrency } from "@/components/currency/useListCurrency";
+import { useTranslate } from "@/locales";
 import { TableCore, type ColumnDef } from "@/components/table/table-core";
 
 
 const FlightDetail = () => {
+  const { t } = useTranslate("flight");
+  const { selectedCurrency } = useListCurrency();
   const location = useLocation();
   const item = location?.state?.item;
 
@@ -41,18 +45,18 @@ const [selectedCompany, setSelectedCompany] = useState("");
   const colDefs: ColumnDef<any>[] =[
   {
       field: "No",
-      headerName: "STT",
+      headerName: t("serialNumber"),
       render: (value: any) => (
         <span className="text-gray-400 font-medium">{value}</span>
       ),
     },
   {
       field: "No",
-      headerName: "Tên nhà cung cấp",
+      headerName: t("supplierName"),
     },
     {
       field: "No",
-      headerName: "Action",
+      headerName: t("action"),
     },
   ]
   // if (!supplierGuid && !supplierFromState) {
@@ -96,7 +100,7 @@ const [selectedCompany, setSelectedCompany] = useState("");
 
             <div className="flex-1 pt-1">
               <h1 className="text-[28px] font-medium uppercase leading-none text-[#1f2937] md:text-[44px]">
-                {flight?.strSupplierName || "Không có dữ liệu"}
+                {flight?.strSupplierName || t("noData")}
               </h1>
 
               <div className="mt-3 flex items-center gap-0.5 text-[#facc15]">
@@ -110,16 +114,16 @@ const [selectedCompany, setSelectedCompany] = useState("");
 
               <div className="mt-2 space-y-3 text-[15px] text-[#111827]">
                 <p>
-                  <span className="font-medium">Địa chỉ: </span>
-                  {flight?.strSupplierAddr || "Không có dữ liệu"}
+                  <span className="font-medium">{t("address")}: </span>
+                  {flight?.strSupplierAddr || t("noData")}
                 </p>
 
                 <div>
-                  <p className="font-medium">Mô tả:</p>
+                  <p className="font-medium">{t("description")}:</p>
                   <p className="mt-3 italic text-slate-600">
                     {flight?.description ||
                       flight?.strRemark ||
-                      "Không có dữ liệu"}
+                      t("noData")}
                   </p>
                 </div>
               </div>
@@ -128,12 +132,12 @@ const [selectedCompany, setSelectedCompany] = useState("");
 
           <div className="space-y-4">
             <h2 className="text-[24px] font-medium text-[#1f2937]">
-              Chọn hành trình
+              {t("selectItinerary")}
             </h2>
 
             <div className="bg-white px-4 py-3">
               <label className="mb-2 block text-[15px] font-medium text-[#1f2937]">
-                Lựa chọn nhà cung cấp
+                {t("selectSupplier")}
               </label>
 
                   
@@ -145,8 +149,10 @@ const [selectedCompany, setSelectedCompany] = useState("");
                 onChange={(event) => setSelectedCompany(event.target.value)}
               >
                 <option value={company?.strCompanyName || ""}>
-                  {company?.strCompanyName || "Không có dữ liệu"}
-                  {` (Giá từ: $${formatPrice(company?.dblPriceFrom)}/Xe)`}
+                  {company?.strCompanyName || t("noData")}
+                  {Number(company?.dblPriceFrom) > 0
+                    ? ` (${t("priceFrom")}: ${fCurrency(company?.dblPriceFrom, selectedCurrency?.label)}/${t("perTicket")})`
+                    : ""}
                 </option>
               </select>
             </div>
@@ -155,7 +161,7 @@ const [selectedCompany, setSelectedCompany] = useState("");
               <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                 <div>
                   <label className="mb-2 block text-[15px] font-medium text-[#1f2937]">
-                    Tên chuyến bay
+                    {t("flightName")}
                   </label>
                   <input
                     type="text"
@@ -167,30 +173,30 @@ const [selectedCompany, setSelectedCompany] = useState("");
 
                 <div>
                   <label className="mb-2 block text-[15px] font-medium text-[#1f2937]">
-                    Thời lượng
+                    {t("duration")}
                   </label>
                   <div className="pt-2">
                     <div className="relative h-[3px] rounded-full bg-gray-300">
                       <div className="absolute left-0 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full border border-gray-300 bg-white shadow-sm" />
                     </div>
                     <div className="mt-2 flex justify-between text-[14px] text-[#1f2937]">
-                      <span>0 ngày</span>
-                      <span>0 ngày</span>
+                      <span>{t("days", { count: 0 })}</span>
+                      <span>{t("days", { count: 0 })}</span>
                     </div>
                   </div>
                 </div>
 
                 <div>
                   <label className="mb-2 block text-[15px] font-medium text-[#1f2937]">
-                    Giá
+                    {t("price")}
                   </label>
                   <div className="pt-2">
                     <div className="relative h-[3px] rounded-full bg-gray-300">
                       <div className="absolute left-0 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full border border-gray-300 bg-white shadow-sm" />
                     </div>
                     <div className="mt-2 flex justify-between text-[14px] text-[#1f2937]">
-                      <span>$0</span>
-                      <span>$0</span>
+                      <span>{fCurrency(0, selectedCurrency?.label)}</span>
+                      <span>{fCurrency(0, selectedCurrency?.label)}</span>
                     </div>
                   </div>
                 </div>
@@ -199,7 +205,7 @@ const [selectedCompany, setSelectedCompany] = useState("");
               <div className="mt-5 flex items-center gap-2">
                 <button className="flex items-center gap-1.5 rounded bg-[#0b56a8] px-4 py-2 text-[15px] font-medium text-white hover:bg-blue-800">
                   <Filter className="h-4 w-4 fill-current" />
-                  Lọc
+                  {t("filter")}
                 </button>
 
                 <button className="rounded border border-gray-300 bg-white p-2 text-slate-600 hover:bg-gray-50">

@@ -2,7 +2,9 @@ import { useListVehicle } from "@/hooks/actions/useVehicle";
 import { useRouter } from "@/routes/hooks/use-router";
 import { paths } from "@/routes/paths";
 import { getUrlImage } from "@/utils/format-image";
-import { formatPrice } from "@/utils/format-number";
+import { fCurrency } from "@/utils/format-number";
+import { useListCurrency } from "@/components/currency/useListCurrency";
+import { useTranslate } from "@/locales";
 
 import {
     Star,
@@ -16,6 +18,8 @@ import { useState } from "react";
 
 const VehicleCardGrid = ({ vehicle }: any) => {
     const router = useRouter();
+    const { t } = useTranslate("vehicle");
+    const { selectedCurrency } = useListCurrency();
 
     return (
         <div className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:shadow-md">
@@ -60,7 +64,7 @@ const VehicleCardGrid = ({ vehicle }: any) => {
                         className="shrink-0 text-gray-400"
                     />
 
-                    <span>Phương tiện</span>
+                    <span>{t("vehicle")}</span>
                 </div>
 
                 {/* ADDRESS */}
@@ -78,7 +82,7 @@ const VehicleCardGrid = ({ vehicle }: any) => {
                 {/* TAG */}
                 <div className="mb-4">
                     <span className="rounded-full bg-blue-50 px-3 py-1 text-[11px] font-medium text-blue-700">
-                        {vehicle?.tag || "Phương tiện"}
+                        {vehicle?.tag || t("vehicle")}
                     </span>
                 </div>
 
@@ -86,13 +90,14 @@ const VehicleCardGrid = ({ vehicle }: any) => {
                 <div className="mt-auto flex items-end justify-between border-t border-gray-100 pt-4">
                     <div>
                         <p className="mb-1 text-[11px] text-gray-500">
-                            Giá từ
+                            {t("priceFrom")}
                         </p>
 
                         <p className="text-xl font-bold leading-none text-[#2563eb]">
-                            {vehicle?.dblPriceFrom
-                                ? formatPrice(vehicle?.dblPriceFrom)
-                                : "N/A"}
+                            {fCurrency(
+                                vehicle?.dblPriceFrom,
+                                selectedCurrency?.label
+                            )}
                         </p>
                     </div>
 
@@ -120,7 +125,7 @@ const VehicleCardGrid = ({ vehicle }: any) => {
                             hover:bg-blue-50
                         "
                     >
-                        Xem chi tiết
+                        {t("viewDetails")}
                     </button>
                 </div>
             </div>
@@ -130,6 +135,8 @@ const VehicleCardGrid = ({ vehicle }: any) => {
 
 const VehicleCardList = ({ vehicle }: any) => {
     const router = useRouter();
+    const { t } = useTranslate("vehicle");
+    const { selectedCurrency } = useListCurrency();
 
     return (
         <div className="group flex overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:shadow-md">
@@ -162,7 +169,7 @@ const VehicleCardList = ({ vehicle }: any) => {
                             className="shrink-0 text-gray-400"
                         />
 
-                        <span>Phương tiện</span>
+                        <span>{t("vehicle")}</span>
                     </div>
 
                     {/* ADDRESS */}
@@ -180,13 +187,14 @@ const VehicleCardList = ({ vehicle }: any) => {
                     {/* PRICE */}
                     <div className="mt-auto pt-5">
                         <p className="mb-1 text-[13px] text-gray-500">
-                            Giá từ
+                            {t("priceFrom")}
                         </p>
 
                         <p className="text-[38px] font-bold leading-none text-[#2563eb]">
-                            {vehicle?.dblPriceFrom
-                                ? formatPrice(vehicle?.dblPriceFrom)
-                                : "N/A"}
+                            {fCurrency(
+                                vehicle?.dblPriceFrom,
+                                selectedCurrency?.label
+                            )}
                         </p>
                     </div>
                 </div>
@@ -230,7 +238,7 @@ const VehicleCardList = ({ vehicle }: any) => {
                             hover:bg-[#1d4ed8]
                         "
                     >
-                        Xem chi tiết
+                        {t("viewDetails")}
                     </button>
                 </div>
             </div>
@@ -239,6 +247,7 @@ const VehicleCardList = ({ vehicle }: any) => {
 };
 
 const VehicleList = () => {
+    const { t } = useTranslate("vehicle");
     const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
     const [filters] = useState({
@@ -253,13 +262,13 @@ const VehicleList = () => {
             {/* HEADER */}
             <div className="mb-8 flex items-center justify-between">
                 <h2 className="text-2xl font-bold text-gray-800">
-                    Khám phá nhà xe
+                    {t("exploreTransport")}
                 </h2>
 
                 {/* VIEW MODE */}
                 <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-1.5 shadow-sm">
                     <span className="ml-2 text-sm text-gray-500">
-                        Hiển thị dạng:
+                        {t("displayMode")}
                     </span>
 
                     <button

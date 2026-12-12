@@ -11,8 +11,15 @@ import { useDetailGuideFee } from "@/hooks/actions/useGuideFee";
 import { TableCore, type ColumnDef } from "@/components/table/table-core";
 import { useListMappingPrice } from "@/hooks/actions/useBoat";
 import { paths } from "@/routes/paths";
+import { fCurrency } from "@/utils/format-number";
+import { useListCurrency } from "@/components/currency/useListCurrency";
+import { useTranslate } from "@/locales";
+
+const VEHICLE_SEATS = [4, 8, 16, 29, 35, 45];
 
 const GuideFeeDetail = () => {
+  const { t } = useTranslate("guide");
+  const { selectedCurrency } = useListCurrency();
   const location = useLocation();
   const item = location?.state?.item;
   const companyUrl =
@@ -39,23 +46,23 @@ const GuideFeeDetail = () => {
   const colDefs: ColumnDef<any>[] = [
     {
       field: "No",
-      headerName: "STT",
+      headerName: t("serialNumber"),
       render: (value: any) => (
         <span className="text-gray-400 font-medium">{value}</span>
       ),
     },
     {
       field: "No",
-      headerName: "Tên nhà cung cấp",
+      headerName: t("supplierName"),
 
     },
     {
       field: "No",
-      headerName: "Tên hướng dẫn",
+      headerName: t("guideName"),
     },
     {
       field: "No",
-      headerName: "Action",
+      headerName: t("action"),
     }
   ]
 
@@ -81,8 +88,7 @@ const GuideFeeDetail = () => {
             className="hover:text-[#2566b0] transition-colors"
           ></Link>
           <span className="text-slate-600 font-medium line-clamp-1">
-            {guideFee?.strSupplierName ||
-              "Chi tiết nhà xe" /* Nếu có tên nhà xe thì hiển thị, không có thì hiển thị "Chi tiết nhà xe" */}
+            {guideFee?.strSupplierName || t("guideFeeDetail")}
           </span>
         </nav>
       </div>
@@ -117,14 +123,14 @@ const GuideFeeDetail = () => {
 
               <div className="mt-3 space-y-1 text-sm text-gray-700">
                 <p>
-                  <span className="font-medium">Địa chỉ:</span>{" "}
+                  <span className="font-medium">{t("address")}:</span>{" "}
                   {guideFee?.strSupplierAddr}
                 </p>
                 <p>
-                  <span className="font-medium">Mô tả:</span>{" "}
+                  <span className="font-medium">{t("description")}:</span>{" "}
                   {guideFee?.strRemark}
                 </p>
-                <p className="italic text-gray-500">Không có dữ liệu</p>
+                <p className="italic text-gray-500">{t("noData")}</p>
               </div>
             </div>
           </div>
@@ -132,7 +138,7 @@ const GuideFeeDetail = () => {
           {/* ===== CHỌN HÀNH TRÌNH ===== */}
           <div className="space-y-4">
             <h2 className="text-xl font-semibold text-gray-800">
-              Chọn hành trình
+              {t("selectItinerary")}
             </h2>
 
             {/* ===== FILTER CARD ===== */}
@@ -140,13 +146,17 @@ const GuideFeeDetail = () => {
               {/* SELECT */}
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-2 block">
-                  Lựa chọn nhà cung cấp
+                  {t("selectSupplier")}
                 </label>
                 <select className="w-full h-[42px] border border-gray-300 rounded-md px-3 text-sm focus:border-[#2566b0]">
                   {company?.map((item: any, index: number) => (
                     <option key={item.strCompanyOwnerGUID || index}>
-                      {item.strCompanyName} (Giá từ: $
-                      {item.dblPriceFrom?.value || 0}/Xe)
+                      {item.strCompanyName} ({t("priceFrom")}:{" "}
+                      {fCurrency(
+                        item.dblPriceFrom?.value ?? item.dblPriceFrom ?? 0,
+                        selectedCurrency?.label
+                      )}
+                      /{t("perGuide")})
                     </option>
                   ))}
                 </select>
@@ -157,7 +167,7 @@ const GuideFeeDetail = () => {
                 {/* INPUT */}
                 <div>
                   <label className="text-sm mb-1 block text-gray-700">
-                    Tên thuyền
+                    {t("guideName")}
                   </label>
                   <input className="w-full h-[38px] border border-gray-300 rounded px-3 text-sm focus:border-[#2566b0]" />
                 </div>
@@ -165,30 +175,30 @@ const GuideFeeDetail = () => {
                 {/* SLIDER 1 */}
                 <div>
                   <label className="text-sm mb-2 block text-gray-700">
-                    Thời lượng
+                    {t("duration")}
                   </label>
                   <div className="h-1.5 bg-gray-200 rounded-full relative">
                     <div className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 bg-white border rounded-full"></div>
                     <div className="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 bg-white border rounded-full"></div>
                   </div>
                   <div className="flex justify-between text-xs mt-2">
-                    <span>0 ngày</span>
-                    <span>0 ngày</span>
+                    <span>{t("days", { count: 0 })}</span>
+                    <span>{t("days", { count: 0 })}</span>
                   </div>
                 </div>
 
                 {/* SLIDER 2 */}
                 <div>
                   <label className="text-sm mb-2 block text-gray-700">
-                    Giá
+                    {t("price")}
                   </label>
                   <div className="h-1.5 bg-gray-200 rounded-full relative">
                     <div className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 bg-white border rounded-full"></div>
                     <div className="absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 bg-white border rounded-full"></div>
                   </div>
                   <div className="flex justify-between text-xs mt-2">
-                    <span>$0</span>
-                    <span>$0</span>
+                    <span>{fCurrency(0, selectedCurrency?.label)}</span>
+                    <span>{fCurrency(0, selectedCurrency?.label)}</span>
                   </div>
                 </div>
               </div>
@@ -197,7 +207,7 @@ const GuideFeeDetail = () => {
               <div className="flex items-center gap-2">
                 <button className="bg-[#1b4998] text-white px-4 py-1.5 rounded flex items-center gap-1 text-sm">
                   <Filter className="w-4 h-4" />
-                  Lọc
+                  {t("filter")}
                 </button>
 
                 <button className="border p-1.5 rounded bg-white hover:bg-gray-50">
@@ -219,22 +229,15 @@ const GuideFeeDetail = () => {
 
               {/* EXPAND FILTER */}
               <div>
-                <p className="text-sm font-medium mb-2">Tên xe</p>
+                <p className="text-sm font-medium mb-2">{t("vehicleName")}</p>
                 <div className="flex flex-wrap gap-4">
-                  {[
-                    "Xe 4 chỗ",
-                    "Xe 8 chỗ",
-                    "Xe 16 chỗ",
-                    "Xe 29 chỗ",
-                    "Xe 35 chỗ",
-                    "Xe 45 chỗ",
-                  ].map((item) => (
+                  {VEHICLE_SEATS.map((seats) => (
                     <label
-                      key={item}
+                      key={seats}
                       className="flex items-center gap-2 text-sm"
                     >
                       <input type="checkbox" />
-                      {item}
+                      {t("seatVehicle", { count: seats })}
                     </label>
                   ))}
                 </div>
@@ -275,19 +278,19 @@ const GuideFeeDetail = () => {
         <div className="w-full lg:w-[320px] sticky top-[120px] h-fit">
           <div className="bg-white rounded-xl shadow-lg p-6 border">
             <h2 className="text-lg font-semibold text-[#2566b0] mb-4">
-              Đặt Xe
+              {t("bookGuide")}
             </h2>
 
             <div className="space-y-4">
               <div>
                 <label className="text-sm font-medium">
-                  Ngày khởi hành <span className="text-red-500">*</span>
+                  {t("departureDate")} <span className="text-red-500">*</span>
                 </label>
                 <input className="mt-1 w-full border rounded px-3 py-2 text-sm" />
               </div>
 
               <select className="w-full border rounded px-3 py-2 text-sm">
-                <option>1 N.Lớn - 0 T.Em</option>
+                <option>{t("adultChildOption1")}</option>
               </select>
             </div>
           </div>

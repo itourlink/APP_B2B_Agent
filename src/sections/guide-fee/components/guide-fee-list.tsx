@@ -12,6 +12,12 @@ import {
 import { useState } from "react";
 
 import { getUrlImage } from "@/utils/format-image";
+import { fCurrency } from "@/utils/format-number";
+import { useListCurrency } from "@/components/currency/useListCurrency";
+import { useTranslate } from "@/locales";
+
+const formatPriceFrom = (price: any, currency?: string) =>
+    Number(price) > 0 ? fCurrency(price, currency) : "N/A";
 
 /* ───────────────────────────────────────── */
 /* GRID CARD */
@@ -23,6 +29,8 @@ const GuideCardGrid = ({
     guide: any;
 }) => {
     const router = useRouter();
+    const { t } = useTranslate("guide");
+    const { selectedCurrency } = useListCurrency();
 
     // const handleNavigate = () => {
     //     const supplierGuidQuery =
@@ -95,16 +103,14 @@ const GuideCardGrid = ({
                     />
 
                     <span className="line-clamp-2 leading-relaxed">
-                        {guide?.strSupplierAddr ||
-                            "Đang cập nhật..."}
+                        {guide?.strSupplierAddr || t("updating")}
                     </span>
                 </div>
 
                 {/* TAG */}
                 <div className="mb-4">
                     <span className="rounded-full bg-blue-50 px-3 py-1 text-[11px] font-medium text-blue-700">
-                        {guide?.tag ||
-                            "Phí hướng dẫn"}
+                        {guide?.tag || t("guideFee")}
                     </span>
                 </div>
 
@@ -112,16 +118,14 @@ const GuideCardGrid = ({
                 <div className="mt-auto flex items-end justify-between border-t border-gray-100 pt-4">
                     <div>
                         <p className="mb-1 text-[11px] text-gray-500">
-                            Giá từ
+                            {t("priceFrom")}
                         </p>
 
                         <p className="text-xl font-bold leading-none text-[#2563eb]">
-                            {guide?.dblMaxPriceFrom ===
-                                "$0" ||
-                                guide?.dblMaxPriceFrom ===
-                                "N/A"
-                                ? "N/A"
-                                : guide?.dblMaxPriceFrom}
+                            {formatPriceFrom(
+                                guide?.dblMaxPriceFrom,
+                                selectedCurrency?.label
+                            )}
                         </p>
                     </div>
 
@@ -142,7 +146,7 @@ const GuideCardGrid = ({
                             hover:bg-blue-50
                         "
                     >
-                        Xem chi tiết
+                        {t("viewDetails")}
                     </button>
                 </div>
             </div>
@@ -160,6 +164,8 @@ const GuideCardList = ({
     guide: any;
 }) => {
     const router = useRouter();
+    const { t } = useTranslate("guide");
+    const { selectedCurrency } = useListCurrency();
 
     const handleNavigate = () => {
         const supplierGuidQuery =
@@ -218,32 +224,28 @@ const GuideCardList = ({
                         />
 
                         <span className="leading-relaxed">
-                            {guide?.strSupplierAddr ||
-                                "Đang cập nhật..."}
+                            {guide?.strSupplierAddr || t("updating")}
                         </span>
                     </div>
 
                     {/* TAG */}
                     <div className="mt-4">
                         <span className="rounded-full bg-blue-50 px-3 py-1 text-[11px] font-medium text-blue-700">
-                            {guide?.tag ||
-                                "Phí hướng dẫn"}
+                            {guide?.tag || t("guideFee")}
                         </span>
                     </div>
 
                     {/* PRICE */}
                     <div className="mt-auto pt-5">
                         <p className="mb-1 text-[13px] text-gray-500">
-                            Giá từ
+                            {t("priceFrom")}
                         </p>
 
                         <p className="text-[38px] font-bold leading-none text-[#2563eb]">
-                            {guide?.dblMaxPriceFrom ===
-                                "$0" ||
-                                guide?.dblMaxPriceFrom ===
-                                "N/A"
-                                ? "N/A"
-                                : guide?.dblMaxPriceFrom}
+                            {formatPriceFrom(
+                                guide?.dblMaxPriceFrom,
+                                selectedCurrency?.label
+                            )}
                         </p>
                     </div>
                 </div>
@@ -283,7 +285,7 @@ const GuideCardList = ({
                             hover:bg-[#1d4ed8]
                         "
                     >
-                        Xem chi tiết
+                        {t("viewDetails")}
                     </button>
                 </div>
             </div>
@@ -296,6 +298,7 @@ const GuideCardList = ({
 /* ───────────────────────────────────────── */
 
 const GuideFeeList = () => {
+    const { t } = useTranslate("guide");
     const [filters] = useState({
         page: 1,
         pageSize: 15,
@@ -314,13 +317,13 @@ const GuideFeeList = () => {
             {/* HEADER */}
             <div className="mb-8 flex items-center justify-between">
                 <h2 className="text-2xl font-bold text-gray-800">
-                    Phí hướng dẫn
+                    {t("guideFee")}
                 </h2>
 
                 {/* VIEW MODE */}
                 <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-1">
                     <span className="ml-2 text-[12px] text-gray-500">
-                        Hiển thị dạng:
+                        {t("displayMode")}
                     </span>
 
                     <div className="flex gap-1">
