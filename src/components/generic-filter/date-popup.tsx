@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Calendar } from "react-date-range";
 import { vi, enUS, ru } from "date-fns/locale";
-import i18next from "i18next";
+import { useTranslate } from "@/locales";
 
 type PickerMode = "month" | "year" | null;
 type ChangeShownDate = (
@@ -33,8 +33,10 @@ export const DatePopup = ({
         const initialYear = (value ?? new Date()).getFullYear();
         return Math.floor(initialYear / 10) * 10;
     });
+    const { i18n } = useTranslate("genericFilter");
+    const currentLang = (i18n.resolvedLanguage ?? i18n.language ?? "en").split("-")[0];
     const localeMap: Record<string, typeof enUS> = { vi, en: enUS, ru };
-    const locale = localeMap[i18next.language] ?? enUS;
+    const locale = localeMap[currentLang] ?? enUS;
 
     const defaultMinDate = new Date();
     defaultMinDate.setDate(defaultMinDate.getDate() + disableDays);
@@ -45,9 +47,9 @@ export const DatePopup = ({
         : maxDate && today > maxDate
             ? maxDate
             : today;
-    const monthLocale = i18next.language === "ru" ? "ru-RU" : "en-US";
+    const monthLocale = currentLang === "ru" ? "ru-RU" : "en-US";
     const monthNames = Array.from({ length: 12 }, (_, month) =>
-        i18next.language === "vi"
+        currentLang === "vi"
             ? `Tháng ${month + 1}`
             : new Intl.DateTimeFormat(monthLocale, { month: "short" }).format(
                 new Date(2020, month, 1)

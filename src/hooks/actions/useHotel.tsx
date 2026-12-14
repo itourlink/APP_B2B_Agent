@@ -175,27 +175,33 @@ const fetchItemTypeByAgent = async (body: any) => {
     return res.data;
 };
 
-export const useListItemByAgent = (filters?: { strSupplierGUID?: string | null }) => {
+export const useListItemByAgent = (filters?: {
+    strSupplierGUID?: string | null;
+    strCompanyOwnerGUID?: string | null;
+}) => {
     const { user } = useUser();
     const { coData } = useListCompanyOwner();
 
     const {
         strSupplierGUID = null,
+        strCompanyOwnerGUID = null,
     } = filters || {};
 
+    const effectiveCompanyOwnerGUID = strCompanyOwnerGUID || coData?.strCompanyGUID;
+
     const query = useQuery({
-        queryKey: [QUERY_KEYS.HOTEL.LIST_ITEM_BY_AGENT, filters, coData?.strCompanyGUID],
+        queryKey: [QUERY_KEYS.HOTEL.LIST_ITEM_BY_AGENT, strSupplierGUID, effectiveCompanyOwnerGUID],
         queryFn: () =>
             fetchItemTypeByAgent({
                 strItemTypeGUID: null,
                 strSupplierGUID: strSupplierGUID,
-                strCompanyOwnerGUID: coData?.strCompanyGUID,
+                strCompanyOwnerGUID: effectiveCompanyOwnerGUID,
                 intCurPage: null,
                 intPageSize: null,
                 strOrder: null,
                 tblsReturn: null
             }),
-        enabled: !!user && !!coData,
+        enabled: !!user && !!effectiveCompanyOwnerGUID && !!strSupplierGUID,
         placeholderData: keepPreviousData,
     });
 
@@ -218,6 +224,7 @@ export const useListSupplierPriceByAgent = (
         strSupplierGUID?: string | null;
         strPriceListGUID?: string | null;
         strPriceLevelGUID?: string | null;
+        strCompanyOwnerGUID?: string | null;
         dtmFilterCheckIn?: string | null;
         dtmFilterCheckOut?: string | null;
     },
@@ -231,9 +238,12 @@ export const useListSupplierPriceByAgent = (
         strSupplierGUID = null,
         strPriceListGUID = null,
         strPriceLevelGUID = null,
+        strCompanyOwnerGUID = null,
         dtmFilterCheckIn = null,
         dtmFilterCheckOut = null,
     } = filters || {};
+
+    const effectiveCompanyOwnerGUID = strCompanyOwnerGUID || coData?.strCompanyGUID;
 
     // YYYY-MM-DD
     const today = new Date().toISOString().split("T")[0];
@@ -245,7 +255,7 @@ export const useListSupplierPriceByAgent = (
     const isReady =
         enabled &&
         !!user &&
-        !!coData?.strCompanyGUID &&
+        !!effectiveCompanyOwnerGUID &&
         !!strSupplierGUID &&
         !!strPriceListGUID &&
         !!strPriceLevelGUID;
@@ -258,7 +268,7 @@ export const useListSupplierPriceByAgent = (
             strPriceLevelGUID,
             dtmFilterCheckIn,
             dtmFilterCheckOut,
-            coData?.strCompanyGUID,
+            effectiveCompanyOwnerGUID,
             currencyId,
         ],
         queryFn: () =>
@@ -267,7 +277,7 @@ export const useListSupplierPriceByAgent = (
                 strSupplierGUID,
                 strPriceListGUID,
                 strPriceLevelGUID,
-                strCompanyOwnerGUID: coData?.strCompanyGUID,
+                strCompanyOwnerGUID: effectiveCompanyOwnerGUID,
                 dtmFilterCheckIn: dtmFilterCheckIn || today,
                 dtmFilterCheckOut: dtmFilterCheckOut || tomorrow,
                 intCurPage: null,
@@ -350,10 +360,14 @@ export const useSearchHotel = (filters?: {
     });
 
     const listData = query.data?.[0] ?? [];
+    const roomsData = query.data?.[1] ?? [];
+    const roomDetailsData = query.data?.[2] ?? [];
     const totalRecords = listData?.[0]?.intTotalRecords || 0;
     const totalPages = pageSize ? Math.ceil(totalRecords / pageSize) : 0;
     return {
         searchData: listData,
+        roomsData,
+        roomDetailsData,
         searchLoading: query.isFetching,
         searchError: query.isError,
         totalRecords,
@@ -378,6 +392,7 @@ export const useListPriceListForCompany = (filters?: {
 
     strPriceListGUID?: string | null;
     strSupplierGUID?: string | null;
+    strCompanyGUID?: string | null;
 
     IsNotInPriceList?: number | null;
     IsAddSystem?: number;
@@ -392,10 +407,13 @@ export const useListPriceListForCompany = (filters?: {
     const pageSize =
         filters?.intPageSize ?? filters?.pageSize ?? 20;
 
+    const effectiveCompanyGUID = filters?.strCompanyGUID || coData?.strCompanyGUID;
+
     const query = useQuery({
         queryKey: [
             QUERY_KEYS.HOTEL.LIST_PRICE_LIST_FOR_COMPANY,
-            filters
+            filters,
+            effectiveCompanyGUID,
         ],
 
         queryFn: () =>
@@ -414,8 +432,7 @@ export const useListPriceListForCompany = (filters?: {
                 IsAddSystem:
                     filters?.IsAddSystem ?? true,
 
-                strCompanyGUID:
-                    coData?.strCompanyGUID,
+                strCompanyGUID: effectiveCompanyGUID,
 
                 IsEnable:
                     filters?.IsEnable ?? true,
@@ -427,14 +444,15 @@ export const useListPriceListForCompany = (filters?: {
                 tblsReturn: "[0]"
             }),
 
-        enabled: !!user && !!coData,
+        enabled: !!user && !!effectiveCompanyGUID && !!filters?.strSupplierGUID,
         placeholderData: keepPreviousData,
     });
 
-    const listData = query.data?.[0]?.[0] ?? [];
+    const listAll = query.data?.[0] ?? [];
+    const listData = listAll?.[0] ?? null;
 
     const totalRecords =
-        listData?.[0]?.intTotalRecords || 0;
+        listAll?.[0]?.intTotalRecords || 0;
 
     const totalPages =
         pageSize
@@ -443,6 +461,7 @@ export const useListPriceListForCompany = (filters?: {
 
     return {
         pplfcData: listData,
+        pplfcList: listAll,
         pplfcLoading: query.isLoading,
         pplfcError: query.isError,
 
@@ -503,18 +522,20 @@ const fetchPolicyNotes = async (body: any) => {
 };
 
 export const useListPolicyNotes = (filters?: {
-    strSupplierGUID?: string,
-    dtmFilterDateTravelFrom?: string,
-    dtmFilterDateTravelTo?: string
+    strSupplierGUID?: string;
+    strCompanyGUID?: string | null;
+    dtmFilterDateTravelFrom?: string;
+    dtmFilterDateTravelTo?: string;
 }) => {
     const { coData } = useListCompanyOwner();
+    const effectiveCompanyGUID = filters?.strCompanyGUID || coData?.strCompanyGUID;
 
     const query = useQuery({
-        queryKey: [QUERY_KEYS.HOTEL.LIST_POLICY_NOTES, filters],
+        queryKey: [QUERY_KEYS.HOTEL.LIST_POLICY_NOTES, filters, effectiveCompanyGUID],
         queryFn: () =>
             fetchPolicyNotes({
                 strSupplierGUID: filters?.strSupplierGUID,
-                strCompanyGUID: coData?.strCompanyGUID,
+                strCompanyGUID: effectiveCompanyGUID,
                 strPolicyNotesGUID: null,
                 strFilterPolicyName: null,
                 intPolicyTypeID: null,
@@ -525,7 +546,7 @@ export const useListPolicyNotes = (filters?: {
                 strOrder: null,
                 tblsReturn: "[0]"
             }),
-        enabled: !!coData,
+        enabled: !!effectiveCompanyGUID && !!filters?.strSupplierGUID,
         placeholderData: keepPreviousData,
     });
 
@@ -534,5 +555,88 @@ export const useListPolicyNotes = (filters?: {
         policyNotesData: listData,
         policyNotesLoading: query.isFetching,
         policyNotesError: query.isError,
+    };
+};
+
+const fetchSupplierImageFile = async (body: any) => {
+    const res = await apiClient.post("supplier/GetListSupplierImageFile", body);
+    return res.data;
+};
+
+export const useListSupplierImageFile = (filters?: {
+    strSupplierGUID?: string | null;
+    strItemTypeGUID?: string | null;
+}) => {
+    const { user } = useUser();
+
+    const query = useQuery({
+        queryKey: [QUERY_KEYS.HOTEL.LIST_IMAGE, filters?.strSupplierGUID, filters?.strItemTypeGUID],
+        queryFn: () =>
+            fetchSupplierImageFile({
+                strUserGUID: user?.strUserGUID,
+                strSupplierImageFileGUID: null,
+                strSupplierGUID: filters?.strSupplierGUID ?? null,
+                strItemTypeGUID: filters?.strItemTypeGUID ?? null,
+                strSupplierImageFileLink: null,
+                intCurPage: null,
+                intPageSize: null,
+                strOrder: null,
+                tblsReturn: "[0]",
+            }),
+        enabled: !!user && !!filters?.strSupplierGUID,
+        placeholderData: keepPreviousData,
+    });
+
+    return {
+        imageFilesData: query.data?.[0] ?? [],
+        imageFilesLoading: query.isFetching,
+        imageFilesError: query.isError,
+    };
+};
+
+const fetchSupplierCancellationPolicy = async (body: any) => {
+    const res = await apiClient.post("supplier/GetListSupplierCancellationPolicy", body);
+    return res.data;
+};
+
+export const useListSupplierCancellationPolicy = (filters?: {
+    strSupplierGUID?: string | null;
+    strCompanyGUID?: string | null;
+    dtmCheckInDate?: string | null;
+    intProductIDForBook?: number | null;
+}) => {
+    const { user } = useUser();
+    const { coData } = useListCompanyOwner();
+    const effectiveCompanyGUID = filters?.strCompanyGUID || coData?.strCompanyGUID;
+
+    const query = useQuery({
+        queryKey: [
+            QUERY_KEYS.HOTEL.LIST_CANCELLATION_POLICY,
+            filters?.strSupplierGUID,
+            effectiveCompanyGUID,
+            filters?.dtmCheckInDate,
+            filters?.intProductIDForBook,
+        ],
+        queryFn: () =>
+            fetchSupplierCancellationPolicy({
+                strUserGUID: user?.strUserGUID,
+                strSupplierGUID: filters?.strSupplierGUID ?? null,
+                strCompanyGUID: effectiveCompanyGUID,
+                strSupplierCancellationPolicyGUID: null,
+                dtmCheckInDate: filters?.dtmCheckInDate ?? null,
+                intProductIDForBook: filters?.intProductIDForBook ?? 1,
+                intCurPage: null,
+                intPageSize: null,
+                strOrder: "IsDepositedLost desc,intTo desc",
+                tblsReturn: "[0]",
+            }),
+        enabled: !!user && !!effectiveCompanyGUID && !!filters?.strSupplierGUID,
+        placeholderData: keepPreviousData,
+    });
+
+    return {
+        cancellationPolicyData: query.data?.[0] ?? [],
+        cancellationPolicyLoading: query.isFetching,
+        cancellationPolicyError: query.isError,
     };
 };

@@ -472,7 +472,9 @@ const TourCustomizedPopup = ({ onClose }: Props) => {
                         text: t("currency"),
                         icon: <span className="text-red-500">*</span>,
                     }}
-                    options={CURRENCYS_OPTIONS}
+                    options={CURRENCYS_OPTIONS.map((opt) =>
+                        opt.value === "" ? { ...opt, label: t("choice") } : opt
+                    )}
                     placeholder={t("choice")}
 
                 />

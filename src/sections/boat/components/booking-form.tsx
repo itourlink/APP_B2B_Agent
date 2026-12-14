@@ -1,7 +1,28 @@
+import { useEffect, useRef, useState } from "react";
+import { format } from "date-fns";
+import { CalendarDays, X } from "lucide-react";
+import { DatePopup } from "@/components/generic-filter/date-popup";
 import { useTranslate } from "@/locales";
 
 const BookingForm = () => {
   const { t } = useTranslate("boat");
+  const [departureDate, setDepartureDate] = useState<Date | null>(null);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const datePickerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        datePickerRef.current &&
+        !datePickerRef.current.contains(event.target as Node)
+      ) {
+        setShowDatePicker(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   return (
     <div>
       <div className="w-full lg:w-[350px]">
@@ -12,14 +33,50 @@ const BookingForm = () => {
           </h2>
 
           <form className="space-y-4">
-            <div>
+            <div className="relative" ref={datePickerRef}>
               <label className="block text-sm font-semibold mb-1">
                 {t("departureDate")} <span className="text-red-500">*</span>
               </label>
-              <input
-                type="date"
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#2566b0] focus:border-transparent outline-none"
-              />
+              <button
+                type="button"
+                onClick={() => setShowDatePicker((prev) => !prev)}
+                className="w-full border border-slate-300 rounded-lg px-3 py-2 flex items-center justify-between text-left bg-white cursor-pointer focus:ring-2 focus:ring-[#2566b0] focus:border-transparent outline-none"
+              >
+                <span className={departureDate ? "text-slate-800" : "text-slate-400"}>
+                  {departureDate ? format(departureDate, "dd/MM/yyyy") : "dd/mm/yyyy"}
+                </span>
+
+                <div className="flex items-center gap-1.5 text-slate-400">
+                  {departureDate && (
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDepartureDate(null);
+                      }}
+                      className="hover:text-slate-600"
+                    >
+                      <X size={14} />
+                    </span>
+                  )}
+                  <CalendarDays size={16} />
+                </div>
+              </button>
+
+              {showDatePicker && (
+                <div className="absolute left-0 top-full z-50 mt-1">
+                  <DatePopup
+                    isOpen={showDatePicker}
+                    value={departureDate}
+                    compact
+                    onApply={(date) => {
+                      setDepartureDate(date);
+                      setShowDatePicker(false);
+                    }}
+                  />
+                </div>
+              )}
             </div>
 
             <div>

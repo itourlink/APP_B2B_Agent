@@ -246,22 +246,28 @@ const fetchSupplierPaymentTerm = async (body: any) => {
 
 export const useListSupplierPaymentTerm = (filters?: {
     strSupplierGUID?: string;
+    strCompanyGUID?: string | null;
     dtmCheckInDate?: string;
+    intProductIDForBook?: number | null;
 }) => {
     const { coData } = useListCompanyOwner();
+    const effectiveCompanyGUID = filters?.strCompanyGUID || coData?.strCompanyGUID;
 
     const query = useQuery({
         queryKey: [
-            QUERY_KEYS.BOOKING.PAYMENT_TERM, filters],
+            QUERY_KEYS.BOOKING.PAYMENT_TERM,
+            filters,
+            effectiveCompanyGUID,
+        ],
         queryFn: () =>
             fetchSupplierPaymentTerm({
                 strSupplierPaymentTermGUID: null,
-                strCompanyGUID: coData?.strCompanyGUID,
+                strCompanyGUID: effectiveCompanyGUID,
                 strSupplierGUID: filters?.strSupplierGUID,
 
                 dtmCheckInDate: filters?.dtmCheckInDate || null,
 
-                intProductIDForBook: null,
+                intProductIDForBook: filters?.intProductIDForBook ?? 1,
 
                 intCurPage: null,
                 intPageSize: null,
@@ -270,7 +276,7 @@ export const useListSupplierPaymentTerm = (filters?: {
 
                 tblsReturn: "[0]"
             }),
-        enabled: !!filters?.strSupplierGUID,
+        enabled: !!filters?.strSupplierGUID && !!effectiveCompanyGUID,
         placeholderData: keepPreviousData,
     });
 
@@ -292,6 +298,9 @@ const fetchSurchargeDateForAgent = async (body: any) => {
 
 export const useListSurchargeDateForAgent = (filters?: {
     strSupplierGUID?: string;
+    strCompanyOwnerGUID?: string | null;
+    dtmFilterDateFrom?: string | null;
+    dtmFilterDateTo?: string | null;
 }) => {
     const { coData } = useListCompanyOwner();
     const { currencyId } = useCurrency();
@@ -299,31 +308,35 @@ export const useListSurchargeDateForAgent = (filters?: {
     const today = new Date();
     const tomorrow = new Date(today);
     tomorrow.setDate(today.getDate() + 1);
+    const effectiveCompanyOwnerGUID = filters?.strCompanyOwnerGUID || coData?.strCompanyGUID;
 
     const query = useQuery({
         queryKey: [
             QUERY_KEYS.BOOKING.SURCHARGE_DATE,
             filters,
+            effectiveCompanyOwnerGUID,
             currencyId
         ],
         queryFn: () =>
             fetchSurchargeDateForAgent({
                 strSupplierGUID: filters?.strSupplierGUID,
-                strCompanyOwnerGUID: coData?.strCompanyGUID,
-                dtmFilterDateFrom: today.toISOString(),
-                dtmFilterDateTo: tomorrow.toISOString(),
+                strCompanyOwnerGUID: effectiveCompanyOwnerGUID,
+                dtmFilterDateFrom: filters?.dtmFilterDateFrom || today.toISOString(),
+                dtmFilterDateTo: filters?.dtmFilterDateTo || tomorrow.toISOString(),
                 intCurPage: null,
                 intPageSize: null,
                 strOrder: null,
                 tblsReturn: "[0][1]",
                 intCurrencyView: currencyId
             }),
-        enabled: !!filters?.strSupplierGUID,
+        enabled: !!filters?.strSupplierGUID && !!effectiveCompanyOwnerGUID,
         placeholderData: keepPreviousData,
     });
 
     return {
         surDateData: query.data?.[0]?.[0] ?? [],
+        surchargeList: query.data?.[0] ?? [],
+        surchargePriceList: query.data?.[1] ?? [],
         surDateLoading: query.isLoading,
         surDateError: query.isError,
     };
@@ -339,7 +352,10 @@ const fetchFOC = async (body: any) => {
 
 export const useListFOC = (filters?: {
     strSupplierGUID?: string;
+    strCompanyGUID?: string | null;
     strPriceListGUID?: string;
+    dtmFilterDateFrom?: string | null;
+    dtmFilterDateTo?: string | null;
 }) => {
     const { coData } = useListCompanyOwner();
     const { currencyId } = useCurrency();
@@ -347,28 +363,30 @@ export const useListFOC = (filters?: {
     const today = new Date();
     const tomorrow = new Date(today);
     tomorrow.setDate(today.getDate() + 1);
+    const effectiveCompanyGUID = filters?.strCompanyGUID || coData?.strCompanyGUID;
 
     const query = useQuery({
         queryKey: [
             QUERY_KEYS.BOOKING.LIST_FOC,
             filters,
+            effectiveCompanyGUID,
             currencyId
         ],
         queryFn: () =>
             fetchFOC({
                 strSupplierGUID: filters?.strSupplierGUID,
-                strCompanyGUID: coData?.strCompanyGUID,
+                strCompanyGUID: effectiveCompanyGUID,
                 strFocGUID: null,
-                strPriceListGUID: filters?.strPriceListGUID,
+                strPriceListGUID: filters?.strPriceListGUID ?? null,
                 intFOCTypeID: null,
-                dtmFilterDateFrom: today.toISOString(),
-                dtmFilterDateTo: tomorrow.toISOString(),
+                dtmFilterDateFrom: filters?.dtmFilterDateFrom || today.toISOString(),
+                dtmFilterDateTo: filters?.dtmFilterDateTo || tomorrow.toISOString(),
                 intCurPage: null,
                 intPageSize: null,
                 strOrder: null,
                 tblsReturn: "[0]"
             }),
-        enabled: !!filters?.strSupplierGUID || !!coData,
+        enabled: !!filters?.strSupplierGUID && !!effectiveCompanyGUID,
         placeholderData: keepPreviousData,
     });
 
@@ -377,6 +395,21 @@ export const useListFOC = (filters?: {
         focLoading: query.isLoading,
         focError: query.isError,
     };
+};
+
+export const addBookingRequestForHotel = async (body: any) => {
+    const res = await apiClient.post("request/AddBookingRequestForHotel", body);
+    return res.data;
+};
+
+export const fetchGetEmailSendRequestBookingByAgent = async (body: any) => {
+    const res = await apiClient.post("system/GetEmailSendRequestBookingByAgent", body);
+    return res.data;
+};
+
+export const addSaleRequestFromB2B = async (body: any) => {
+    const res = await apiClient.post("connectto/tour/AddSaleRequestFromB2B", body);
+    return res.data;
 };
 
 const fetchTourChildAge = async (body: any) => {

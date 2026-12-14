@@ -6,6 +6,8 @@ import {
   Search,
   ChevronDown,
   Home,
+  CalendarDays,
+  X,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import {
@@ -13,7 +15,9 @@ import {
   useListVehicleMappingPrice,
 } from "@/hooks/actions/useVehicle";
 import { getUrlImage } from "@/utils/format-image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { format } from "date-fns";
+import { DatePopup } from "@/components/generic-filter/date-popup";
 import { TableCore, type ColumnDef } from "@/components/table/table-core";
 import { paths } from "@/routes/paths";
 import { fCurrency } from "@/utils/format-number";
@@ -42,6 +46,30 @@ const VehicleDetail = () => {
 
   const vehicle = vdData?.[0]?.[0];
   const company = vdData?.[1]?.[0];
+
+  const [imageError, setImageError] = useState(false);
+  const [departureDate, setDepartureDate] = useState<Date | null>(
+    new Date(2026, 3, 11)
+  );
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const datePickerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setImageError(false);
+  }, [vehicle?.strSupplierImage]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        datePickerRef.current &&
+        !datePickerRef.current.contains(event.target as Node)
+      ) {
+        setShowDatePicker(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   // table
 
@@ -173,10 +201,11 @@ const VehicleDetail = () => {
           {/* 1. Phần Thông tin nhà xe */}
           <div className="flex flex-col sm:flex-row gap-6">
             <div className="w-full sm:w-64 h-48 bg-[#e5e7eb] flex items-center justify-center flex-shrink-0 overflow-hidden rounded-md">
-              {vehicle?.strSupplierImage ? (
+              {vehicle?.strSupplierImage && !imageError ? (
                 <img
                   src={getUrlImage(vehicle?.strSupplierImage)}
                   alt={vehicle?.strSupplierName || "vehicle"}
+                  onError={() => setImageError(true)}
                   className="w-full h-full object-cover"
                 />
               ) : (
@@ -398,15 +427,50 @@ const VehicleDetail = () => {
             <h2 className="text-xl font-medium text-[#2566b0] mb-5">{t("bookVehicle")}</h2>
 
             <div className="space-y-4">
-              <div className="flex flex-col">
+              <div className="flex flex-col relative" ref={datePickerRef}>
                 <label className="text-sm font-medium text-gray-800 mb-1.5">
                   {t("departureDate")} <span className="text-red-500">*</span>
                 </label>
-                <input
-                  type="text"
-                  defaultValue="11/04/2026"
-                  className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-[#2566b0] w-full"
-                />
+                <button
+                  type="button"
+                  onClick={() => setShowDatePicker((prev) => !prev)}
+                  className="border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-[#2566b0] w-full bg-white flex items-center justify-between text-left cursor-pointer"
+                >
+                  <span className={departureDate ? "text-gray-800" : "text-gray-400"}>
+                    {departureDate ? format(departureDate, "dd/MM/yyyy") : "dd/mm/yyyy"}
+                  </span>
+
+                  <div className="flex items-center gap-1.5 text-gray-400">
+                    {departureDate && (
+                      <span
+                        role="button"
+                        tabIndex={0}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDepartureDate(null);
+                        }}
+                        className="hover:text-gray-600"
+                      >
+                        <X size={14} />
+                      </span>
+                    )}
+                    <CalendarDays size={16} />
+                  </div>
+                </button>
+
+                {showDatePicker && (
+                  <div className="absolute left-0 top-full z-50 mt-1">
+                    <DatePopup
+                      isOpen={showDatePicker}
+                      value={departureDate}
+                      compact
+                      onApply={(date) => {
+                        setDepartureDate(date);
+                        setShowDatePicker(false);
+                      }}
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-col">

@@ -3,6 +3,7 @@ import { ImagePlus, X } from "lucide-react";
 import PanelPopup from "@/components/popup/panel-popup";
 import ListMedia from "@/components/media/list-media";
 import imgDefault from "@/assets/images/default-image.jpg";
+import { useTranslate } from "@/locales";
 
 interface Props {
     title: string;
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const BannerMediaField = ({ title, value, onChange }: Props) => {
+    const { t } = useTranslate("tourcustomize");
     const [open, setOpen] = useState(false);
     const hasImage = Boolean(value && value.trim() !== "");
 
@@ -45,7 +47,7 @@ const BannerMediaField = ({ title, value, onChange }: Props) => {
                                     e.stopPropagation();
                                     onChange("");
                                 }}
-                                title="Xóa ảnh"
+                                title={t("removeImage")}
                                 className="absolute top-3 right-3 z-10 w-7 h-7 rounded-full bg-white/90 hover:bg-red-50 text-red-500 shadow flex items-center justify-center cursor-pointer transition"
                             >
                                 <X size={16} />
@@ -67,7 +69,7 @@ const BannerMediaField = ({ title, value, onChange }: Props) => {
                                 <ImagePlus size={26} />
                             </div>
                             <span className="text-sm font-medium text-slate-500">
-                                Click để chọn hoặc tải ảnh banner
+                                {t("clickToSelectOrUploadBanner")}
                             </span>
                         </div>
                     )}
@@ -77,7 +79,7 @@ const BannerMediaField = ({ title, value, onChange }: Props) => {
             {open && (
                 <PanelPopup
                     className="max-w-[900px]"
-                    title="Media Library"
+                    title={t("mediaLibrary")}
                     open={open}
                     onClose={() => setOpen(false)}
                 >

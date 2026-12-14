@@ -1,13 +1,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Users, Plus, Minus, ChevronDown, Save } from "lucide-react";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import dayjs, { Dayjs } from "dayjs";
-import "dayjs/locale/en";
-import "dayjs/locale/vi";
-import "dayjs/locale/ru";
+import { Users, Plus, Minus, ChevronDown, Save, CalendarDays, X } from "lucide-react";
+import { format } from "date-fns";
+import { DatePopup } from "@/components/generic-filter/date-popup";
 import { useTranslate } from "@/locales";
 
 interface GuestCounts {
@@ -16,11 +11,13 @@ interface GuestCounts {
 }
 
 const BookingCard: React.FC = () => {
-  const { t, currentLang } = useTranslate("booking");
+  const { t } = useTranslate("booking");
 
-  const [departureDate, setDepartureDate] = useState<Dayjs | null>(
-    dayjs("2026-04-15")
+  const [departureDate, setDepartureDate] = useState<Date | null>(
+    new Date(2026, 3, 15)
   );
+  const [showDatePicker, setShowDatePicker] = useState<boolean>(false);
+  const datePickerRef = useRef<HTMLDivElement>(null);
 
   const [showGuestPopup, setShowGuestPopup] = useState<boolean>(false);
   const [counts, setCounts] = useState<GuestCounts>({ adult: 1, child: 0 });
@@ -33,6 +30,12 @@ const BookingCard: React.FC = () => {
         !guestPickerRef.current.contains(event.target as Node)
       ) {
         setShowGuestPopup(false);
+      }
+      if (
+        datePickerRef.current &&
+        !datePickerRef.current.contains(event.target as Node)
+      ) {
+        setShowDatePicker(false);
       }
     };
 
@@ -60,30 +63,54 @@ const BookingCard: React.FC = () => {
           {t("bookTicket")}
         </h2>
 
-        <div className="space-y-1">
+        <div className="space-y-1 relative" ref={datePickerRef}>
           <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider">
             {t("departureDate")} <span className="text-red-500">*</span>
           </label>
 
-          <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale={currentLang.adapterLocale}>
-            <DatePicker
-              value={departureDate}
-              onChange={(newValue) => setDepartureDate(newValue)}
-              slotProps={{
-                textField: {
-                  size: "small",
-                  fullWidth: true,
-                  sx: {
-                    "& .MuiOutlinedInput-root": {
-                      borderRadius: "8px",
-                      fontSize: "0.875rem",
-                      fontFamily: "inherit",
-                    },
-                  },
-                },
-              }}
-            />
-          </LocalizationProvider>
+          <button
+            type="button"
+            onClick={() => {
+              setShowGuestPopup(false);
+              setShowDatePicker((prev) => !prev);
+            }}
+            className="flex w-full items-center justify-between rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-left transition-all hover:border-[#2566b0] focus:ring-2 focus:ring-blue-100 cursor-pointer"
+          >
+            <span className={departureDate ? "text-slate-700 font-medium" : "text-slate-400"}>
+              {departureDate ? format(departureDate, "dd/MM/yyyy") : "dd/mm/yyyy"}
+            </span>
+
+            <div className="flex items-center gap-1.5 text-slate-400">
+              {departureDate && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setDepartureDate(null);
+                  }}
+                  className="hover:text-slate-600"
+                >
+                  <X size={14} />
+                </span>
+              )}
+              <CalendarDays size={16} className="text-[#2566b0]" />
+            </div>
+          </button>
+
+          {showDatePicker && (
+            <div className="absolute left-0 top-full z-50 mt-1">
+              <DatePopup
+                isOpen={showDatePicker}
+                value={departureDate}
+                compact
+                onApply={(date) => {
+                  setDepartureDate(date);
+                  setShowDatePicker(false);
+                }}
+              />
+            </div>
+          )}
         </div>
 
         <div className="relative" ref={guestPickerRef}>

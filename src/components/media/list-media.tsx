@@ -6,6 +6,7 @@ import PanelPopup from "@/components/popup/panel-popup";
 import CommonDeletePopup from "@/components/common/common-delete-popup";
 import { QUERY_KEYS } from "@/hooks/actions/query-keys";
 import { CONFIG } from "@/config-global";
+import { useTranslate } from "@/locales";
 import clsx from "clsx";
 import {
     Folder,
@@ -34,6 +35,7 @@ interface Props {
 }
 
 const ListMedia = ({ onSelect }: Props) => {
+    const { t } = useTranslate("tourcustomize");
     const [currentPath, setCurrentPath] = useState("/");
     const [searchText, setSearchText] = useState("");
     const [selectedImage, setSelectedImage] = useState<{ name: string; path: string } | null>(null);
@@ -170,11 +172,11 @@ const ListMedia = ({ onSelect }: Props) => {
                     onClick={() => inputRef.current?.click()}
                     disabled={isUploading}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#004b91] hover:bg-[#003d75] text-white text-sm rounded cursor-pointer disabled:opacity-60"
-                    title="Upload image"
+                    title={t("uploadImage")}
                 >
                     <Upload size={15} />
                     <ImageIcon size={15} />
-                    {isUploading && <span className="text-xs ml-1">Uploading...</span>}
+                    {isUploading && <span className="text-xs ml-1">{t("uploading")}</span>}
                 </button>
 
                 <button
@@ -185,7 +187,7 @@ const ListMedia = ({ onSelect }: Props) => {
                         setFolderModalOpen(true);
                     }}
                     className="inline-flex items-center gap-1 px-3 py-2 bg-gray-100 hover:bg-gray-200 border border-gray-300 text-gray-700 text-sm rounded cursor-pointer"
-                    title="Create folder"
+                    title={t("createFolder")}
                 >
                     <FolderPlus size={16} />
                 </button>
@@ -237,7 +239,7 @@ const ListMedia = ({ onSelect }: Props) => {
                         type="text"
                         value={searchText}
                         onChange={(e) => setSearchText(e.target.value)}
-                        placeholder="Search file, folder"
+                        placeholder={t("searchFileOrFolder")}
                         className="w-full h-9 pl-3 pr-9 border border-gray-300 rounded text-sm outline-none focus:border-[#2566b0]"
                     />
                     <Search
@@ -255,13 +257,13 @@ const ListMedia = ({ onSelect }: Props) => {
                     setRenameTarget(null);
                     setFolderNameInput("");
                 }}
-                title={renameTarget ? "Rename" : "Create Folder"}
+                title={renameTarget ? t("rename") : t("createFolder")}
                 className="w-[460px]"
             >
                 <form onSubmit={handleSaveFolderOrRename} className="space-y-4">
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                            {renameTarget ? "Name" : "Folder Name"}{" "}
+                            {renameTarget ? t("name") : t("folderName")}{" "}
                             <span className="text-red-500">*</span>
                         </label>
                         <input
@@ -279,7 +281,7 @@ const ListMedia = ({ onSelect }: Props) => {
                         disabled={isCreatingFolder || isRenaming || !folderNameInput.trim()}
                         className="px-5 py-2 bg-[#004b91] hover:bg-[#003d75] text-white text-sm font-medium rounded cursor-pointer disabled:opacity-50"
                     >
-                        {isCreatingFolder || isRenaming ? "Đang lưu..." : "Lưu"}
+                        {isCreatingFolder || isRenaming ? t("saving") : t("save")}
                     </button>
                 </form>
             </PanelPopup>
@@ -289,7 +291,7 @@ const ListMedia = ({ onSelect }: Props) => {
                 open={Boolean(deleteTarget)}
                 message={
                     <>
-                        Bạn có chắc chắn muốn xóa{" "}
+                        {t("confirmDeleteMediaPrefix")}{" "}
                         <span className="font-semibold text-slate-800">"{deleteTarget}"</span>
                     </>
                 }
@@ -305,9 +307,9 @@ const ListMedia = ({ onSelect }: Props) => {
             {/* Danh sách Folder + File */}
             <div className="min-h-[280px] max-h-[450px] overflow-y-auto border-t border-gray-100 pt-3">
                 {mediaLoading ? (
-                    <div className="py-16 text-center text-sm text-gray-400">Đang tải...</div>
+                    <div className="py-16 text-center text-sm text-gray-400">{t("loading")}</div>
                 ) : folders.length === 0 && imageFiles.length === 0 ? (
-                    <div className="py-16 text-center text-sm text-gray-400">Không có ảnh</div>
+                    <div className="py-16 text-center text-sm text-gray-400">{t("noImages")}</div>
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                         {/* Folders */}
@@ -338,7 +340,7 @@ const ListMedia = ({ onSelect }: Props) => {
                                     >
                                         <button
                                             type="button"
-                                            title="Đổi tên"
+                                            title={t("rename")}
                                             onClick={() => {
                                                 setRenameTarget({ fileName: folder.name, path: folder.path });
                                                 setFolderNameInput(folder.name);
@@ -350,7 +352,7 @@ const ListMedia = ({ onSelect }: Props) => {
                                         </button>
                                         <button
                                             type="button"
-                                            title="Xóa"
+                                            title={t("delete")}
                                             onClick={() => setDeleteTarget(folder.name)}
                                             className="hover:text-red-600 cursor-pointer"
                                         >
@@ -407,7 +409,7 @@ const ListMedia = ({ onSelect }: Props) => {
                                         >
                                             <button
                                                 type="button"
-                                                title="Đổi tên"
+                                                title={t("rename")}
                                                 onClick={() => {
                                                     setRenameTarget({ fileName: item.name, path: item.path });
                                                     setFolderNameInput(item.name);
@@ -419,7 +421,7 @@ const ListMedia = ({ onSelect }: Props) => {
                                             </button>
                                             <button
                                                 type="button"
-                                                title="Xóa"
+                                                title={t("delete")}
                                                 onClick={() => setDeleteTarget(item.name)}
                                                 className="hover:text-red-600 cursor-pointer"
                                             >
@@ -441,7 +443,7 @@ const ListMedia = ({ onSelect }: Props) => {
                         onClick={() => onSelect(selectedImage)}
                         className="px-5 py-2 rounded bg-[#2566b0] hover:bg-[#1d4f87] text-white text-sm cursor-pointer"
                     >
-                        Chọn
+                        {t("select")}
                     </button>
                 </div>
             )}

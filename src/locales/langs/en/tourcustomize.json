@@ -270,6 +270,17 @@
   "choice": "-- Choice --",
   "enterContent": "Enter content here...",
   "bannerImg": "Banner IMG",
-  "dayNoti": "No date earlier than the current date can be selected."
-
+  "dayNoti": "No date earlier than the current date can be selected.",
+  "clickToSelectOrUploadBanner": "Click to select or upload banner image",
+  "removeImage": "Remove image",
+  "mediaLibrary": "Media Library",
+  "uploadImage": "Upload image",
+  "uploading": "Uploading...",
+  "createFolder": "Create folder",
+  "rename": "Rename",
+  "folderName": "Folder Name",
+  "searchFileOrFolder": "Search file, folder",
+  "noImages": "No images",
+  "select": "Select",
+  "confirmDeleteMediaPrefix": "Are you sure you want to delete"
 }

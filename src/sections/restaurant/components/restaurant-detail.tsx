@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { CameraOff, Star, Search, ChevronDown, ChevronUp, Home } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { CalendarDays, CameraOff, Star, Search, ChevronDown, ChevronUp, Home, X } from "lucide-react";
+import { format } from "date-fns";
+import { DatePopup } from "@/components/generic-filter/date-popup";
 import { Link, useLocation } from "react-router-dom";
 import {
   useDetailRestaurant,
@@ -29,6 +31,24 @@ const RestaurantDetail = () => {
 
   const [showSearch, setShowSearch] = useState(false);
   const [searchKeyword, setSearchKeyword] = useState("");
+  const [bookingDate, setBookingDate] = useState<Date | null>(
+    new Date(2026, 3, 11)
+  );
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const datePickerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        datePickerRef.current &&
+        !datePickerRef.current.contains(event.target as Node)
+      ) {
+        setShowDatePicker(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   // table
   const [filters3] = useState({
@@ -310,10 +330,48 @@ const RestaurantDetail = () => {
           <div className="bg-white p-6 rounded-xl shadow-sm">
             <h2 className="text-blue-600 font-medium mb-4">{t("bookMenu")}</h2>
 
-            <input
-              defaultValue="11/04/2026"
-              className="border px-3 py-2 w-full mb-3 rounded-md"
-            />
+            <div className="relative mb-3" ref={datePickerRef}>
+              <button
+                type="button"
+                onClick={() => setShowDatePicker((prev) => !prev)}
+                className="border px-3 py-2 w-full rounded-md bg-white flex items-center justify-between text-left cursor-pointer"
+              >
+                <span className={bookingDate ? "text-gray-800" : "text-gray-400"}>
+                  {bookingDate ? format(bookingDate, "dd/MM/yyyy") : "dd/mm/yyyy"}
+                </span>
+
+                <div className="flex items-center gap-1.5 text-gray-400">
+                  {bookingDate && (
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setBookingDate(null);
+                      }}
+                      className="hover:text-gray-600"
+                    >
+                      <X size={14} />
+                    </span>
+                  )}
+                  <CalendarDays size={16} />
+                </div>
+              </button>
+
+              {showDatePicker && (
+                <div className="absolute left-0 top-full z-50 mt-1">
+                  <DatePopup
+                    isOpen={showDatePicker}
+                    value={bookingDate}
+                    compact
+                    onApply={(date) => {
+                      setBookingDate(date);
+                      setShowDatePicker(false);
+                    }}
+                  />
+                </div>
+              )}
+            </div>
 
             <select className="border px-3 py-2 w-full mb-3 rounded-md">
               <option>{t("adultChildOption1")}</option>

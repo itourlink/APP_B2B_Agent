@@ -6,6 +6,7 @@ import { fCurrency } from '@/utils/format-number';
 import { isValidValue } from '@/utils/utilts';
 import { Building2, MapPin, Star, LayoutGrid, List } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import imgDefault from "@/assets/images/default-image.jpg"
 import { useListCurrency } from '@/components/currency/useListCurrency';
@@ -154,8 +155,21 @@ type HotelItemProps = {
 
 const HotelItem = ({ hotel, viewMode, hotelLoading }: HotelItemProps) => {
     const router = useRouter();
+    const location = useLocation();
+    const company = new URLSearchParams(location.search).get("company") || "";
     const { t } = useTranslation("hotel");
     const { selectedCurrency } = useListCurrency();
+
+    const handleGoDetail = () => {
+        router.pushQuery(
+            paths.shop.hotel.detail,
+            {
+                company,
+                hotelId: hotel?.strSupplierGUID,
+            },
+            { item: hotel },
+        );
+    };
 
     const isGrid = viewMode === "grid";
 
@@ -297,50 +311,54 @@ const HotelItem = ({ hotel, viewMode, hotelLoading }: HotelItemProps) => {
                     )}
                 </div>
 
-                <div
-                    className={
-                        isGrid
-                            ? "mt-auto flex items-end justify-between"
-                            : "flex items-end justify-between pt-4 border-t border-gray-50"
-                    }
-                >
-                    <div>
-                        <p className="text-[11px] text-gray-500 mb-0.5">
-                            {t("priceFrom")}
-                        </p>
+                    {isValidValue(hotel?.strComTypeName) && (
+                        <div className="mb-3">
+                            <span className="inline-block rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-medium text-amber-700">
+                                {hotel.strComTypeName}
+                            </span>
+                        </div>
+                    )}
 
-                        <p
-                            className={
-                                isPriceNA
-                                    ? "font-medium text-slate-400 italic"
-                                    : isGrid
-                                        ? "text-[#2563eb] font-bold text-xl leading-none"
-                                        : "text-[#2563eb] font-bold text-2xl leading-none"
-                            }
-                        >
-                            {hotelLoading ? (
-                                <div className="h-6 w-24 rounded bg-gray-200 animate-pulse" />
-                            ) : (
-                                price
-                            )}
-                        </p>
-                    </div>
-
-                    <button
-                        onClick={() =>
-                            router.replaceParams(paths.shop.hotel.detail, {
-                                item: hotel,
-                            })
-                        }
+                    <div
                         className={
                             isGrid
-                                ? "cursor-pointer text-[#2563eb] border border-blue-200 hover:border-[#2563eb] hover:bg-blue-50 px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
-                                : "cursor-pointer bg-[#2563eb] text-white hover:bg-[#1d4ed8] px-6 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-sm hover:shadow-md"
+                                ? "mt-auto flex items-end justify-between"
+                                : "flex items-end justify-between pt-4 border-t border-gray-50"
                         }
                     >
-                        {t("viewDetail")}
-                    </button>
-                </div>
+                        <div>
+                            <p className="text-[11px] text-gray-500 mb-0.5">
+                                {t("priceFrom")}
+                            </p>
+
+                            <p
+                                className={
+                                    isPriceNA
+                                        ? "font-medium text-slate-400 italic"
+                                        : isGrid
+                                            ? "text-[#2563eb] font-bold text-xl leading-none"
+                                            : "text-[#2563eb] font-bold text-2xl leading-none"
+                                }
+                            >
+                                {hotelLoading ? (
+                                    <div className="h-6 w-24 rounded bg-gray-200 animate-pulse" />
+                                ) : (
+                                    price
+                                )}
+                            </p>
+                        </div>
+
+                        <button
+                            onClick={handleGoDetail}
+                            className={
+                                isGrid
+                                    ? "cursor-pointer text-[#2563eb] border border-blue-200 hover:border-[#2563eb] hover:bg-blue-50 px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
+                                    : "cursor-pointer bg-[#2563eb] text-white hover:bg-[#1d4ed8] px-6 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-sm hover:shadow-md"
+                            }
+                        >
+                            {t("viewDetail")}
+                        </button>
+                    </div>
             </div>
         </div>
     );

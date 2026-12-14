@@ -4,10 +4,14 @@ import { useListCity } from '@/hooks/actions/useCity';
 import { useListCompanyOwner } from '@/hooks/actions/useCompanyOwner';
 import { statusTabMap, TITLES_OPTIONS } from '@/utils/option-data';
 import { useMutation } from '@tanstack/react-query';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { format, isValid, parseISO } from 'date-fns';
+import { CalendarDays, X } from 'lucide-react';
+import { DatePopup } from '@/components/generic-filter/date-popup';
 import { useLocation } from 'react-router-dom';
 import PaymentCountdown from '../components/payment-countdown';
 import VoucherList from '../components/voucher-list';
+import { HOTEL_PAYMENT_SESSION_KEY } from '@/sections/hotel/components/booking-hotel-popup';
 import BookingPopup from '../components/booking-popup';
 import { useToastStore } from '@/zustand/useToastStore';
 import { useGlobalLoading } from '@/zustand/useGlobalLoading';
@@ -41,9 +45,21 @@ const PaymentBookingHotelView: React.FC = () => {
 
     const location = useLocation();
 
-    const bookingPayload = location.state?.bookingPayload;
+    const restoredSession = useMemo(() => {
+        if (location.state?.bookingPayload) return null;
+        try {
+            const raw = sessionStorage.getItem(HOTEL_PAYMENT_SESSION_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch {
+            return null;
+        }
+    }, [location.state?.bookingPayload]);
 
-    const dateBooking = location.state?.dateBooking
+    const bookingPayload =
+        location.state?.bookingPayload || restoredSession?.bookingPayload;
+
+    const dateBooking =
+        location.state?.dateBooking || restoredSession?.dateBooking;
 
     const items = bookingPayload?.items || [];
 
@@ -111,8 +127,13 @@ const PaymentBookingHotelView: React.FC = () => {
         useDetailAGTransTMSMutation();
 
     const { supPaytermData } = useListSupplierPaymentTerm({
-        dtmCheckInDate: dateBooking?.start?.toISOString(),
+        dtmCheckInDate: dateBooking?.start
+            ? new Date(dateBooking.start).toISOString()
+            : bookingPayload?.dtmDateFrom
+                ? new Date(bookingPayload.dtmDateFrom).toISOString()
+                : undefined,
         strSupplierGUID: bookingPayload?.strSupplierGUID,
+        strCompanyGUID: bookingPayload?.strCompanyOwnerGUID,
     });
 
     const { ctData } = useListCity({
@@ -129,7 +150,37 @@ const PaymentBookingHotelView: React.FC = () => {
 
     const [countrySearch, setCountrySearch] = useState("");
     const [isOpenCountry, setIsOpenCountry] = useState(false);
+    const [isOpenBirthDate, setIsOpenBirthDate] = useState(false);
+    const birthDateRef = useRef<HTMLDivElement>(null);
     const [isOpenConfirm, setIsOpenConfirm] = useState(false);
+
+    const maxAdultBirthDate = useMemo(() => {
+        const d = new Date();
+        d.setFullYear(d.getFullYear() - 18);
+        d.setHours(23, 59, 59, 999);
+        return d;
+    }, []);
+
+    const minBirthDate = useMemo(() => new Date(1900, 0, 1), []);
+
+    const parsedBirthDate = useMemo(() => {
+        if (!travellerForm.dtmPassengerBirthday) return null;
+        const parsed = parseISO(travellerForm.dtmPassengerBirthday);
+        return isValid(parsed) ? parsed : null;
+    }, [travellerForm.dtmPassengerBirthday]);
+
+    useEffect(() => {
+        const handleClickOutsideBirthDate = (event: MouseEvent) => {
+            if (
+                birthDateRef.current &&
+                !birthDateRef.current.contains(event.target as Node)
+            ) {
+                setIsOpenBirthDate(false);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutsideBirthDate);
+        return () => document.removeEventListener("mousedown", handleClickOutsideBirthDate);
+    }, []);
 
     const selectedCountry = COUNTRY_OPTIONS.find(
         (item: any) => item.value === travellerForm.strCountryGUID
@@ -322,7 +373,9 @@ const PaymentBookingHotelView: React.FC = () => {
                     user?.strCompanyGUID || null,
 
                 strCompanyOwnerGUID:
-                    coData?.strCompanyGUID || null,
+                    bookingPayload?.strCompanyOwnerGUID ||
+                    coData?.strCompanyGUID ||
+                    null,
 
                 // HOTEL
                 strSupplierGUID:
@@ -347,7 +400,11 @@ const PaymentBookingHotelView: React.FC = () => {
                 strListSupplierChildAgeGUID:
                     bookingPayload?.strListSupplierChildAgeGUID || "",
 
-                strListSurchargeDateGUID: "",
+                strListSurchargeDateGUID:
+                    bookingPayload?.strListSurchargeDateGUID || "",
+
+                IsBookNotMinstay:
+                    bookingPayload?.IsBookNotMinstay ?? null,
 
                 // DATE
                 dtmDateFrom: bookingPayload?.dtmDateFrom
@@ -835,31 +892,68 @@ const PaymentBookingHotelView: React.FC = () => {
                                 </div>
 
                                 {/* Ngày sinh */}
-                                <div>
+                                <div className="relative" ref={birthDateRef}>
                                     <label className="block text-gray-700 font-medium mb-1">{t("dateOfBirth")} <span className="text-red-500">*</span></label>
-                                    <input
-                                        type="date"
-                                        name="dtmPassengerBirthday"
-                                        value={
-                                            travellerForm.dtmPassengerBirthday
-                                        }
-                                        onChange={(e) => {
-                                            setTravellerForm(
-                                                (prev: any) => ({
-                                                    ...prev,
-                                                    dtmPassengerBirthday:
-                                                        e.target.value,
-                                                })
-                                            );
-                                            if (travellerErrors.dtmPassengerBirthday) {
-                                                setTravellerErrors((prev: any) => ({ ...prev, dtmPassengerBirthday: "" }));
-                                            }
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setIsOpenCountry(false);
+                                            setIsOpenBirthDate((prev) => !prev);
                                         }}
                                         className={twMerge(
-                                            "cursor-pointer w-full border rounded px-3 py-1.5 outline-none focus:border-blue-500",
-                                            travellerErrors.dtmPassengerBirthday ? "border-red-500 focus:border-red-500" : "border-gray-300 focus:border-blue-500"
+                                            "w-full border rounded px-3 py-2 bg-white cursor-pointer flex items-center justify-between text-left",
+                                            travellerErrors.dtmPassengerBirthday ? "border-red-500" : "border-gray-300"
                                         )}
-                                    />
+                                    >
+                                        <span className={parsedBirthDate ? "text-gray-800" : "text-gray-400"}>
+                                            {parsedBirthDate ? format(parsedBirthDate, "dd/MM/yyyy") : "dd/mm/yyyy"}
+                                        </span>
+
+                                        <div className="flex items-center gap-1.5 text-gray-400">
+                                            {parsedBirthDate && (
+                                                <span
+                                                    role="button"
+                                                    tabIndex={0}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        setTravellerForm((prev: any) => ({
+                                                            ...prev,
+                                                            dtmPassengerBirthday: "",
+                                                        }));
+                                                        if (travellerErrors.dtmPassengerBirthday) {
+                                                            setTravellerErrors((prev: any) => ({ ...prev, dtmPassengerBirthday: "" }));
+                                                        }
+                                                    }}
+                                                    className="hover:text-gray-600"
+                                                >
+                                                    <X size={14} />
+                                                </span>
+                                            )}
+                                            <CalendarDays size={15} />
+                                        </div>
+                                    </button>
+
+                                    {isOpenBirthDate && (
+                                        <div className="absolute left-0 top-full z-50 mt-1">
+                                            <DatePopup
+                                                isOpen={isOpenBirthDate}
+                                                value={parsedBirthDate}
+                                                minDate={minBirthDate}
+                                                maxDate={maxAdultBirthDate}
+                                                compact
+                                                onApply={(date) => {
+                                                    setTravellerForm((prev: any) => ({
+                                                        ...prev,
+                                                        dtmPassengerBirthday: date ? format(date, "yyyy-MM-dd") : "",
+                                                    }));
+                                                    if (travellerErrors.dtmPassengerBirthday) {
+                                                        setTravellerErrors((prev: any) => ({ ...prev, dtmPassengerBirthday: "" }));
+                                                    }
+                                                    setIsOpenBirthDate(false);
+                                                }}
+                                            />
+                                        </div>
+                                    )}
                                     {travellerErrors.dtmPassengerBirthday && (
                                         <div className="text-red-500 text-[10px] mt-1.5 flex items-center gap-1">
                                             <svg className="w-3.5 h-3.5 shrink-0 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

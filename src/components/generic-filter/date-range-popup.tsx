@@ -4,7 +4,6 @@ import { vi, enUS, ru } from "date-fns/locale";
 import { DateRange } from "react-date-range";
 import type { Range } from "react-date-range";
 import { useTranslate } from "@/locales";
-import i18next from "i18next";
 
 type Props = {
   isOpen?: boolean;
@@ -31,10 +30,11 @@ const DateRangePopup = ({
   allowSameDay = true,
   autoApply = false,
 }: Props) => {
-  const { t } = useTranslate("genericFilter");
+  const { t, i18n } = useTranslate("genericFilter");
 
+  const currentLang = (i18n.resolvedLanguage ?? i18n.language ?? "en").split("-")[0];
   const localeMap: Record<string, typeof enUS> = { vi, en: enUS, ru };
-  const locale = localeMap[i18next.language] ?? enUS;
+  const locale = localeMap[currentLang] ?? enUS;
 
   const [temp, setTemp] = useState<Range[]>([
     {

@@ -29,7 +29,7 @@ export function TableCore<T extends object>({
   onSort,
   emptyState,
 }: TableCoreProps<T>) {
-  const { t } = useTranslate("exchange");
+  const { t } = useTranslate("vehicle");
   const [sortState, setSortState] = useState<{
     field: keyof T | null;
     direction: "asc" | "desc" | "";
@@ -144,7 +144,7 @@ export function TableCore<T extends object>({
                         <Folder size={32} strokeWidth={1.5} className="text-[#4a6fa5]" />
                       </div>
                       <span className="text-gray-500 text-sm font-medium">
-                        {t("Không có dữ liệu")}
+                        {t("noData")}
                       </span>
                     </div>
                   )}

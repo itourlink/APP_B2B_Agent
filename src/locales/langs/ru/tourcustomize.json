@@ -270,5 +270,17 @@
   "choice": "-- Выбрать --",
   "enterContent": "Введите содержание здесь...",
   "bannerImg": "Баннер IMG",
-  "dayNoti": "Нельзя выбрать дату раньше текущей."
+  "dayNoti": "Нельзя выбрать дату раньше текущей.",
+  "clickToSelectOrUploadBanner": "Нажмите, чтобы выбрать или загрузить баннер",
+  "removeImage": "Удалить изображение",
+  "mediaLibrary": "Медиабиблиотека",
+  "uploadImage": "Загрузить изображение",
+  "uploading": "Загрузка...",
+  "createFolder": "Создать папку",
+  "rename": "Переименовать",
+  "folderName": "Название папки",
+  "searchFileOrFolder": "Поиск файла или папки",
+  "noImages": "Нет изображений",
+  "select": "Выбрать",
+  "confirmDeleteMediaPrefix": "Вы уверены, что хотите удалить"
 }

@@ -211,9 +211,7 @@ const SearchView = () => {
         ...hotelParams,
 
         strFilterSupplierName:
-          // hotelFilter?.strFilterSupplierName ||
-          // hotelParams?.strFilterDestinationName ||
-          null,
+          hotelFilter?.strFilterSupplierName || null,
 
         strPriceFromRange:
           hotelFilter?.strPriceFromRange,
@@ -517,14 +515,29 @@ const SearchView = () => {
                     {isQuick ? (
                       <>
                         {quickHotel.searchData?.length > 0 ? (
-                          <div className="grid grid-cols-3 gap-6">
-                            {quickHotel.searchData.map((item: any) => (
-                              <HotelCard
-                                key={item?.strSupplierGUID}
-                                hotel={item}
-                                hotelLoading={hotelLoadingState}
-                              />
-                            ))}
+                          <div
+                            className={
+                              quickHotel.roomsData?.length > 0
+                                ? "flex flex-col gap-5"
+                                : "grid grid-cols-3 gap-6"
+                            }
+                          >
+                            {quickHotel.searchData.map((item: any) => {
+                              const hotelRooms = (quickHotel.roomsData || []).filter(
+                                (r: any) =>
+                                  (r?.strSupplierGUID || "").toUpperCase() ===
+                                  (item?.strSupplierGUID || "").toUpperCase(),
+                              );
+                              return (
+                                <HotelCard
+                                  key={item?.strSupplierGUID}
+                                  hotel={item}
+                                  hotelLoading={hotelLoadingState}
+                                  rooms={hotelRooms}
+                                  roomDetails={quickHotel.roomDetailsData}
+                                />
+                              );
+                            })}
                           </div>
                         ) : (
                           <div className="w-full py-20 flex items-center justify-center text-gray-500">

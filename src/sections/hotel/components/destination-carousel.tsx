@@ -9,10 +9,10 @@ import { useRouter } from '@/routes/hooks/use-router';
 import { useLocation } from 'react-router-dom';
 import { paths } from '@/routes/paths';
 
-const TopDestinationCard = ({ dest, onClick }: any) => {
+const TopDestinationCard = ({ dest, onClick, hotelUnit }: any) => {
     if (!dest?.strCityImage) {
         return (
-            <div onClick={onClick} className="flex-none flex flex-col items-center gap-4 group cursor-pointer">
+            <div onClick={onClick} className="flex-none flex flex-col items-center gap-2 group cursor-pointer">
                 <div className="w-28 h-40 md:w-32 md:h-48 rounded-[24px] bg-gray-50 border border-gray-100 flex items-center justify-center 
                                 shadow-[0_8px_16px_-4px_rgba(0,0,0,0.05)] transition-all duration-300 hover:shadow-[0_12px_24px_-8px_rgba(37,99,235,0.1)] hover:-translate-y-1">
                     <div className="p-4 bg-white/60 rounded-full border border-gray-100 backdrop-blur-sm">
@@ -22,6 +22,11 @@ const TopDestinationCard = ({ dest, onClick }: any) => {
                 <p className="text-gray-900 font-semibold text-sm drop-shadow-sm group-hover:text-[#2566b0] truncate w-32 text-center px-2">
                     {dest?.strDestinationName}
                 </p>
+                {Number(dest?.intTotalItems) > 0 && (
+                    <span className="text-xs text-gray-500">
+                        {dest.intTotalItems} {hotelUnit}
+                    </span>
+                )}
             </div>
         );
     }
@@ -56,6 +61,11 @@ const TopDestinationCard = ({ dest, onClick }: any) => {
             <p className="text-gray-900 font-semibold text-sm drop-shadow-sm group-hover:text-[#2566b0] truncate w-32 text-center px-2">
                 {dest?.strDestinationName}
             </p>
+            {Number(dest?.intTotalItems) > 0 && (
+                <span className="text-xs text-gray-500 -mt-2">
+                    {dest.intTotalItems} {hotelUnit}
+                </span>
+            )}
         </div>
     );
 };
@@ -168,6 +178,7 @@ const DestinationCarousel = () => {
                         <TopDestinationCard
                             key={dest?.No}
                             dest={dest}
+                            hotelUnit={t("hotels").toLowerCase()}
                             onClick={() => handleSelectDestination(dest)}
                         />
                     ))}

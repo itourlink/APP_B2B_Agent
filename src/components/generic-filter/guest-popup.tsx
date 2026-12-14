@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslate } from "@/locales";
 
 const ages = Array.from({ length: 17 }, (_, i) => i + 1);
 type Props = {
@@ -11,6 +12,7 @@ type Props = {
     onDone: (val: Props["value"]) => void;
 };
 const GuestPopup = ({ isOpen, value, onDone }: Props) => {
+    const { t } = useTranslate("genericFilter");
     const safeValue = value || {
         adults: 1,
         children: 0,
@@ -51,8 +53,8 @@ const GuestPopup = ({ isOpen, value, onDone }: Props) => {
             {/* Adults */}
             <div className="flex justify-between items-center mb-4">
                 <div>
-                    <div className="font-semibold">Adults</div>
-                    <div className="text-sm text-gray-500">Ages 18 or above</div>
+                    <div className="font-semibold">{t("adults")}</div>
+                    <div className="text-sm text-gray-500">{t("ages18OrAbove")}</div>
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -77,8 +79,8 @@ const GuestPopup = ({ isOpen, value, onDone }: Props) => {
             {/* Children */}
             <div className="flex justify-between items-center my-4">
                 <div>
-                    <div className="font-semibold">Children</div>
-                    <div className="text-sm text-gray-500">Ages 1-17</div>
+                    <div className="font-semibold">{t("children")}</div>
+                    <div className="text-sm text-gray-500">{t("ages")} 1-17</div>
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -109,7 +111,7 @@ const GuestPopup = ({ isOpen, value, onDone }: Props) => {
                             key={index}
                             className="flex justify-between items-center mb-3"
                         >
-                            <span>Child {index + 1}</span>
+                            <span>{t("child")} {index + 1}</span>
 
                             <select
                                 value={age}
@@ -120,7 +122,7 @@ const GuestPopup = ({ isOpen, value, onDone }: Props) => {
                             >
                                 {ages.map((a) => (
                                     <option className="cursor-pointer" key={a} value={a}>
-                                        {a} years
+                                        {a} {t("years")}
                                     </option>
                                 ))}
                             </select>
@@ -140,7 +142,7 @@ const GuestPopup = ({ isOpen, value, onDone }: Props) => {
                 }
                 className="w-full mt-4 bg-[#4a6fa5] hover:bg-[#3b5b7e] text-white py-2 rounded-lg cursor-pointer transition"
             >
-                Apply
+                {t("apply")}
             </button>
         </div>
     );

@@ -6,6 +6,7 @@ import { useRouter } from "@/routes/hooks/use-router";
 import imgDefault from "@/assets/images/default-image.jpg";
 import { useTranslate } from "@/locales";
 import { fCurrency } from "@/utils/format-number";
+import { useLocation } from "react-router-dom";
 import { useListCurrency } from "@/components/currency/useListCurrency";
 
 type Props = {
@@ -16,7 +17,20 @@ type Props = {
 const HotelListRowCard = ({ hotel, hotelLoading }: Props) => {
     const { selectedCurrency } = useListCurrency();
     const router = useRouter();
+    const location = useLocation();
+    const company = new URLSearchParams(location.search).get("company") || "";
     const { t } = useTranslate("search");
+
+    const handleGoDetail = () => {
+        router.pushQuery(
+            paths.shop.hotel.detail,
+            {
+                company,
+                hotelId: hotel?.strSupplierGUID,
+            },
+            { item: hotel },
+        );
+    };
 
     const imageSrc =
         hotel?.strSupplierImage === "" ||
@@ -36,12 +50,8 @@ const HotelListRowCard = ({ hotel, hotelLoading }: Props) => {
 
             <div className="flex-1">
                 <button
-                    onClick={() =>
-                        router.replaceParams(paths.shop.hotel.detail, {
-                            item: hotel,
-                        })
-                    }
-                    className="font-bold text-lg uppercase cursor-pointer hover:text-blue-500 transition-colors"
+                    onClick={handleGoDetail}
+                    className="font-bold text-lg uppercase cursor-pointer hover:text-blue-500 transition-colors text-left"
                 >
                     {hotel?.strSupplierName}
                 </button>
@@ -77,6 +87,14 @@ const HotelListRowCard = ({ hotel, hotelLoading }: Props) => {
                     </span>
                 </div>
 
+                {isValidValue(hotel?.strComTypeName) && (
+                    <div className="mt-2">
+                        <span className="inline-block rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-medium text-amber-700">
+                            {hotel.strComTypeName}
+                        </span>
+                    </div>
+                )}
+
                 <div className="flex items-center justify-between mt-4">
                     <div className="text-blue-600 font-bold text-xl">
                         {hotelLoading ? (
@@ -90,11 +108,7 @@ const HotelListRowCard = ({ hotel, hotelLoading }: Props) => {
                     </div>
 
                     <button
-                        onClick={() =>
-                            router.replaceParams(paths.shop.hotel.detail, {
-                                item: hotel,
-                            })
-                        }
+                        onClick={handleGoDetail}
                         className="border rounded text-blue-600 px-3 py-1 cursor-pointer hover:bg-blue-50 transition-colors text-sm font-medium"
                     >
                         {t("viewDetails")}

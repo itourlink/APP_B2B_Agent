@@ -1,11 +1,15 @@
 import {
+  CalendarDays,
   CameraOff,
   Star,
   Filter,
   RefreshCcw,
   Home,
+  X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { format } from "date-fns";
+import { DatePopup } from "@/components/generic-filter/date-popup";
 import { Link, useLocation } from "react-router-dom";
 import { useDetailGuideFee } from "@/hooks/actions/useGuideFee";
 import { TableCore, type ColumnDef } from "@/components/table/table-core";
@@ -34,6 +38,23 @@ const GuideFeeDetail = () => {
 
   const guideFee = gfData?.[0]?.[0];
   const company = gfData?.[1];
+
+  const [departureDate, setDepartureDate] = useState<Date | null>(null);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const datePickerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        datePickerRef.current &&
+        !datePickerRef.current.contains(event.target as Node)
+      ) {
+        setShowDatePicker(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const [filters3] = useState({
     page: null,
@@ -282,11 +303,50 @@ const GuideFeeDetail = () => {
             </h2>
 
             <div className="space-y-4">
-              <div>
+              <div className="relative" ref={datePickerRef}>
                 <label className="text-sm font-medium">
                   {t("departureDate")} <span className="text-red-500">*</span>
                 </label>
-                <input className="mt-1 w-full border rounded px-3 py-2 text-sm" />
+                <button
+                  type="button"
+                  onClick={() => setShowDatePicker((prev) => !prev)}
+                  className="mt-1 w-full border rounded px-3 py-2 text-sm bg-white flex items-center justify-between text-left cursor-pointer"
+                >
+                  <span className={departureDate ? "text-gray-800" : "text-gray-400"}>
+                    {departureDate ? format(departureDate, "dd/MM/yyyy") : "dd/mm/yyyy"}
+                  </span>
+
+                  <div className="flex items-center gap-1.5 text-gray-400">
+                    {departureDate && (
+                      <span
+                        role="button"
+                        tabIndex={0}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDepartureDate(null);
+                        }}
+                        className="hover:text-gray-600"
+                      >
+                        <X size={14} />
+                      </span>
+                    )}
+                    <CalendarDays size={16} />
+                  </div>
+                </button>
+
+                {showDatePicker && (
+                  <div className="absolute left-0 top-full z-50 mt-1">
+                    <DatePopup
+                      isOpen={showDatePicker}
+                      value={departureDate}
+                      compact
+                      onApply={(date) => {
+                        setDepartureDate(date);
+                        setShowDatePicker(false);
+                      }}
+                    />
+                  </div>
+                )}
               </div>
 
               <select className="w-full border rounded px-3 py-2 text-sm">

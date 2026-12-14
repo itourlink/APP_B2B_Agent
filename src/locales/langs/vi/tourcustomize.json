@@ -272,5 +272,17 @@
   "enterContent": "Nhập nội dung tại đây...",
 
 "bannerImg": "Ảnh banner",
-"dayNoti" : " Không chọn được ngày nhỏ hơn ngày hiện tại."
+"dayNoti" : " Không chọn được ngày nhỏ hơn ngày hiện tại.",
+  "clickToSelectOrUploadBanner": "Click để chọn hoặc tải ảnh banner",
+  "removeImage": "Xóa ảnh",
+  "mediaLibrary": "Thư viện ảnh",
+  "uploadImage": "Tải ảnh lên",
+  "uploading": "Đang tải lên...",
+  "createFolder": "Tạo thư mục",
+  "rename": "Đổi tên",
+  "folderName": "Tên thư mục",
+  "searchFileOrFolder": "Tìm kiếm tệp, thư mục",
+  "noImages": "Không có ảnh",
+  "select": "Chọn",
+  "confirmDeleteMediaPrefix": "Bạn có chắc chắn muốn xóa"
 }
