@@ -82,18 +82,24 @@ const AgentView = () => {
         if (
             isFirstLoad &&
             !isLoading &&
-            !isError &&
-            listData?.length === 1
+            !isError
         ) {
-            router.replaceQuery(paths.shop.home, {
-                company: listData[0]?.strUrlLink,
-            });
+            if (listData?.length === 1) {
+                router.replaceQuery(paths.shop.home, {
+                    company: listData[0]?.strUrlLink,
+                });
+            } else if (
+                listData?.length === 0 &&
+                !appliedFilters.nameProvider.trim()
+            ) {
+                router.replace(paths.shop.agentCompany.list);
+            }
         }
 
         if (!isLoading) {
             setIsFirstLoad(false);
         }
-    }, [listData, isLoading, isError, isFirstLoad]);
+    }, [listData, isLoading, isError, isFirstLoad, appliedFilters.nameProvider]);
 
     const handleSearch = () => {
         setAppliedFilters(filters);

@@ -20,8 +20,17 @@ const ShopView = () => {
     }
 
     const firstMenu = menuData?.find(
-        (item: { IsShowMenu?: boolean }) => item?.IsShowMenu
+        (item: { IsShowMenu?: boolean; strWebMenuGUID?: string }) =>
+            item?.IsShowMenu && Boolean(menuConfigByGUID[item.strWebMenuGUID || ""])
     );
+
+    if (!firstMenu) {
+        const agentCompanyUrl = company
+            ? `${paths.shop.agentCompany.list}?company=${company}`
+            : paths.shop.agentCompany.list;
+
+        return <Navigate to={agentCompanyUrl} replace />;
+    }
 
     const redirectPath =
         menuConfigByGUID[

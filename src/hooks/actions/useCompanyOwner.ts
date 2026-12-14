@@ -18,16 +18,14 @@ export const useListCompanyOwner = () => {
     const { user } = useUser();
     const [searchParams] = useSearchParams();
 
-    const companyNameUrl =
-        searchParams.get("company") ||
-        "cong-ty-tnhh-ket-noi-du-lich-8F620";
+    const companyNameUrl = searchParams.get("company") || "";
 
     const query = useQuery({
         queryKey: [
             QUERY_KEYS.COMPANY_OWNER.LIST_COMPANY_OWNER,
             user?.strUserGUID,
             user?.strCompanyGUID,
-            companyNameUrl, 
+            companyNameUrl,
         ],
         queryFn: () =>
             fetchListCompanyOwner({
@@ -42,14 +40,14 @@ export const useListCompanyOwner = () => {
                 IsOwnerFriend: true,
                 tblsReturn: "[0]"
             }),
-        enabled: !!user,
+        enabled: !!user && !!companyNameUrl,
         placeholderData: keepPreviousData,
     });
 
     return {
-        coData: query.data?.[0]?.[0] ?? [],
-        coLoading: query.isLoading,
-        coError: query.isError,
+        coData: companyNameUrl ? (query.data?.[0]?.[0] ?? null) : null,
+        coLoading: !!companyNameUrl && query.isLoading,
+        coError: !!companyNameUrl && query.isError,
     };
 };
 

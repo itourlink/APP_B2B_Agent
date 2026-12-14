@@ -43,6 +43,7 @@ export const GenericFilter = ({
     onSearch,
 }: Props) => {
     const { t } = useTranslate("genericFilter")
+    const barRef = useRef<HTMLDivElement>(null);
     const guestRef = useRef<HTMLDivElement>(null);
     const dateRef = useRef<HTMLDivElement>(null);
     const dateOneRef = useRef<HTMLDivElement>(null);
@@ -62,9 +63,21 @@ export const GenericFilter = ({
             const currentY = window.scrollY;
             const delta = currentY - lastScrollYRef.current;
 
-            if (currentY <= 120) {
+            const barEl = barRef.current;
+            if (!barEl) {
+                lastScrollYRef.current = currentY;
+                return;
+            }
+
+            const stickyEl = barEl.closest(".sticky") as HTMLElement | null;
+            const stickyTop = stickyEl
+                ? parseFloat(getComputedStyle(stickyEl).top) || 120
+                : 120;
+            const isTouchingHeader = barEl.getBoundingClientRect().top <= stickyTop + 2;
+
+            if (!isTouchingHeader) {
                 setIsBarVisible(true);
-            } else if (delta > 6) {
+            } else if (delta > 0) {
                 setIsBarVisible(false);
                 setActive(null);
             } else if (delta < -6) {
@@ -378,12 +391,13 @@ export const GenericFilter = ({
     };
 
     return (
-        <div
-            className={`w-full flex justify-center px-4 transition-all duration-300 ease-out ${isBarVisible
-                ? "translate-y-0 opacity-100"
-                : "-translate-y-6 opacity-0 pointer-events-none"
-                }`}
-        >
+        <div ref={barRef} className="w-full">
+            <div
+                className={`w-full flex justify-center px-4 transition-all duration-300 ease-out ${isBarVisible
+                    ? "translate-y-0 opacity-100"
+                    : "-translate-y-6 opacity-0 pointer-events-none"
+                    }`}
+            >
             <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-[0_10px_30px_-8px_rgba(15,23,42,0.18)] border border-slate-200/90 p-2 flex flex-wrap lg:flex-nowrap gap-1.5 items-center max-w-full">
 
 
@@ -417,6 +431,7 @@ export const GenericFilter = ({
                     <SearchIcon size={15} />
                     {t("search")}
                 </button>
+            </div>
             </div>
         </div>
     );
