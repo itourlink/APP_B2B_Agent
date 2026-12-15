@@ -1,11 +1,11 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
 import tailwindcss from '@tailwindcss/vite'
 
 const buildId = Date.now().toString();
 
-const versionManifestPlugin = () => ({
+const versionManifestPlugin = (): Plugin => ({
   name: "version-manifest",
   generateBundle() {
     this.emitFile({

@@ -78,12 +78,22 @@ const HotelSearch = ({ initialHotel, onDateBookingChange, onSearch }: Props) => 
         useState<any | null>(null);
     const [draftFilters, setDraftFilters] =
         useState(DEFAULT_FILTERS2);
+    const [debouncedDestination, setDebouncedDestination] = useState(
+        filters.strFilterDestinationName
+    );
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedDestination(filters.strFilterDestinationName);
+        }, 300);
+        return () => clearTimeout(timer);
+    }, [filters.strFilterDestinationName]);
+
     const { searchDesData, searchDesLoading } =
         useSearchDesHotel({
             page: filters.page,
             pageSize: filters.pageSize,
-            strFilterDestinationName:
-                filters.strFilterDestinationName,
+            strFilterDestinationName: debouncedDestination,
         });
     useEffect(() => {
         const params = new URLSearchParams(location.search);
@@ -126,19 +136,13 @@ const HotelSearch = ({ initialHotel, onDateBookingChange, onSearch }: Props) => 
             }));
 
             const restoredSelectedHotel =
-                parsed.selectedHotel ||
-                (parsed.filters?.strFilterDestinationName
-                    ? {
-                        strSupplierGUID:
-                            parsed?.params?.hotelId || null,
-                        strSupplierName:
-                            parsed.filters.strFilterDestinationName,
-                    }
-                    : null);
+                parsed.selectedHotel?.strSupplierGUID
+                    ? parsed.selectedHotel
+                    : null;
 
             setSelectedHotel(
                 restoredSelectedHotel ??
-                (initialHotel
+                (initialHotel?.strSupplierGUID
                     ? {
                         ...initialHotel,
                         strSupplierGUID: initialHotel.strSupplierGUID,
@@ -223,7 +227,11 @@ const HotelSearch = ({ initialHotel, onDateBookingChange, onSearch }: Props) => 
             return;
         }
 
-        // ✅ SEARCH DESTINATION
+        // ✅ SEARCH DESTINATION / MANUAL KEYWORD
+        const manualSupplierName = !draftFilters.strFilterLocationCode
+            ? filters.strFilterDestinationName.trim() || null
+            : null;
+
         const payload = {
             ...draftFilters,
 
@@ -236,6 +244,13 @@ const HotelSearch = ({ initialHotel, onDateBookingChange, onSearch }: Props) => 
 
             strFilterDestinationName:
                 filters.strFilterDestinationName || null,
+
+            strFilterSupplierName: manualSupplierName,
+        };
+
+        const searchSnapshot = {
+            ...snapshot,
+            draftFilters: payload,
         };
 
         router.pushQuery(
@@ -243,7 +258,7 @@ const HotelSearch = ({ initialHotel, onDateBookingChange, onSearch }: Props) => 
             {
                 company,
                 type: "hotel",
-                hotelSearchState: JSON.stringify(snapshot),
+                hotelSearchState: JSON.stringify(searchSnapshot),
             },
             {
                 isSearchHotel: payload,
@@ -395,12 +410,16 @@ const HotelSearch = ({ initialHotel, onDateBookingChange, onSearch }: Props) => 
                             next[k] = v;
                         }
 
-                        // ✅ user gõ tay => reset selected hotel
+                        // ✅ user gõ tay => reset selected hotel & locationCode cũ
                         if (
                             k ===
                             "strFilterDestinationName"
                         ) {
                             setSelectedHotel(null);
+                            setDraftFilters((p) => ({
+                                ...p,
+                                strFilterLocationCode: null,
+                            }));
                         }
                        
                         return next;

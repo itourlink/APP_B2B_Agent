@@ -32,20 +32,19 @@ const HotelListRowCard = ({ hotel, hotelLoading }: Props) => {
         );
     };
 
-    const imageSrc =
-        hotel?.strSupplierImage === "" ||
-            (typeof hotel?.strSupplierImage === "object" &&
-                hotel?.strSupplierImage !== null &&
-                Object.keys(hotel?.strSupplierImage).length === 0)
-            ? imgDefault
-            : getUrlImage(isValidValue(hotel?.strSupplierImage));
+    const validImage = isValidValue(hotel?.strSupplierImage);
+    const imageSrc = validImage ? getUrlImage(validImage) : imgDefault;
 
     return (
         <div className="flex border border-slate-300 rounded-xl p-4 bg-white shadow-sm gap-4">
             <img
                 src={imageSrc}
                 alt={isValidValue(hotel?.strSupplierName)}
-                className="w-48 h-full object-cover rounded-lg"
+                onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = imgDefault;
+                }}
+                className="w-48 h-full object-cover rounded-lg shrink-0"
             />
 
             <div className="flex-1">

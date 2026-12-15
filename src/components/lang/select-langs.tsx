@@ -1,7 +1,6 @@
 import { allLangs, useTranslate, type LanguageValue } from "@/locales";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { useEffect, useState } from "react";
 import { twMerge } from "tailwind-merge";
 
 const fagsMock: Record<string, string> = {
@@ -17,111 +16,97 @@ const listLangs = allLangs.map((lang) => ({
 }));
 
 interface SelectLangsProps {
-  handleEnter: () => void;
-  handleLeave: () => void;
+  onToggle: () => void;
+  onClose: () => void;
   open: boolean;
 }
 
 export const SelectLangs = ({
-  handleEnter,
-  handleLeave,
+  onToggle,
+  onClose,
   open,
 }: SelectLangsProps) => {
-  const { onChangeLang } = useTranslate();
+  const { currentLang, onChangeLang } = useTranslate();
 
-  const [selectedLang, setSelectedLang] = useState<{
-    value: string;
-    label: string;
-    icon: string;
-  }>({
-    value: listLangs[0].value,
-    label: listLangs[0].label,
-    icon: listLangs[0].icon,
-  });
-
-  useEffect(() => {
-    const currentLang = localStorage.getItem("i18nextLng") || allLangs[0].value;
-    const selected = allLangs.find((lang) => lang.value === currentLang);
-    if (selected) {
-      setSelectedLang({
-        value: selected.value,
-        label: selected.label,
-        icon: fagsMock[selected.value] || "",
-      });
-    }
-  }, []);
+  const selectedLang = {
+    value: currentLang.value,
+    label: currentLang.label,
+    icon: fagsMock[currentLang.value] || "",
+  };
 
   const handleLanguages = (newLang: string) => {
     const selected = allLangs.find((lang) => lang.value === newLang);
     if (selected) {
-      setSelectedLang({
-        value: selected.value,
-        label: selected.label,
-        icon: fagsMock[selected.value] || "",
-      });
       onChangeLang(newLang as LanguageValue);
       localStorage.setItem("i18nextLng", newLang);
     }
   };
   return (
-    <div
-      onMouseEnter={handleEnter}
-      onMouseLeave={handleLeave}
-      className="flex h-10 items-center gap-2 rounded-lg border border-[rgba(64,64,64,0.5)] px-3 relative cursor-pointer"
-    >
-      <img
-        src={selectedLang.icon}
-        alt={selectedLang.label}
-        className="w-5 h-5 rounded-full"
-      />
-
-      <span className="text-sm font-medium uppercase ">
-        {selectedLang.value}
-      </span>
-
-      <ChevronDown
+    <div className="relative">
+      <button
+        type="button"
+        onClick={onToggle}
         className={twMerge(
-          "w-4 h-4 transition-transform duration-200 ",
-          open && "rotate-180"
+          "flex h-10 items-center gap-2 rounded-lg border border-[rgba(64,64,64,0.5)] bg-white px-3 cursor-pointer transition-all duration-200",
+          "hover:border-[#2566b0] hover:bg-blue-50/70 hover:text-[#2566b0]",
+          open && "border-[#2566b0] bg-blue-50/70 text-[#2566b0]"
         )}
-      />
+      >
+        <img
+          src={selectedLang.icon}
+          alt={selectedLang.label}
+          className="w-5 h-5 rounded-full"
+        />
+
+        <span className="text-sm font-medium uppercase">
+          {selectedLang.value}
+        </span>
+
+        <ChevronDown
+          className={twMerge(
+            "w-4 h-4 transition-transform duration-200",
+            open && "rotate-180"
+          )}
+        />
+      </button>
 
       <AnimatePresence>
         {open && (
-          <motion.div
-            onMouseEnter={handleEnter}
-            onMouseLeave={handleLeave}
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
-            className="absolute w-23 bg-white/20 backdrop-blur-md rounded-2xl right-0 top-[125%] overflow-hidden z-50 p-2 space-y-1 shadow-lg border border-[rgba(64,64,64,0.5)]"
-          >
-            {listLangs.map((lang) => (
-              <div
-                key={lang.value}
-                onClick={() => {
-                  handleLanguages(lang.value);
-                  handleLeave();
-                }}
-                className={twMerge(
-                  "flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors",
-                  "hover:bg-[#4a6fa5] hover:text-white",
-                  selectedLang.value === lang.value &&
-                  "bg-[#4a6fa5] text-white",
-                  selectedLang.value !== lang.value && "text-black"
-                )}
-              >
-                <img
-                  src={lang.icon}
-                  alt={lang.label}
-                  className="w-5 h-5 rounded-full"
-                />
+          <div className="absolute right-0 top-full pt-1.5 z-50">
+            <motion.div
+              initial={{ opacity: 0, y: -6, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.98 }}
+              transition={{ duration: 0.15, ease: "easeOut" }}
+              className="w-28 bg-white rounded-2xl overflow-hidden p-1.5 space-y-1 shadow-xl border border-slate-200"
+            >
+              {listLangs.map((lang) => (
+                <button
+                  type="button"
+                  key={lang.value}
+                  onClick={() => {
+                    handleLanguages(lang.value);
+                    onClose();
+                  }}
+                  className={twMerge(
+                    "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer transition-colors text-left",
+                    "hover:bg-[#4a6fa5] hover:text-white",
+                    selectedLang.value === lang.value
+                      ? "bg-[#4a6fa5] text-white"
+                      : "text-slate-700"
+                  )}
+                >
+                  <img
+                    src={lang.icon}
+                    alt={lang.label}
+                    className="w-5 h-5 rounded-full shrink-0"
+                  />
 
-                <p className="text-sm font-medium">{lang.label}</p>
-              </div>
-            ))}
-          </motion.div>
+                  <span className="text-sm font-medium">{lang.label}</span>
+                </button>
+              ))}
+            </motion.div>
+          </div>
         )}
       </AnimatePresence>
     </div>

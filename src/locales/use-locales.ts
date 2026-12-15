@@ -14,9 +14,13 @@ export function useTranslate(ns?: string) {
 
   const fallback = allLangs.filter((lang) => lang.value === fallbackLng)[0];
 
-  const currentLang = allLangs.find(
-    (lang) => lang.value === i18n.resolvedLanguage
-  );
+  const resolvedCode = (
+    i18n.resolvedLanguage ||
+    i18n.language ||
+    fallbackLng
+  ).split("-")[0];
+
+  const currentLang = allLangs.find((lang) => lang.value === resolvedCode);
 
   const onChangeLang = useCallback(
     async (newLang: LanguageValue) => {

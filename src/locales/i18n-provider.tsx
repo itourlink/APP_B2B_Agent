@@ -5,17 +5,15 @@ import { initReactI18next, I18nextProvider as Provider } from "react-i18next";
 
 // import { LANGUAGE } from "@/utils/constants";
 
-import { i18nOptions, fallbackLng } from "./config-locales";
+import { i18nOptions, fallbackLng, languages } from "./config-locales";
 
 // ----------------------------------------------------------------------
 
-/**
- * [1] localStorage
- * Auto detection:
- * const lng = localStorageGetItem('i18nextLng')
- */
-// const lng = sessionStorage.getItem(LANGUAGE) || fallbackLng;
-const lng = localStorage.getItem("i18nextLng") || fallbackLng;
+const rawLng = localStorage.getItem("i18nextLng")?.split("-")[0];
+const lng = rawLng && languages.includes(rawLng) ? rawLng : fallbackLng;
+if (localStorage.getItem("i18nextLng") !== lng) {
+  localStorage.setItem("i18nextLng", lng);
+}
 
 i18next
   .use(LanguageDetector)
@@ -25,7 +23,13 @@ i18next
       (lang: string, ns: string) => import(`./langs/${lang}/${ns}.json`)
     )
   )
-  .init({ ...i18nOptions(lng), detection: { caches: ["localStorage"] } });
+  .init({
+    ...i18nOptions(lng),
+    detection: {
+      order: ["localStorage"],
+      caches: ["localStorage"],
+    },
+  });
 
 // ----------------------------------------------------------------------
 

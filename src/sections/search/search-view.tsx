@@ -211,7 +211,11 @@ const SearchView = () => {
         ...hotelParams,
 
         strFilterSupplierName:
-          hotelFilter?.strFilterSupplierName || null,
+          hotelFilter?.strFilterSupplierName ||
+          (!hotelParams?.strFilterLocationCode
+            ? hotelParams?.strFilterSupplierName
+            : null) ||
+          null,
 
         strPriceFromRange:
           hotelFilter?.strPriceFromRange,

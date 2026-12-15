@@ -207,6 +207,10 @@ const HotelItem = ({ hotel, viewMode, hotelLoading }: HotelItemProps) => {
                 <img
                     src={imageSrc}
                     alt={isValidValue(hotel?.strSupplierName)}
+                    onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = imgDefault;
+                    }}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                 />
             </div>

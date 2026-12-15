@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Search, SearchIcon, Users, Badge } from "lucide-react";
+import { Search, SearchIcon, Users, Badge, X } from "lucide-react";
 import { format } from "date-fns";
 import StarIcon from "@/assets/icons/star-icon";
 import GuestPopup from "./guest-popup";
@@ -141,32 +141,51 @@ export const GenericFilter = ({
 
             case "search":
                 return (
-                    <div ref={locadesRef} className="relative flex items-center gap-2.5 px-2.5 py-1 rounded-xl hover:bg-slate-100/80 focus-within:bg-blue-50/50 transition min-w-[180px]">
+                    <div ref={locadesRef} className="relative flex items-center gap-2.5 px-2.5 py-1 rounded-xl hover:bg-slate-100/80 focus-within:bg-blue-50/50 transition min-w-[240px] max-w-[320px] flex-1">
                         <Search size={16} className="text-[#2566b0] shrink-0" />
 
                         <div className="min-w-0 flex-1">
                             <div className="text-[11px] font-medium text-slate-400 leading-tight">{item.label ?? t("search")}</div>
 
-                            <input
-                                ref={searchInputRef}
-                                value={values[item.key] || ""}
-                                onChange={(e) => {
-                                    const val = e.target.value;
-                                    onChange(item.key, val);
+                            <div className="flex items-center gap-1">
+                                <input
+                                    ref={searchInputRef}
+                                    value={values[item.key] || ""}
+                                    title={values[item.key] || ""}
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        onChange(item.key, val);
 
-                                    setActive(val ? "search" : null);
-                                }}
+                                        setActive(val ? "search" : null);
+                                    }}
 
-                                onKeyDown={(e) => {
-                                    if (e.key === "Enter") {
-                                        e.preventDefault();
-                                        setActive(null);
-                                        onSearch();
-                                    }
-                                }}
-                                placeholder={item.placeholder}
-                                className="w-full bg-transparent text-xs font-semibold text-slate-800 placeholder:text-slate-400 placeholder:font-normal outline-0"
-                            />
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter") {
+                                            e.preventDefault();
+                                            setActive(null);
+                                            onSearch();
+                                        }
+                                    }}
+                                    placeholder={item.placeholder}
+                                    className="w-full bg-transparent text-xs font-semibold text-slate-800 placeholder:text-slate-400 placeholder:font-normal outline-0 truncate"
+                                />
+
+                                {values[item.key] && (
+                                    <button
+                                        type="button"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onChange(item.key, "");
+                                            setActive(null);
+                                            searchInputRef.current?.focus();
+                                        }}
+                                        className="p-0.5 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-200/70 transition cursor-pointer shrink-0"
+                                        aria-label="Clear"
+                                    >
+                                        <X size={13} />
+                                    </button>
+                                )}
+                            </div>
                         </div>
 
                         {active === "search" && (

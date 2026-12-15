@@ -1,44 +1,68 @@
-import { SelectLangs } from "@/components/lang/select-langs"
-import { useRef, useState } from "react";
+import { SelectLangs } from "@/components/lang/select-langs";
+import { useEffect, useRef, useState } from "react";
 
 const Lang = () => {
+    const [open, setOpen] = useState(false);
+    const containerRef = useRef<HTMLDivElement>(null);
+    const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    const [open, setOpen] = useState<Record<string, boolean>>({
-        lang: false,
-    });
-    const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-    const handleEnter = (key: string) => {
-        clearTimeout(timer.current ?? undefined);
-        setOpen((prev) => {
-            const newState: Record<string, boolean> = {};
-
-            Object.keys(prev).forEach((k) => {
-                newState[k] = false;
-            });
-
-            newState[key] = true;
-
-            return newState;
-        });
+    const clearCloseTimer = () => {
+        if (closeTimerRef.current) {
+            clearTimeout(closeTimerRef.current);
+            closeTimerRef.current = null;
+        }
     };
 
-    const handleLeave = (key: string) => {
-        timer.current = setTimeout(() => {
-            setOpen((prev) => ({ ...prev, [key]: false }));
-        }, 300);
+    const handleMouseEnter = () => {
+        clearCloseTimer();
+        setOpen(true);
     };
 
+    const handleMouseLeave = () => {
+        clearCloseTimer();
+        closeTimerRef.current = setTimeout(() => {
+            setOpen(false);
+        }, 150);
+    };
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (
+                containerRef.current &&
+                !containerRef.current.contains(event.target as Node)
+            ) {
+                clearCloseTimer();
+                setOpen(false);
+            }
+        };
+
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => {
+            clearCloseTimer();
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, []);
 
     return (
-        <>
+        <div
+            ref={containerRef}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+            className="relative"
+        >
             <SelectLangs
-                open={open.lang}
-                handleEnter={() => handleEnter("lang")}
-                handleLeave={() => handleLeave("lang")}
+                open={open}
+                onToggle={() => {
+                    clearCloseTimer();
+                    setOpen((prev) => !prev);
+                }}
+                onClose={() => {
+                    clearCloseTimer();
+                    setOpen(false);
+                }}
             />
-        </>
-    )
-}
+        </div>
+    );
+};
 
-export default Lang
+export default Lang;
