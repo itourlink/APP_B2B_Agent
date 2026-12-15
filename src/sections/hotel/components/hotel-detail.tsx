@@ -54,6 +54,7 @@ import {
     calculateChildPrice,
     calculateRoomPrice,
     formatDisplayDate,
+    formatISODateOnly,
     getAdultsPerRoom,
     toStartOfDay,
     type RoomPriceResult,
@@ -141,9 +142,9 @@ const HotelDetail = () => {
             ? searchDate.end
             : addDays(effectiveCheckIn, 1);
 
-    const checkInIso = effectiveCheckIn.toISOString();
-    const checkOutIso = effectiveCheckOut.toISOString();
-    const policyToIso = addDays(effectiveCheckOut, -1).toISOString();
+    const checkInIso = formatISODateOnly(effectiveCheckIn);
+    const checkOutIso = formatISODateOnly(effectiveCheckOut);
+    const policyToIso = formatISODateOnly(addDays(effectiveCheckOut, -1));
 
     const hotelFilters = useMemo(
         () => ({
@@ -718,13 +719,16 @@ const HotelDetail = () => {
                 const roomOptions = [...roomTypeOptions, ...childTypeOptions];
                 const selected = selectedRooms[row.strItemTypeGUID] || [];
 
-                // Check room-level availability / min-max stay on first room type
-                const firstRoomOpt = roomTypeOptions[0];
-                const samplePriceRes = firstRoomOpt
-                    ? computeOptionPrice(row, firstRoomOpt, selected)
-                    : null;
+                // Check room-level availability / min-max stay across room types
+                const roomTypePriceResults = roomTypeOptions.map((opt) =>
+                    computeOptionPrice(row, opt, selected),
+                );
+                const hasAvailableRoomType = roomTypePriceResults.some(
+                    (res) => !res.isNA,
+                );
+                const samplePriceRes = roomTypePriceResults[0] ?? null;
 
-                if (samplePriceRes?.isNA) {
+                if (roomTypeOptions.length > 0 && !hasAvailableRoomType) {
                     return (
                         <div className="text-sm text-amber-700 font-medium">
                             {samplePriceRes.minStayError ? (

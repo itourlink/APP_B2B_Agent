@@ -46,7 +46,7 @@ export const useListHotel = (filters?: {
     } = filters || {};
 
     const query = useQuery({
-        queryKey: [QUERY_KEYS.HOTEL.LIST_HOTEL, filters, currencyId],
+        queryKey: [QUERY_KEYS.HOTEL.LIST_HOTEL, coData?.strCompanyGUID, filters, currencyId],
         queryFn: () =>
             fetchListHotel({
                 strUserGUID: user?.strUserGUID,
@@ -127,7 +127,7 @@ export const useListHotelGetPriceUID = (filters?: {
     } = filters || {};
 
     const query = useQuery({
-        queryKey: [QUERY_KEYS.HOTEL.LIST_HOTEL, filters, currencyId],
+        queryKey: [QUERY_KEYS.HOTEL.LIST_HOTEL, "get-price-uid", filters, currencyId],
         queryFn: () =>
             fetchListHotel({
                 strUserGUID: user?.strUserGUID,
