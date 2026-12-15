@@ -2,6 +2,7 @@ import apiClient from "@/axios";
 import { useQuery, keepPreviousData, useMutation } from "@tanstack/react-query";
 import { QUERY_KEYS } from "./query-keys";
 import { useListCompanyOwner } from "./useCompanyOwner";
+import { useUser } from "./useAuth";
 import { useCurrency } from "@/components/currency/useCurrency";
 
 export const fetchListPrice = async (body: any) => {
@@ -250,6 +251,7 @@ export const useListSupplierPaymentTerm = (filters?: {
     dtmCheckInDate?: string;
     intProductIDForBook?: number | null;
 }) => {
+    const { user } = useUser();
     const { coData } = useListCompanyOwner();
     const effectiveCompanyGUID = filters?.strCompanyGUID || coData?.strCompanyGUID;
 
@@ -261,6 +263,7 @@ export const useListSupplierPaymentTerm = (filters?: {
         ],
         queryFn: () =>
             fetchSupplierPaymentTerm({
+                strUserGUID: user?.strUserGUID,
                 strSupplierPaymentTermGUID: null,
                 strCompanyGUID: effectiveCompanyGUID,
                 strSupplierGUID: filters?.strSupplierGUID,
@@ -353,16 +356,19 @@ const fetchFOC = async (body: any) => {
 export const useListFOC = (filters?: {
     strSupplierGUID?: string;
     strCompanyGUID?: string | null;
-    strPriceListGUID?: string;
+    strPriceListGUID?: string | null;
     dtmFilterDateFrom?: string | null;
     dtmFilterDateTo?: string | null;
-}) => {
+}, enabled = true) => {
+    const { user } = useUser();
     const { coData } = useListCompanyOwner();
     const { currencyId } = useCurrency();
 
-    const today = new Date();
-    const tomorrow = new Date(today);
-    tomorrow.setDate(today.getDate() + 1);
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const todayIso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T00:00:00.000Z`;
+    const tomorrowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const tomorrowIso = `${tomorrowDate.getFullYear()}-${pad(tomorrowDate.getMonth() + 1)}-${pad(tomorrowDate.getDate())}T00:00:00.000Z`;
     const effectiveCompanyGUID = filters?.strCompanyGUID || coData?.strCompanyGUID;
 
     const query = useQuery({
@@ -374,19 +380,20 @@ export const useListFOC = (filters?: {
         ],
         queryFn: () =>
             fetchFOC({
+                strUserGUID: user?.strUserGUID,
                 strSupplierGUID: filters?.strSupplierGUID,
                 strCompanyGUID: effectiveCompanyGUID,
                 strFocGUID: null,
                 strPriceListGUID: filters?.strPriceListGUID ?? null,
                 intFOCTypeID: null,
-                dtmFilterDateFrom: filters?.dtmFilterDateFrom || today.toISOString(),
-                dtmFilterDateTo: filters?.dtmFilterDateTo || tomorrow.toISOString(),
+                dtmFilterDateFrom: filters?.dtmFilterDateFrom || todayIso,
+                dtmFilterDateTo: filters?.dtmFilterDateTo || tomorrowIso,
                 intCurPage: null,
                 intPageSize: null,
                 strOrder: null,
                 tblsReturn: "[0]"
             }),
-        enabled: !!filters?.strSupplierGUID && !!effectiveCompanyGUID,
+        enabled: enabled && !!user && !!filters?.strSupplierGUID && !!effectiveCompanyGUID,
         placeholderData: keepPreviousData,
     });
 

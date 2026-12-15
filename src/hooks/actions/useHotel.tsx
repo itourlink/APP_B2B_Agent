@@ -16,8 +16,8 @@ export const useListHotel = (filters?: {
     strSupplierGUID?: string | null;
     strFilterLocationCode?: string | null;
     strFilterSupplierName?: string | null;
-   intNoOfRooms?: number | null;
-     dtmFilterCheckIn?: string | Date | null;
+    intNoOfRooms?: number | null;
+    dtmFilterCheckIn?: string | Date | null;
     dtmFilterCheckOut?: string | Date | null;
     IsShowAll?: boolean;
     strPriceFromRange?: string | null;
@@ -193,6 +193,7 @@ export const useListItemByAgent = (filters?: {
         queryKey: [QUERY_KEYS.HOTEL.LIST_ITEM_BY_AGENT, strSupplierGUID, effectiveCompanyOwnerGUID],
         queryFn: () =>
             fetchItemTypeByAgent({
+                strUserGUID: user?.strUserGUID,
                 strItemTypeGUID: null,
                 strSupplierGUID: strSupplierGUID,
                 strCompanyOwnerGUID: effectiveCompanyOwnerGUID,
@@ -245,20 +246,18 @@ export const useListSupplierPriceByAgent = (
 
     const effectiveCompanyOwnerGUID = strCompanyOwnerGUID || coData?.strCompanyGUID;
 
-    // YYYY-MM-DD
-    const today = new Date().toISOString().split("T")[0];
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T00:00:00.000Z`;
 
-    const tomorrowDate = new Date();
-    tomorrowDate.setDate(tomorrowDate.getDate() + 1);
-    const tomorrow = tomorrowDate.toISOString().split("T")[0];
+    const tomorrowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const tomorrow = `${tomorrowDate.getFullYear()}-${pad(tomorrowDate.getMonth() + 1)}-${pad(tomorrowDate.getDate())}T00:00:00.000Z`;
 
     const isReady =
         enabled &&
         !!user &&
         !!effectiveCompanyOwnerGUID &&
-        !!strSupplierGUID &&
-        !!strPriceListGUID &&
-        !!strPriceLevelGUID;
+        !!strSupplierGUID;
 
     const query = useQuery({
         queryKey: [
@@ -273,6 +272,7 @@ export const useListSupplierPriceByAgent = (
         ],
         queryFn: () =>
             fetchListSupPriceByAgent({
+                strUserGUID: user?.strUserGUID,
                 strSupplierMappingPriceGUID: null,
                 strSupplierGUID,
                 strPriceListGUID,
@@ -394,15 +394,12 @@ export const useListPriceListForCompany = (filters?: {
     strSupplierGUID?: string | null;
     strCompanyGUID?: string | null;
 
-    IsNotInPriceList?: number | null;
-    IsAddSystem?: number;
-    IsEnable?: number;
+    IsNotInPriceList?: boolean | null;
+    IsAddSystem?: boolean;
+    IsEnable?: boolean;
 }) => {
     const { user } = useUser();
     const { coData } = useListCompanyOwner();
-
-    const page =
-        filters?.intCurPage ?? filters?.page ?? 1;
 
     const pageSize =
         filters?.intPageSize ?? filters?.pageSize ?? 20;
@@ -424,7 +421,7 @@ export const useListPriceListForCompany = (filters?: {
                     filters?.strPriceListGUID ?? null,
 
                 IsNotInPriceList:
-                    filters?.IsNotInPriceList ?? true,
+                    filters?.IsNotInPriceList ?? null,
 
                 strSupplierGUID:
                     filters?.strSupplierGUID ?? null,
@@ -437,8 +434,8 @@ export const useListPriceListForCompany = (filters?: {
                 IsEnable:
                     filters?.IsEnable ?? true,
 
-                intCurPage: page,
-                intPageSize: pageSize,
+                intCurPage: filters?.intCurPage ?? filters?.page ?? null,
+                intPageSize: filters?.intPageSize ?? filters?.pageSize ?? null,
 
                 strOrder: null,
                 tblsReturn: "[0]"
@@ -527,6 +524,7 @@ export const useListPolicyNotes = (filters?: {
     dtmFilterDateTravelFrom?: string;
     dtmFilterDateTravelTo?: string;
 }) => {
+    const { user } = useUser();
     const { coData } = useListCompanyOwner();
     const effectiveCompanyGUID = filters?.strCompanyGUID || coData?.strCompanyGUID;
 
@@ -534,6 +532,7 @@ export const useListPolicyNotes = (filters?: {
         queryKey: [QUERY_KEYS.HOTEL.LIST_POLICY_NOTES, filters, effectiveCompanyGUID],
         queryFn: () =>
             fetchPolicyNotes({
+                strUserGUID: user?.strUserGUID,
                 strSupplierGUID: filters?.strSupplierGUID,
                 strCompanyGUID: effectiveCompanyGUID,
                 strPolicyNotesGUID: null,

@@ -60,6 +60,12 @@ import {
     type RoomPriceResult,
 } from "../utils/hotel-pricing";
 
+const cleanStr = (value: any): string | null => {
+    if (typeof value !== "string") return null;
+    const trimmed = value.trim();
+    return trimmed && trimmed !== "---" ? trimmed : null;
+};
+
 type DateRange = {
     start: Date | null;
     end: Date | null;
@@ -142,9 +148,9 @@ const HotelDetail = () => {
             ? searchDate.end
             : addDays(effectiveCheckIn, 1);
 
-    const checkInIso = formatISODateOnly(effectiveCheckIn);
-    const checkOutIso = formatISODateOnly(effectiveCheckOut);
-    const policyToIso = formatISODateOnly(addDays(effectiveCheckOut, -1));
+    const checkInIso = `${formatISODateOnly(effectiveCheckIn)}T00:00:00.000Z`;
+    const checkOutIso = `${formatISODateOnly(effectiveCheckOut)}T00:00:00.000Z`;
+    const policyToIso = `${formatISODateOnly(addDays(effectiveCheckOut, -1))}T00:00:00.000Z`;
 
     const hotelFilters = useMemo(
         () => ({
@@ -158,7 +164,10 @@ const HotelDetail = () => {
     );
 
     const { hotelData, hotelLoading, hotelError } = useListHotel(hotelFilters);
-    const { hotelData: hotelGetPriceData } = useListHotelGetPriceUID(hotelFilters);
+    const {
+        hotelData: hotelGetPriceData,
+        hotelLoading: hotelGetPriceLoading,
+    } = useListHotelGetPriceUID(hotelFilters);
     const { imageFilesData } = useListSupplierImageFile({
         strSupplierGUID: supplierGuid,
     });
@@ -177,14 +186,27 @@ const HotelDetail = () => {
             );
             if (found) return found;
         }
+        if (coData?.strCompanyGUID) {
+            const currentShopHost = agentHostList.find(
+                (h) =>
+                    (h?.strCompanyOwnerGUID || "").toUpperCase() ===
+                    String(coData.strCompanyGUID).toUpperCase(),
+            );
+            if (currentShopHost) return currentShopHost;
+        }
         return agentHostList[0];
-    }, [agentHostList, selectedHostGuid]);
+    }, [agentHostList, selectedHostGuid, coData?.strCompanyGUID]);
 
     const effectiveCompanyOwnerGUID =
-        activeHost?.strCompanyOwnerGUID || coData?.strCompanyGUID || null;
-    const strPriceLevelGUID = activeHost?.strPriceLevelGUID || null;
+        cleanStr(activeHost?.strCompanyOwnerGUID) ||
+        cleanStr(coData?.strCompanyGUID) ||
+        null;
+    const strPriceLevelGUID =
+        cleanStr(activeHost?.strPriceLevelGUID) ||
+        cleanStr(coData?.strPriceLevelGUID) ||
+        null;
 
-    const { pplfcList, pplfcData } = useListPriceListForCompany({
+    const { pplfcList, pplfcData, pplfcLoading } = useListPriceListForCompany({
         strSupplierGUID: supplierGuid,
         strCompanyGUID: effectiveCompanyOwnerGUID,
     });
@@ -202,7 +224,11 @@ const HotelDetail = () => {
         ) {
             return selectedPriceListGUID;
         }
-        return pplfcList?.[0]?.strPriceListGUID || pplfcData?.strPriceListGUID || null;
+        return (
+            cleanStr(pplfcList?.[0]?.strPriceListGUID) ||
+            cleanStr(pplfcData?.strPriceListGUID) ||
+            null
+        );
     }, [selectedPriceListGUID, pplfcList, pplfcData]);
 
     const { ibgData, ibgLoading, ibgError } = useListItemByAgent({
@@ -210,14 +236,17 @@ const HotelDetail = () => {
         strCompanyOwnerGUID: effectiveCompanyOwnerGUID,
     });
 
-    const { spbData } = useListSupplierPriceByAgent({
-        strSupplierGUID: supplierGuid,
-        strPriceListGUID,
-        strPriceLevelGUID,
-        strCompanyOwnerGUID: effectiveCompanyOwnerGUID,
-        dtmFilterCheckIn: checkInIso,
-        dtmFilterCheckOut: checkOutIso,
-    });
+    const { spbData } = useListSupplierPriceByAgent(
+        {
+            strSupplierGUID: supplierGuid,
+            strPriceListGUID,
+            strPriceLevelGUID,
+            strCompanyOwnerGUID: effectiveCompanyOwnerGUID,
+            dtmFilterCheckIn: checkInIso,
+            dtmFilterCheckOut: checkOutIso,
+        },
+        !hotelGetPriceLoading && !pplfcLoading,
+    );
 
     const { policyNotesData } = useListPolicyNotes({
         strSupplierGUID: supplierGuid || undefined,
@@ -226,13 +255,16 @@ const HotelDetail = () => {
         dtmFilterDateTravelTo: policyToIso,
     });
 
-    const { focData } = useListFOC({
-        strSupplierGUID: supplierGuid || undefined,
-        strCompanyGUID: effectiveCompanyOwnerGUID,
-        strPriceListGUID: strPriceListGUID || undefined,
-        dtmFilterDateFrom: checkInIso,
-        dtmFilterDateTo: checkOutIso,
-    });
+    const { focData } = useListFOC(
+        {
+            strSupplierGUID: supplierGuid || undefined,
+            strCompanyGUID: effectiveCompanyOwnerGUID,
+            strPriceListGUID: strPriceListGUID || null,
+            dtmFilterDateFrom: checkInIso,
+            dtmFilterDateTo: checkOutIso,
+        },
+        !hotelGetPriceLoading && !pplfcLoading,
+    );
 
     const { supPaytermData } = useListSupplierPaymentTerm({
         strSupplierGUID: supplierGuid || undefined,
@@ -283,12 +315,14 @@ const HotelDetail = () => {
     // Hotel gallery images
     const hotelGalleryUrls = useMemo(() => {
         const urls: string[] = [];
-        if (hotel?.strSupplierImage) {
-            urls.push(getUrlImage(isValidValue(hotel.strSupplierImage)));
+        const mainImg = cleanStr(hotel?.strSupplierImage);
+        if (mainImg) {
+            urls.push(getUrlImage(mainImg));
         }
         (imageFilesData || []).forEach((img: any) => {
-            if (img?.strSupplierImageFileLink) {
-                const url = getUrlImage(img.strSupplierImageFileLink);
+            const fileLink = cleanStr(img?.strSupplierImageFileLink);
+            if (fileLink) {
+                const url = getUrlImage(fileLink);
                 if (url && !urls.includes(url)) urls.push(url);
             }
         });
@@ -296,17 +330,25 @@ const HotelDetail = () => {
     }, [hotel?.strSupplierImage, imageFilesData]);
 
     const getRoomImages = (itemTypeGuid: string): string[] => {
+        const targetGuid =
+            typeof itemTypeGuid === "string" ? itemTypeGuid.toUpperCase() : "";
         const matched = (imageFilesData || [])
-            .filter(
-                (img: any) =>
-                    (img?.strItemTypeGUID || "").toUpperCase() ===
-                        (itemTypeGuid || "").toUpperCase() &&
-                    img?.strSupplierImageFileLink,
-            )
-            .map((img: any) => getUrlImage(img.strSupplierImageFileLink));
+            .filter((img: any) => {
+                const imgItemGuid = cleanStr(img?.strItemTypeGUID);
+                const fileLink = cleanStr(img?.strSupplierImageFileLink);
+                return (
+                    Boolean(imgItemGuid) &&
+                    imgItemGuid!.toUpperCase() === targetGuid &&
+                    Boolean(fileLink)
+                );
+            })
+            .map((img: any) =>
+                getUrlImage(cleanStr(img?.strSupplierImageFileLink) || ""),
+            );
         if (matched.length) return matched;
-        if (hotel?.strSupplierImage) {
-            return [getUrlImage(isValidValue(hotel.strSupplierImage))];
+        const mainImg = cleanStr(hotel?.strSupplierImage);
+        if (mainImg) {
+            return [getUrlImage(mainImg)];
         }
         return [imgDefault];
     };
@@ -591,6 +633,10 @@ const HotelDetail = () => {
                     <img
                         src={roomImgs[0]}
                         alt={row.strItemTypeName || "room-image"}
+                        onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = imgDefault;
+                        }}
                         onClick={() => {
                             setRoomDetailPopup(row);
                             setRoomDetailImgIdx(0);
@@ -1491,11 +1537,11 @@ const HotelDetail = () => {
                     <h3 className="text-lg font-bold text-slate-900 mb-3">
                         FOC
                     </h3>
-                    {hotel?.strFOCBrief ? (
+                    {cleanStr(hotel?.strFOCBrief) ? (
                         <div
                             className="text-sm text-slate-600 leading-relaxed"
                             dangerouslySetInnerHTML={{
-                                __html: hotel.strFOCBrief,
+                                __html: cleanStr(hotel?.strFOCBrief)!,
                             }}
                         />
                     ) : (

@@ -22,6 +22,7 @@ import { fCurrency } from '@/utils/format-number';
 import { useListCurrency } from '@/components/currency/useListCurrency';
 import { twMerge } from "tailwind-merge";
 import { getFlagClass } from '@/utils/utilts';
+import { addDays, formatISODateOnly, toStartOfDay } from '@/sections/hotel/utils/hotel-pricing';
 import i18next from 'i18next';
 import { z } from "zod";
 
@@ -126,14 +127,19 @@ const PaymentBookingHotelView: React.FC = () => {
     const { mutateAsync: detailAGTMS, isPending: isDetailAGTMSPending } =
         useDetailAGTransTMSMutation();
 
+    const checkInIso = useMemo(() => {
+        const raw = dateBooking?.start || bookingPayload?.dtmDateFrom;
+        if (!raw) return undefined;
+        const d = new Date(raw);
+        if (Number.isNaN(d.getTime())) return undefined;
+        return `${formatISODateOnly(d)}T00:00:00.000Z`;
+    }, [dateBooking?.start, bookingPayload?.dtmDateFrom]);
+
     const { supPaytermData } = useListSupplierPaymentTerm({
-        dtmCheckInDate: dateBooking?.start
-            ? new Date(dateBooking.start).toISOString()
-            : bookingPayload?.dtmDateFrom
-                ? new Date(bookingPayload.dtmDateFrom).toISOString()
-                : undefined,
+        dtmCheckInDate: checkInIso,
         strSupplierGUID: bookingPayload?.strSupplierGUID,
         strCompanyGUID: bookingPayload?.strCompanyOwnerGUID,
+        intProductIDForBook: 1,
     });
 
     const { ctData } = useListCity({
@@ -215,37 +221,97 @@ const PaymentBookingHotelView: React.FC = () => {
 
     const totalGuests = items.reduce(
         (sum: number, item: any) =>
-            sum + extractNumber(item?.intQuantity),
+            sum + (Number(item?.qty) || extractNumber(item?.intQuantity) || 0),
         0
     );
 
-    const rawPercentage = (supPaytermData || []).reduce(
-        (sum: number, item: any) =>
-            sum + (Number(item?.dblPaymentPercentage) || 0),
-        0
-    );
+    const adultPax = Number(bookingPayload?.adultCount ?? bookingPayload?.intAdult ?? 0);
+    const childPax = Array.isArray(bookingPayload?.childAgeList)
+        ? bookingPayload.childAgeList.length
+        : 0;
+    const totalPax = adultPax + childPax;
 
-    const totalPercentage =
-        rawPercentage > 100 ? 0 : rawPercentage;
+    // Match legacy payment term calculation (IsInstantTerm priority + due-date filter)
+    const { duePercentage: totalPercentage, paymentDeadline } = useMemo(() => {
+        const terms = Array.isArray(supPaytermData) ? supPaytermData : [];
+        if (terms.length === 0) {
+            return { duePercentage: 0, paymentDeadline: null as Date | null };
+        }
 
-    // giá trị deposit chung
+        const supplierGuid = bookingPayload?.strSupplierGUID?.toUpperCase();
+        let filtered = supplierGuid
+            ? terms.filter(
+                (item: any) =>
+                    !item?.strSupplierGUID ||
+                    String(item.strSupplierGUID).toUpperCase() === supplierGuid
+            )
+            : terms;
+
+        const instantTerms = filtered.filter((item: any) => Boolean(item?.IsInstantTerm));
+        if (instantTerms.length > 0) {
+            filtered = instantTerms;
+        }
+
+        const rawCheckIn = dateBooking?.start || bookingPayload?.dtmDateFrom;
+        const today = toStartOfDay(new Date()) ?? new Date();
+        const checkInDay = (rawCheckIn ? toStartOfDay(new Date(rawCheckIn)) : null) ?? today;
+
+        let percentage = 0;
+        let deadline: Date | null = null;
+
+        filtered.forEach((term: any) => {
+            let fromDay: Date;
+            let toDay: Date;
+
+            if (term?.IsDepositOnBook) {
+                fromDay = today;
+                const holdHours = Number(term?.intHourInHold) || 0;
+                const holdDate = new Date(Date.now() + holdHours * 60 * 60 * 1000);
+                toDay = toStartOfDay(holdDate) ?? today;
+            } else {
+                fromDay = addDays(checkInDay, -(Number(term?.intDayTo) || 0));
+                toDay = addDays(checkInDay, -(Number(term?.intDayFrom) || 0));
+            }
+
+            const isDueNow =
+                (fromDay.getTime() <= today.getTime() && toDay.getTime() >= today.getTime()) ||
+                toDay.getTime() <= today.getTime();
+
+            if (isDueNow) {
+                percentage += Number(term?.dblPaymentPercentage) || 0;
+                deadline = new Date(
+                    toDay.getFullYear(),
+                    toDay.getMonth(),
+                    toDay.getDate(),
+                    23,
+                    59,
+                    59
+                );
+            }
+        });
+
+        return {
+            duePercentage: Math.min(percentage, 100),
+            paymentDeadline: deadline,
+        };
+    }, [supPaytermData, bookingPayload?.strSupplierGUID, bookingPayload?.dtmDateFrom, dateBooking?.start]);
 
     const totalDeposit =
         Number(totalPrice || 0) * (totalPercentage / 100);
 
-    const totalDebt =
-        totalPrice - totalDeposit;
-
-    const [finalVoucherPayment] =
-        useState(totalPrice);
-
     const [totalVoucherAmount, setTotalVoucherAmount] = useState(0);
 
+    // Match legacy voucher reduction: reduce stage 1 proportionally, stage 2 = newTotal - newStage1
+    const newTotalAfterVoucher = Math.max(0, totalPrice - totalVoucherAmount);
+    const chargeReductionRatio = totalPrice > 0 ? totalVoucherAmount / totalPrice : 0;
+
     const finalDeposit =
-        Math.max(totalDeposit - totalVoucherAmount, 0);
+        totalVoucherAmount > 0
+            ? Math.max(0, totalDeposit - chargeReductionRatio * totalDeposit)
+            : totalDeposit;
 
     const finalDebt =
-        Math.max(totalDebt - totalVoucherAmount, 0);
+        Math.max(0, newTotalAfterVoucher - finalDeposit);
 
     const bankInfo = {
         accountName:
@@ -1076,9 +1142,16 @@ const PaymentBookingHotelView: React.FC = () => {
                 <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
                     {/* Header công ty */}
 
-                    <div className="bg-gray-50 border-b border-gray-200 px-5 py-3 flex items-center gap-2">
-                        <span className="text-gray-600 text-lg">💼</span>
-                        <h2 className="text-base font-bold text-gray-700 uppercase tracking-wide">{t("travelConnectionCompany")}</h2>
+                    <div className="bg-gray-50 border-b border-gray-200 px-5 py-3 space-y-1">
+                        {totalPax > 0 && (
+                            <div className="text-xs font-medium text-gray-600">
+                                {t("totalPax") || "Tổng số Pax"}: <span className="font-semibold text-gray-800">{totalPax}</span> ({adultPax} - {childPax})
+                            </div>
+                        )}
+                        <div className="flex items-center gap-2">
+                            <span className="text-gray-600 text-lg">💼</span>
+                            <h2 className="text-base font-bold text-gray-700 uppercase tracking-wide">{t("travelConnectionCompany")}</h2>
+                        </div>
                     </div>
 
                     <div className="overflow-x-auto">
@@ -1219,16 +1292,20 @@ const PaymentBookingHotelView: React.FC = () => {
                                 onSelectVoucher={(voucher) => {
                                     setSelectedVoucher(voucher);
                                 }}
-                                totalPaymentAmount={finalVoucherPayment}
+                                totalPaymentAmount={totalPrice}
                                 depositAmount={totalDeposit}
                                 onVoucherAmountChange={(amount) => {
                                     setTotalVoucherAmount(amount);
                                 }}
                             />
 
-                            {selectedVoucher && (
+                            {Array.isArray(selectedVoucher) && selectedVoucher.length > 0 && (
                                 <div className="mt-2 text-xs text-green-600 font-medium">
-                                    {t("selectedVoucher")}: {selectedVoucher?.VoucherCode}
+                                    {t("selectedVoucher")}:{" "}
+                                    {selectedVoucher
+                                        .map((v: any) => v?.voucherCode || v?.VoucherCode)
+                                        .filter(Boolean)
+                                        .join(", ")}
                                 </div>
                             )}
                         </div>
@@ -1246,7 +1323,7 @@ const PaymentBookingHotelView: React.FC = () => {
 
                             <div className="text-red-600 text-[11px] font-medium leading-relaxed">
                                 {t("paymentNoticePrefix")}{" "}
-                                {new Date().toLocaleString(
+                                {(paymentDeadline || new Date()).toLocaleString(
                                     ({ vi: "vi-VN", ru: "ru-RU" } as Record<string, string>)[i18next.language] ?? "en-US",
                                     {
                                         weekday: "short",
