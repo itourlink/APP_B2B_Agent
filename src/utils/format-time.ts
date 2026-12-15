@@ -69,3 +69,17 @@ export function fDateTariff(dateVal: any): string {
     const d = dayjs(dateStr);
     return d.isValid() ? d.format("DD/MM/YYYY") : dateStr;
 }
+
+export const toBusinessDateIso = (date: Date | null | undefined, endOfDay = false) => {
+    if (!date || Number.isNaN(date.getTime())) return undefined;
+
+    return new Date(Date.UTC(
+        date.getFullYear(),
+        date.getMonth(),
+        date.getDate(),
+        endOfDay ? 23 : 0,
+        endOfDay ? 59 : 0,
+        endOfDay ? 59 : 0,
+        endOfDay ? 999 : 0
+    )).toISOString();
+};

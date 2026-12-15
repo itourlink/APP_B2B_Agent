@@ -32,6 +32,7 @@ import { useTranslate } from "@/locales";
 import { useRouter } from "@/routes/hooks/use-router";
 import { paths } from "@/routes/paths";
 import { fCurrency } from "@/utils/format-number";
+import { toBusinessDateIso } from "@/utils/format-time";
 import { useToastStore } from "@/zustand/useToastStore";
 
 type FixedTourItem = {
@@ -132,20 +133,6 @@ const getDepartureKey = (departure?: FixedDeparture | null) =>
 
 const getRemainingPax = (departure?: FixedDeparture | null) =>
   Number(departure?.intTotalPaxRemain ?? departure?.intPaxRemain ?? 0);
-
-const toBusinessDateIso = (date: Date | null, endOfDay = false) => {
-  if (!date || Number.isNaN(date.getTime())) return undefined;
-
-  return new Date(Date.UTC(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate(),
-    endOfDay ? 23 : 0,
-    endOfDay ? 59 : 0,
-    endOfDay ? 59 : 0,
-    endOfDay ? 999 : 0
-  )).toISOString();
-};
 
 const BookingFormFit = ({ item }: Props) => {
   const { t } = useTranslate("tour");

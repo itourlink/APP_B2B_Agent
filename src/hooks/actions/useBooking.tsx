@@ -1,4 +1,5 @@
 import apiClient from "@/axios";
+import dayjs from "dayjs";
 import { useQuery, keepPreviousData, useMutation } from "@tanstack/react-query";
 import { QUERY_KEYS } from "./query-keys";
 import { useListCompanyOwner } from "./useCompanyOwner";
@@ -477,12 +478,12 @@ export const calculateTourPaymentPreview = async (params: {
         {
             params: {
                 tourGuid: params.tourGuid,
-                dateFrom: params.dateFrom,
+                dateFrom: dayjs(params.dateFrom).format("YYYY-MM-DD"),
                 totalPrice: params.totalPrice,
             },
         }
     );
-      return res as unknown as TourPaymentPreviewResult;
+    return res as unknown as TourPaymentPreviewResult;
 };
 
 export const useTourPaymentPreview = (params?: {

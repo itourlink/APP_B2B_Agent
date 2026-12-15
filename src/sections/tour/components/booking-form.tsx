@@ -29,6 +29,7 @@ import { useCurrency } from "@/components/currency/useCurrency";
 import { useListCurrency } from "@/components/currency/useListCurrency";
 import { DatePopup } from "@/components/generic-filter/date-popup";
 import { fCurrency } from "@/utils/format-number";
+import { toBusinessDateIso } from "@/utils/format-time";
 
 interface Props {
     item?: any;
@@ -196,9 +197,7 @@ const BookingForm = ({ item }: Props) => {
 
         intNoOfTPLRec: guestValue.roomTypes?.tpl,
 
-        dtmFilterDateFrom: startDate
-            ? startDate.toISOString()
-            : null,
+        dtmFilterDateFrom: toBusinessDateIso(startDate) ?? null,
 
         xmlNoOfChild,
 
@@ -293,8 +292,8 @@ const BookingForm = ({ item }: Props) => {
             intTWN: guestValue.roomTypes.twn,
             intTPL: guestValue.roomTypes.tpl,
 
-            dtmDateFrom: startDate?.toISOString(),
-            dtmDateTo: dtmDateTo?.toISOString(),
+            dtmDateFrom: toBusinessDateIso(startDate),
+            dtmDateTo: toBusinessDateIso(dtmDateTo),
 
             intCurrencyID: currencyId,
         };
