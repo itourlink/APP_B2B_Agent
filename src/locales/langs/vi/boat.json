@@ -23,6 +23,8 @@
 "selectItinerary": "Chọn hành trình",
 "selectSupplier": "Lựa chọn nhà cung cấp",
 "boatName": "Tên thuyền",
+"itineraryName": "Tên hành trình",
+"itineraryPlaceholder": "VD: 2D1N, 3D2N...",
 "filter": "Lọc",
 "reset": "Đặt lại",
 "serialNumber": "STT",
@@ -41,5 +43,13 @@
 "departureDate": "Ngày khởi hành",
 "adultChildOption1": "1 Người lớn - 0 Trẻ em",
 "adultChildOption2": "2 Người lớn - 1 Trẻ em",
-"checkPrice": "KIỂM TRA GIÁ"
+"checkPrice": "KIỂM TRA GIÁ",
+"totalPax": "Tổng số Pax",
+"numberOfAdults": "Số lượng người lớn",
+"serviceName": "Tên Dịch Vụ",
+"date": "Ngày",
+"totalCommission": "Tổng hoa hồng",
+"bookingRequestNote": "Yêu cầu book đặt",
+"book": "Book",
+"sendRequestSuccess": "Gửi yêu cầu thành công!"
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Search, SearchIcon, Users, Badge, X } from "lucide-react";
+import { Search, SearchIcon, Users, Badge, X, Calendar } from "lucide-react";
 import { format } from "date-fns";
+import { fDate } from "@/utils/format-time";
 import StarIcon from "@/assets/icons/star-icon";
 import GuestPopup from "./guest-popup";
 import DateRangePopup from "./date-range-popup";
@@ -222,7 +223,7 @@ export const GenericFilter = ({
                                     {item.label || t("guest")}
                                 </div>
                                 <div className="text-xs font-semibold text-slate-700 whitespace-nowrap">
-                                    {values[item.key]?.adults || 1} {t("adult")}
+                                    {values[item.key]?.adults || 1} {t("adult")} - {values[item.key]?.children || 0} {t("child")}
                                 </div>
                             </div>
                         </button>
@@ -344,15 +345,18 @@ export const GenericFilter = ({
                             onClick={() =>
                                 setActive(active === "dateOne" ? null : "dateOne")
                             }
-                            className="px-2.5 py-1 rounded-xl hover:bg-slate-100/80 transition cursor-pointer text-left"
+                            className="flex items-center gap-2.5 px-2.5 py-1 rounded-xl hover:bg-slate-100/80 transition cursor-pointer text-left"
                         >
-                            <div className="text-[11px] font-medium text-slate-400 leading-tight">
-                                {item.label || t("date")}
-                            </div>
-                            <div className="text-xs font-semibold text-slate-700 whitespace-nowrap">
-                                {values[item.key]
-                                    ? format(values[item.key], "dd/MM")
-                                    : t("selectDate")}
+                            <Calendar size={16} className="text-[#2566b0] shrink-0" />
+                            <div>
+                                <div className="text-[11px] font-medium text-slate-400 leading-tight">
+                                    {item.label || t("date")}
+                                </div>
+                                <div className="text-xs font-semibold text-slate-700 whitespace-nowrap">
+                                    {values[item.key]
+                                        ? fDate(values[item.key])
+                                        : t("selectDate")}
+                                </div>
                             </div>
                         </button>
 
@@ -417,40 +421,40 @@ export const GenericFilter = ({
                     : "-translate-y-6 opacity-0 pointer-events-none"
                     }`}
             >
-            <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-[0_10px_30px_-8px_rgba(15,23,42,0.18)] border border-slate-200/90 p-2 flex flex-wrap lg:flex-nowrap gap-1.5 items-center max-w-full">
+                <div className="bg-white backdrop-blur-md rounded-2xl shadow-[0_10px_30px_-8px_rgba(15,23,42,0.18)] border border-slate-200/90 px-2.5 py-3 flex flex-wrap lg:flex-nowrap gap-1.5 items-center max-w-full">
 
 
-                {filters
-                    .filter((item) => {
-                        // bật Tour Series => ẩn Tour Type
-                        if (
-                            item.type === "tourType" &&
-                            values.isTourSeries
-                        ) {
-                            return false;
-                        }
+                    {filters
+                        .filter((item) => {
+                            // bật Tour Series => ẩn Tour Type
+                            if (
+                                item.type === "tourType" &&
+                                values.isTourSeries
+                            ) {
+                                return false;
+                            }
 
-                        return true;
-                    })
-                    .map((item, i, arr) => (
-                        <div key={i} className="flex items-center gap-1.5">
-                            {renderItem(item)}
+                            return true;
+                        })
+                        .map((item, i, arr) => (
+                            <div key={i} className="flex items-center gap-1.5">
+                                {renderItem(item)}
 
-                            {i !== arr.length - 1 && (
-                                <div className="hidden lg:block h-7 w-px bg-slate-200 shrink-0" />
-                            )}
-                        </div>
-                    ))}
+                                {i !== arr.length - 1 && (
+                                    <div className="hidden lg:block h-8 w-px bg-slate-200 shrink-0" />
+                                )}
+                            </div>
+                        ))}
 
-                <button
-                    type="button"
-                    onClick={onSearch}
-                    className="cursor-pointer flex items-center justify-center gap-2 px-5 py-2.5 bg-[#2566b0] hover:bg-[#1b4e8c] active:scale-[0.98] text-white text-xs font-semibold rounded-xl shadow-sm transition shrink-0"
-                >
-                    <SearchIcon size={15} />
-                    {t("search")}
-                </button>
-            </div>
+                    <button
+                        type="button"
+                        onClick={onSearch}
+                        className="cursor-pointer flex items-center justify-center gap-2 px-5 py-3 bg-[#2566b0] hover:bg-[#1b4e8c] active:scale-[0.98] text-white text-xs font-semibold rounded-xl shadow-sm transition shrink-0"
+                    >
+                        <SearchIcon size={15} />
+                        {t("search")}
+                    </button>
+                </div>
             </div>
         </div>
     );

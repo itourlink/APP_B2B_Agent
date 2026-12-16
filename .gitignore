@@ -28,3 +28,4 @@ dist-ssr
 /ai-procedure/
 .ai-rules/
 quy_trinh/
+src/sections/*/README.md

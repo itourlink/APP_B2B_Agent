@@ -4,14 +4,18 @@ import { QUERY_KEYS } from "@/hooks/actions/query-keys";
 import { useListCateByCompanyGUID, useListTourPublish, useListTourSeries } from "@/hooks/actions/useTour";
 import { TourListCard } from "./tour-list-card";
 import { useListHotel, useSearchHotel } from "@/hooks/actions/useHotel";
+import { useListBoat } from "@/hooks/actions/useBoat";
 import SearchFilter from "./search-filter";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { LayoutGrid, List } from "lucide-react";
 import Pagination from "@/components/pagination/pagination";
 import { useListCompanyOwner } from "@/hooks/actions/useCompanyOwner";
 import { useUser } from "@/hooks/actions/useAuth";
 import HotelListRowCard from "./hotel-list-row-card";
 import TourSearch from "../tour/components/tour-search";
 import HotelSearch from "../hotel/components/hotel-search";
+import BoatSearch from "../boat/components/boat-search";
+import { BoatCard, BoatCardList } from "../boat/components/boat-list";
 import { HotelCard } from "../hotel/components/hotel-card";
 import { useTranslate } from "@/locales";
 import { useCurrency } from "@/components/currency/useCurrency";
@@ -28,9 +32,8 @@ const SearchView = () => {
   const location = useLocation();
   const state = (location.state || {}) as any;
 
-  const searchType =
-    new URLSearchParams(location.search)
-      .get("type");
+  const urlParams = new URLSearchParams(location.search);
+  const searchType = urlParams.get("type");
   const isSeries = state?.isTourSeries;
   const searchTourPayload = state?.isSearchTour || {};
   const searchSnapshot = state?.tourSearchState
@@ -40,12 +43,25 @@ const SearchView = () => {
     state?.hotelSearchState
       ? JSON.parse(state.hotelSearchState)
       : null;
+  const boatSearchSnapshot = useMemo(() => {
+    const raw = urlParams.get("boatSearchState");
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }, [location.search]);
   const [pageSeries, setPageSeries] = useState(1);
   const [pageTour, setPageTour] = useState(1);
   const [pageHotel, setPageHotel] = useState(1);
+  const [pageBoat, setPageBoat] = useState(1);
+  const [boatViewMode, setBoatViewMode] = useState<"list" | "grid">("list");
+  const [boatMaxPrice, setBoatMaxPrice] = useState<number | undefined>(undefined);
   const mode = state?.mode; // "quick" | "list"
   const isQuick = mode === "quick";
-  const isSearchHotel = mode === "quick" || state?.isSearchHotel;
+  const isSearchBoat = searchType === "boat" || Boolean(state?.isSearchBoat);
+  const isSearchHotel = !isSearchBoat && (mode === "quick" || Boolean(state?.isSearchHotel));
 
   const [pageSize, setPageSize] = useState(9);
 
@@ -54,6 +70,7 @@ const SearchView = () => {
     setPageSeries(1);
     setPageTour(1);
     setPageHotel(1);
+    setPageBoat(1);
   };
 
   const getTotalPages = (listData: any, pageSize: number) => {
@@ -115,19 +132,34 @@ const SearchView = () => {
     strListEasiaCateID: null,
   });
 
+  const [boatFilter, setBoatFilter] = useState({
+    strFilterSupplierName: null,
+    strPriceFromRange: null,
+    strListEasiaCateID: null,
+  });
+
   // ================= TEMP FILTER =================
   const [tempTourFilter, setTempTourFilter] = useState(tourFilter);
   const hotelParams =
     hotelSearchSnapshot?.draftFilters ||
     state?.isSearchHotel ||
     {};
+  const boatParams =
+    boatSearchSnapshot?.draftFilters ||
+    state?.isSearchBoat ||
+    {};
   const [tempSeriesFilter, setTempSeriesFilter] = useState(seriesFilter);
 
   const [tempHotelFilter, setTempHotelFilter] = useState(hotelFilter);
+  const [tempBoatFilter, setTempBoatFilter] = useState(boatFilter);
 
   useEffect(() => {
     setTempHotelFilter(hotelFilter);
   }, [hotelFilter]);
+
+  useEffect(() => {
+    setTempBoatFilter(boatFilter);
+  }, [boatFilter]);
 
   useEffect(() => {
     setTempSeriesFilter(seriesFilter);
@@ -140,12 +172,12 @@ const SearchView = () => {
   // ================= API =================
 
   const isFixedTourSearch =
-    !isSeries && !isSearchHotel && Number(tourFilter?.intCateID) === 33;
+    !isSeries && !isSearchHotel && !isSearchBoat && Number(tourFilter?.intCateID) === 33;
 
   useListCateByCompanyGUID(isFixedTourSearch);
 
   const { tdpData, tdpLoading } = useListTourPublish(
-    !isSeries && !isSearchHotel
+    !isSeries && !isSearchHotel && !isSearchBoat
       ? {
         ...searchTourPayload,
         page: pageTour,
@@ -155,7 +187,7 @@ const SearchView = () => {
       : null,
   );
   const { tsData, tsLoading } = useListTourSeries(
-    isSeries
+    isSeries && !isSearchBoat
       ? {
         ...searchTourPayload,
         ...seriesFilter,
@@ -202,7 +234,7 @@ const SearchView = () => {
   
   // LIST HOTEL
   const listHotel = useListHotel(
-    !isQuick
+    !isQuick && isSearchHotel
       ? {
         strCompanyPartnerGUID: user?.strCompanyGUID,
         strCompanyOwnerGUID: coData?.strCompanyGUID,
@@ -230,6 +262,36 @@ const SearchView = () => {
       : undefined
   );
 
+  // LIST BOAT
+  const listBoat = useListBoat(
+    isSearchBoat
+      ? {
+        strFilterLocationCode: boatParams?.strFilterLocationCode || null,
+        strFilterSupplierName:
+          boatFilter?.strFilterSupplierName ||
+          (!boatParams?.strFilterLocationCode
+            ? boatParams?.strFilterSupplierName
+            : null) ||
+          null,
+        strPriceFromRange: boatFilter?.strPriceFromRange || null,
+        strListEasiaCateID: boatFilter?.strListEasiaCateID || null,
+        dtmDateStart: boatParams?.dtmDateStart ?? undefined,
+        page: pageBoat,
+        pageSize,
+        tblsReturn: "[0]",
+      }
+      : undefined,
+    isSearchBoat,
+  );
+  const boatListItems = listBoat.boatData?.[0] ?? [];
+
+  useEffect(() => {
+    const apiMax = Number(boatListItems?.[0]?.dblMaxPriceFrom);
+    if (isSearchBoat && apiMax > 0 && !boatMaxPrice) {
+      setBoatMaxPrice(apiMax);
+    }
+  }, [isSearchBoat, boatListItems, boatMaxPrice]);
+
   const tsTotalPages = getTotalPages(tsData, pageSize);
   const tourTotalPages = getTotalPages(tdpData, pageSize);
   const quickHotelTotalPages = getTotalPages(
@@ -247,10 +309,12 @@ const SearchView = () => {
     setPageSeries(1);
     setPageTour(1);
     setPageHotel(1);
-  }, [isSeries, isSearchHotel]);
+    setPageBoat(1);
+  }, [isSeries, isSearchHotel, isSearchBoat]);
 
   // ================= RAW DATA =================
   const rawData = useMemo(() => {
+    if (isSearchBoat) return boatListItems;
     if (isSeries) return tsData || [];
 
     if (isSearchHotel) {
@@ -261,12 +325,14 @@ const SearchView = () => {
 
     return tdpData || [];
   }, [
+    boatListItems,
     tsData,
     tdpData,
     quickHotel.searchData,
     listHotel.hotelData,
     isSeries,
     isSearchHotel,
+    isSearchBoat,
     isQuick,
   ]);
 
@@ -311,22 +377,30 @@ const SearchView = () => {
   ]);
 
   // ================= LOADING =================
-  const hotelLoadingState = isQuick
-    ? quickHotel.searchLoading
-    : listHotel.hotelLoading;
+  const hotelLoadingState = isSearchHotel
+    ? isQuick
+      ? quickHotel.searchLoading
+      : listHotel.hotelLoading
+    : false;
 
   const loading =
-    tsLoading ||
-    tdpLoading ||
+    (isSearchBoat && listBoat.boatLoading) ||
+    (!isSearchBoat && !isSearchHotel && (tsLoading || tdpLoading)) ||
     hotelLoadingState;
 
-  const resultCount = rawData?.[0]?.intTotalRecords || 0;
+  const resultCount = isSearchBoat
+    ? listBoat.totalRecords
+    : rawData?.[0]?.intTotalRecords || 0;
 
   const [selectedDates, setSelectedDates] = useState<Record<string, string>>({});
   const prevLocationKeyRef = useRef(location.key);
 
   const invalidateActiveSearch = () => {
-    if (isSeries) {
+    if (isSearchBoat) {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.BOAT.LIST_BOAT],
+      });
+    } else if (isSeries) {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.TOUR.LIST_TOUR_SERIES],
       });
@@ -387,9 +461,18 @@ const SearchView = () => {
       strListEasiaCateID: null,
     });
 
+    // BOAT
+    setBoatFilter({
+      strFilterSupplierName: null,
+      strPriceFromRange: null,
+      strListEasiaCateID: null,
+    });
+    setBoatMaxPrice(undefined);
+
     setPageSeries(1);
     setPageTour(1);
     setPageHotel(1);
+    setPageBoat(1);
 
     if (prevLocationKeyRef.current !== location.key) {
       prevLocationKeyRef.current = location.key;
@@ -424,6 +507,10 @@ const SearchView = () => {
         {searchType === "hotel" && (
           <HotelSearch initialHotel={hotelFilter} />
         )}
+
+        {searchType === "boat" && (
+          <BoatSearch />
+        )}
       </div>
 
       <div className="mt-20 max-w-7xl mx-auto px-4 pb-10">
@@ -432,26 +519,37 @@ const SearchView = () => {
           <div className="lg:col-span-3">
             <SearchFilter
               isSeries={isSeries}
-              isHotel={isSearchHotel}
+              isHotel={isSearchHotel || isSearchBoat}
+              isBoat={isSearchBoat}
               isQuick={isQuick}
+              maxPriceOverride={isSearchBoat ? boatMaxPrice : undefined}
 
               tourFilter={
-                isSearchHotel
-                  ? tempHotelFilter
-                  : tempTourFilter
+                isSearchBoat
+                  ? tempBoatFilter
+                  : isSearchHotel
+                    ? tempHotelFilter
+                    : tempTourFilter
               }
 
               setTourFilter={
-                isSearchHotel
-                  ? setTempHotelFilter
-                  : setTempTourFilter
+                isSearchBoat
+                  ? setTempBoatFilter
+                  : isSearchHotel
+                    ? setTempHotelFilter
+                    : setTempTourFilter
               }
 
               seriesFilter={tempSeriesFilter}
               setSeriesFilter={setTempSeriesFilter}
 
               onApply={() => {
-                if (isSeries) {
+                if (isSearchBoat) {
+                  setBoatFilter({
+                    ...tempBoatFilter,
+                  });
+                  setPageBoat(1);
+                } else if (isSeries) {
                   setSeriesFilter({
                     ...tempSeriesFilter,
                   });
@@ -482,8 +580,37 @@ const SearchView = () => {
 
           {/* CONTENT */}
           <div className="lg:col-span-9">
-            <div className="text-2xl font-semibold mb-6">
-              {loading ? t("loading") : t("searchResultCount", { count: resultCount })}
+            <div className="mb-6 flex items-center justify-between gap-4">
+              <div className="text-2xl font-semibold">
+                {loading ? t("loading") : t("searchResultCount", { count: resultCount })}
+              </div>
+
+              {isSearchBoat && (
+                <div className="flex items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setBoatViewMode("grid")}
+                    className={`cursor-pointer rounded-md p-1.5 transition-all ${
+                      boatViewMode === "grid"
+                        ? "bg-[#2566b0] text-white shadow-sm"
+                        : "text-gray-400 hover:bg-gray-200"
+                    }`}
+                  >
+                    <LayoutGrid size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBoatViewMode("list")}
+                    className={`cursor-pointer rounded-md p-1.5 transition-all ${
+                      boatViewMode === "list"
+                        ? "bg-[#2566b0] text-white shadow-sm"
+                        : "text-gray-400 hover:bg-gray-200"
+                    }`}
+                  >
+                    <List size={16} />
+                  </button>
+                </div>
+              )}
             </div>
 
             <TourListSeries
@@ -592,15 +719,65 @@ const SearchView = () => {
               </>
             )}
 
+            {/* BOAT */}
+            {isSearchBoat && (
+              <>
+                {listBoat.boatLoading ? (
+                  <div className="flex items-center justify-center py-20">
+                    <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
+                  </div>
+                ) : (
+                  <>
+                    {boatListItems.length > 0 ? (
+                      boatViewMode === "grid" ? (
+                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                          {boatListItems.map((item: any) => (
+                            <BoatCard
+                              key={item?.strSupplierGUID}
+                              boat={item}
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="flex flex-col gap-4">
+                          {boatListItems.map((item: any) => (
+                            <BoatCardList
+                              key={item?.strSupplierGUID}
+                              boat={item}
+                            />
+                          ))}
+                        </div>
+                      )
+                    ) : (
+                      <div className="flex w-full items-center justify-center py-20 text-gray-500">
+                        {t("noData")}
+                      </div>
+                    )}
+
+                    {listBoat.totalRecords > 0 && (
+                      <Pagination
+                        currentPage={pageBoat}
+                        onPageChange={setPageBoat}
+                        totalPages={listBoat.totalPages || 1}
+                        totalRecords={listBoat.totalRecords}
+                        recordsPerPage={pageSize}
+                        onRecordsPerPageChange={handlePageSizeChange}
+                      />
+                    )}
+                  </>
+                )}
+              </>
+            )}
+
             {/* TOUR */}
-            {!loading && !isSeries && !isSearchHotel && (
+            {!loading && !isSeries && !isSearchHotel && !isSearchBoat && (
               <div className="grid grid-cols-3 gap-6">
                 {rawData.map((item: any) => (
                   <TourListCard key={item?.strTourGUID} tour={item} />
                 ))}
               </div>
             )}
-            {!isSeries && !isSearchHotel && !tdpLoading && (
+            {!isSeries && !isSearchHotel && !isSearchBoat && !tdpLoading && (
               <Pagination
                 currentPage={pageTour}
                 onPageChange={setPageTour}

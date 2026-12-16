@@ -9,6 +9,7 @@ const BannerSlider = ({ slides = [] }: { slides: any[] }) => {
 
     useEffect(() => {
         if (!slides.length) return;
+        setIndex((prev) => (prev >= slides.length ? 0 : prev));
 
         const interval = setInterval(() => {
             setIndex((prev) => (prev + 1) % slides.length);
@@ -47,12 +48,21 @@ const BannerSlider = ({ slides = [] }: { slides: any[] }) => {
                     <div className="absolute inset-0 bg-linear-to-b from-black/20 to-black/60" />
 
                     <div className="absolute bottom-20 left-10 max-w-xl text-white z-30">
-                        <h2 className="text-5xl font-bold mb-4 animate-[fadeUp_0.8s_ease]">
-                            {t(`${slide.key}.title`)}
-                        </h2>
-                        <p className="text-lg mb-6 opacity-90 animate-[fadeUp_1s_ease]">
-                            {t(`${slide.key}.desc`)}
-                        </p>
+                        {slide.htmlTitle ? (
+                            <h2
+                                className="text-4xl md:text-5xl font-bold mb-6 leading-tight animate-[fadeUp_0.8s_ease]"
+                                dangerouslySetInnerHTML={{ __html: slide.htmlTitle }}
+                            />
+                        ) : (
+                            <>
+                                <h2 className="text-5xl font-bold mb-4 animate-[fadeUp_0.8s_ease]">
+                                    {t(`${slide.key}.title`)}
+                                </h2>
+                                <p className="text-lg mb-6 opacity-90 animate-[fadeUp_1s_ease]">
+                                    {t(`${slide.key}.desc`)}
+                                </p>
+                            </>
+                        )}
                         <button className="px-6 py-3 rounded-full bg-white/20 backdrop-blur-md hover:bg-white/30 transition">
                             {t("exploreNow")}
                         </button>

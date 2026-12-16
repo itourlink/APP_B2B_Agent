@@ -27,7 +27,9 @@ const starList = [
 type Props = {
   isSeries?: boolean;
   isHotel?: boolean;
+  isBoat?: boolean;
   isQuick?: boolean;
+  maxPriceOverride?: number;
   tourFilter: any;
   setTourFilter: any;
   seriesFilter: any;
@@ -38,6 +40,8 @@ type Props = {
 export default function SearchFilter({
   isSeries,
   isHotel,
+  isBoat,
+  maxPriceOverride,
   tourFilter,
   setTourFilter,
   seriesFilter,
@@ -45,13 +49,28 @@ export default function SearchFilter({
   onApply,
 }: Props) {
   const { t } = useTranslate("search");
+  const { t: tBoat } = useTranslate("boat");
   const { selectedCurrency } = useListCurrency();
 
   const isVnd = selectedCurrency?.label === "VND";
+  const hasOverride = typeof maxPriceOverride === "number" && maxPriceOverride > 0;
   const minPrice = 0;
-  const maxPrice = isVnd ? 15000000 : 1000;
-  const stepPrice = isVnd ? 100000 : 10;
-  const defaultPriceRange = useMemo(() => [0, isVnd ? 15000000 : 500], [isVnd]);
+  const maxPrice = hasOverride
+    ? Math.ceil(maxPriceOverride)
+    : isVnd
+      ? 15000000
+      : 1000;
+  const stepPrice = hasOverride
+    ? maxPrice > 100000
+      ? 100000
+      : 1
+    : isVnd
+      ? 100000
+      : 10;
+  const defaultPriceRange = useMemo(
+    () => [0, hasOverride ? maxPrice : isVnd ? 15000000 : 500],
+    [hasOverride, maxPrice, isVnd],
+  );
 
   const [priceRange, setPriceRange] = useState(defaultPriceRange);
   const [dayRange, setDayRange] = useState([1, 10]);
@@ -117,7 +136,7 @@ export default function SearchFilter({
 
       <div className="mb-3">
         <label className="text-xs font-medium mb-1 block">
-          {t("tourOrHotelName")}
+          {isBoat ? tBoat("boatName") : t("tourOrHotelName")}
         </label>
 
         <input

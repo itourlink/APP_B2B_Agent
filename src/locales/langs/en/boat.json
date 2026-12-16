@@ -23,6 +23,8 @@
 "selectItinerary": "Select Itinerary",
 "selectSupplier": "Select Supplier",
 "boatName": "Boat Name",
+"itineraryName": "Itinerary Name",
+"itineraryPlaceholder": "e.g. 2D1N, 3D2N...",
 "filter": "Filter",
 "reset": "Reset",
 "serialNumber": "No.",
@@ -41,5 +43,13 @@
 "departureDate": "Departure Date",
 "adultChildOption1": "1 Adult - 0 Child",
 "adultChildOption2": "2 Adults - 1 Child",
-"checkPrice": "CHECK PRICE"
+"checkPrice": "CHECK PRICE",
+"totalPax": "Total Pax",
+"numberOfAdults": "Number of Adults",
+"serviceName": "Service Name",
+"date": "Date",
+"totalCommission": "Total Commission",
+"bookingRequestNote": "Booking Request",
+"book": "Book",
+"sendRequestSuccess": "Send request successfully!"
 }

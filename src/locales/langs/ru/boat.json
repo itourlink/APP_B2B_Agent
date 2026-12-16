@@ -23,6 +23,8 @@
   "selectItinerary": "Выберите маршрут",
   "selectSupplier": "Выберите поставщика",
   "boatName": "Название судна",
+  "itineraryName": "Название маршрута",
+  "itineraryPlaceholder": "Напр.: 2D1N, 3D2N...",
   "filter": "Фильтр",
   "reset": "Сбросить",
   "serialNumber": "№",
@@ -41,5 +43,13 @@
   "departureDate": "Дата отправления",
   "adultChildOption1": "1 взрослый - 0 детей",
   "adultChildOption2": "2 взрослых - 1 ребёнок",
-  "checkPrice": "УЗНАТЬ ЦЕНУ"
+  "checkPrice": "УЗНАТЬ ЦЕНУ",
+  "totalPax": "Всего гостей",
+  "numberOfAdults": "Количество взрослых",
+  "serviceName": "Название услуги",
+  "date": "Дата",
+  "totalCommission": "Общая комиссия",
+  "bookingRequestNote": "Запрос на бронирование",
+  "book": "Бронировать",
+  "sendRequestSuccess": "Запрос успешно отправлен!"
 }

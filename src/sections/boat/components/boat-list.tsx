@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
     Anchor,
     LayoutGrid,
@@ -6,14 +6,30 @@ import {
     MapPin,
     Star,
 } from "lucide-react";
+import { useLocation } from "react-router-dom";
 
+import imgDefault from "@/assets/images/default-image.jpg";
+import Pagination from "@/components/pagination/pagination";
 import { useListBoat } from "@/hooks/actions/useBoat";
 import { useRouter } from "@/routes/hooks/use-router";
 import { paths } from "@/routes/paths";
 import { getUrlImage } from "@/utils/format-image";
 import { fCurrency } from "@/utils/format-number";
+import { isValidValue } from "@/utils/utilts";
 import { useListCurrency } from "@/components/currency/useListCurrency";
 import { useTranslate } from "@/locales";
+
+const getBoatImageSrc = (img?: unknown) =>
+    typeof img === "string" && isValidValue(img) !== "---"
+        ? getUrlImage(img)
+        : imgDefault;
+
+const formatBoatPrice = (price: unknown, currencyLabel?: string) => {
+    if (price === null || price === undefined || price === "") return "N/A";
+    const num = Number(price);
+    if (Number.isNaN(num) || num <= 0) return "N/A";
+    return fCurrency(num, currencyLabel);
+};
 
 const BoatCardSkeleton = () => {
     return (
@@ -42,30 +58,54 @@ const BoatCardSkeleton = () => {
 
 
 
-const BoatCard = ({ boat }: any) => {
+export const BoatCard = ({ boat }: any) => {
     const router = useRouter();
-    const { selectedCurrency } = useListCurrency()
-  const { t } = useTranslate("boat");
-    
+    const location = useLocation();
+    const searchParams = new URLSearchParams(location.search);
+    const company = searchParams.get("company") || "";
+    const boatSearchState = searchParams.get("boatSearchState") || "";
+    const { selectedCurrency } = useListCurrency();
+    const { t } = useTranslate("boat");
+
+    const openDetail = () =>
+        router.pushQuery(
+            paths.shop.boat.detail,
+            {
+                ...(company ? { company } : {}),
+                ...(boat?.strSupplierGUID ? { boatId: boat.strSupplierGUID } : {}),
+                ...(boatSearchState ? { boatSearchState } : {}),
+            },
+            { item: boat },
+        );
+
+    const priceDisplay = formatBoatPrice(boat?.dblPriceFrom, selectedCurrency?.label);
+
     return (
         <div className="group flex h-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:shadow-md">
             {/* IMAGE */}
-            <div className="relative h-44 overflow-hidden">
+            <div
+                onClick={openDetail}
+                className="relative h-44 cursor-pointer overflow-hidden bg-gray-100"
+            >
                 <img
-                    src={
-                        boat?.strSupplierImage
-                            ? getUrlImage(boat?.strSupplierImage)
-                            : "https://placehold.co/600x400?text=Boat"
-                    }
-                    alt={boat?.strSupplierName}
+                    src={getBoatImageSrc(boat?.strSupplierImage)}
+                    alt={isValidValue(boat?.strSupplierName)}
+                    onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = imgDefault;
+                    }}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                 />
             </div>
 
             {/* CONTENT */}
             <div className="flex flex-grow flex-col p-4">
-                <h3 className="mb-4 line-clamp-2 h-12 text-[15px] font-bold uppercase leading-tight text-gray-800">
-                    {boat?.strSupplierName || "---"}
+                <h3
+                    onClick={openDetail}
+                    title={isValidValue(boat?.strSupplierName)}
+                    className="mb-4 line-clamp-2 h-12 cursor-pointer text-[15px] font-bold uppercase leading-tight text-gray-800 hover:text-[#2566b0]"
+                >
+                    {isValidValue(boat?.strSupplierName)}
                 </h3>
 
                 <div className="mb-4 space-y-2.5 text-[13px] text-gray-600">
@@ -83,7 +123,7 @@ const BoatCard = ({ boat }: any) => {
                                     key={i}
                                     size={14}
                                     className={
-                                        i < (boat?.intEasiaCateID || 0)
+                                        i < (Number(boat?.intEasiaCateID) || 0)
                                             ? "fill-orange-400 text-orange-400"
                                             : "text-gray-300"
                                     }
@@ -99,7 +139,7 @@ const BoatCard = ({ boat }: any) => {
                         />
 
                         <span className="line-clamp-2 leading-relaxed">
-                            {boat?.strSupplierAddr || "---"}
+                            {isValidValue(boat?.strSupplierAddr)}
                         </span>
                     </div>
                 </div>
@@ -118,20 +158,19 @@ const BoatCard = ({ boat }: any) => {
                             {t("priceFrom")}
                         </p>
 
-                        <p className="text-xl font-bold leading-none text-[#2563eb]">
-                            {fCurrency(
-                                boat?.dblPriceFrom,
-                                selectedCurrency?.label
-                            )}
+                        <p
+                            className={`text-xl font-bold leading-none ${
+                                priceDisplay === "N/A"
+                                    ? "text-gray-400"
+                                    : "text-[#2563eb]"
+                            }`}
+                        >
+                            {priceDisplay}
                         </p>
                     </div>
 
                     <button
-                        onClick={() =>
-                            router.replaceParams(paths.shop.boat.detail, {
-                                item: boat,
-                            })
-                        }
+                        onClick={openDetail}
                         className="cursor-pointer rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-medium text-[#2566b0] transition-all hover:border-blue-600 hover:bg-blue-50"
                     >
                         {t("viewDetails")}
@@ -142,22 +181,42 @@ const BoatCard = ({ boat }: any) => {
     );
 };
 
-const BoatCardList = ({ boat }: any) => {
-    const { t } = useTranslate("boat")
+export const BoatCardList = ({ boat }: any) => {
+    const { t } = useTranslate("boat");
     const router = useRouter();
-    const { selectedCurrency } = useListCurrency()
+    const location = useLocation();
+    const searchParams = new URLSearchParams(location.search);
+    const company = searchParams.get("company") || "";
+    const boatSearchState = searchParams.get("boatSearchState") || "";
+    const { selectedCurrency } = useListCurrency();
+
+    const openDetail = () =>
+        router.pushQuery(
+            paths.shop.boat.detail,
+            {
+                ...(company ? { company } : {}),
+                ...(boat?.strSupplierGUID ? { boatId: boat.strSupplierGUID } : {}),
+                ...(boatSearchState ? { boatSearchState } : {}),
+            },
+            { item: boat },
+        );
+
+    const priceDisplay = formatBoatPrice(boat?.dblPriceFrom, selectedCurrency?.label);
 
     return (
-        <div className="group flex overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:shadow-md">
+        <div className="group flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:shadow-md sm:flex-row">
             {/* IMAGE */}
-            <div className="h-[180px] w-[270px] shrink-0 overflow-hidden">
+            <div
+                onClick={openDetail}
+                className="h-[180px] w-full shrink-0 cursor-pointer overflow-hidden bg-gray-100 sm:w-[270px]"
+            >
                 <img
-                    src={
-                        boat?.strSupplierImage
-                            ? getUrlImage(boat?.strSupplierImage)
-                            : "https://placehold.co/600x400?text=Boat"
-                    }
-                    alt={boat?.strSupplierName}
+                    src={getBoatImageSrc(boat?.strSupplierImage)}
+                    alt={isValidValue(boat?.strSupplierName)}
+                    onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = imgDefault;
+                    }}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
             </div>
@@ -167,8 +226,11 @@ const BoatCardList = ({ boat }: any) => {
                 {/* LEFT */}
                 <div className="flex flex-1 flex-col">
                     {/* TITLE */}
-                    <h3 className="mb-3 text-[18px] font-bold uppercase leading-tight text-[#0f172a]">
-                        {boat?.strSupplierName || "---"}
+                    <h3
+                        onClick={openDetail}
+                        className="mb-3 cursor-pointer text-[18px] font-bold uppercase leading-tight text-[#0f172a] hover:text-[#2566b0]"
+                    >
+                        {isValidValue(boat?.strSupplierName)}
                     </h3>
 
                     {/* TYPE */}
@@ -189,7 +251,7 @@ const BoatCardList = ({ boat }: any) => {
                         />
 
                         <span className="leading-relaxed">
-                            {boat?.strSupplierAddr || "---"}
+                            {isValidValue(boat?.strSupplierAddr)}
                         </span>
                     </div>
 
@@ -199,18 +261,20 @@ const BoatCardList = ({ boat }: any) => {
                             {t("priceFrom")}
                         </p>
 
-                        <p className="text-[38px] font-bold leading-none text-[#2563eb]">
-
-                            {fCurrency(
-                                boat?.dblPriceFrom,
-                                selectedCurrency?.label
-                            )}
+                        <p
+                            className={`text-[32px] font-bold leading-none ${
+                                priceDisplay === "N/A"
+                                    ? "text-gray-400"
+                                    : "text-[#2563eb]"
+                            }`}
+                        >
+                            {priceDisplay}
                         </p>
                     </div>
                 </div>
 
                 {/* RIGHT */}
-                <div className="ml-6 flex min-w-[180px] flex-col items-end justify-between">
+                <div className="ml-6 flex min-w-[140px] flex-col items-end justify-between">
                     {/* STAR */}
                     <div className="flex items-center">
                         {[...Array(5)].map((_, i) => (
@@ -218,7 +282,7 @@ const BoatCardList = ({ boat }: any) => {
                                 key={i}
                                 size={16}
                                 className={
-                                    i < (boat?.intEasiaCateID || 0)
+                                    i < (Number(boat?.intEasiaCateID) || 0)
                                         ? "fill-orange-400 text-orange-400"
                                         : "text-gray-300"
                                 }
@@ -228,24 +292,10 @@ const BoatCardList = ({ boat }: any) => {
 
                     {/* BUTTON */}
                     <button
-                        onClick={() =>
-                            router.replaceParams(paths.shop.boat.detail, {
-                                item: boat,
-                            })
-                        }
-                        className="
-                            rounded-xl
-                            bg-[#2563eb]
-                            px-6
-                            py-3
-                            text-sm
-                            font-semibold
-                            text-white
-                            transition-all
-                            hover:bg-[#1d4ed8]
-                        "
+                        onClick={openDetail}
+                        className="cursor-pointer rounded-xl bg-[#2563eb] px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-[#1d4ed8]"
                     >
-                     {t("viewDetails")}
+                        {t("viewDetails")}
                     </button>
                 </div>
             </div>
@@ -254,22 +304,38 @@ const BoatCardList = ({ boat }: any) => {
 };
 
 const BoatList = () => {
-    const { t } = useTranslate("boat")
+    const { t } = useTranslate("boat");
     const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(12);
+    const listRef = useRef<HTMLElement>(null);
 
-    const [filters] = useState({
+    const [filters, setFilters] = useState({
         page: 1,
-        pageSize: 15,
+        pageSize: 12,
         tblsReturn: "[0]",
     });
 
-    const { boatData, boatLoading, boatError } = useListBoat(filters);
+    useEffect(() => {
+        setFilters((prev) => ({
+            ...prev,
+            page,
+            pageSize,
+        }));
+    }, [page, pageSize]);
 
+    const { boatData, totalRecords, totalPages, boatLoading, boatError } =
+        useListBoat(filters);
 
     const boatDT = boatData?.[0] ?? [];
 
+    const handlePageChange = (newPage: number) => {
+        setPage(newPage);
+        listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
     return (
-        <section className="mx-auto max-w-7xl bg-white p-8">
+        <section ref={listRef} className="mx-auto max-w-7xl bg-white p-8">
             {/* HEADER */}
             <div className="mb-8 flex items-center justify-between">
                 <h2 className="text-2xl font-bold text-gray-800">
@@ -345,6 +411,22 @@ const BoatList = () => {
                            {t("noData")}
                         </div>
                     )}
+                </div>
+            )}
+
+            {!boatLoading && !boatError && totalRecords > 0 && (
+                <div className="mt-8">
+                    <Pagination
+                        currentPage={page}
+                        totalPages={totalPages || 1}
+                        totalRecords={totalRecords}
+                        recordsPerPage={pageSize}
+                        onPageChange={handlePageChange}
+                        onRecordsPerPageChange={(size) => {
+                            setPageSize(size);
+                            setPage(1);
+                        }}
+                    />
                 </div>
             )}
         </section>
