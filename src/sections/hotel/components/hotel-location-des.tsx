@@ -21,15 +21,11 @@ const HotelLocationDes = ({
     typeof v === "string" && v.trim().length > 0;
 
   const destinations = flatData.filter(
-    (item) =>
-      !isRealString(item?.strSupplierGUID) &&
-      !isRealString(item?.strSupplierNameURL)
+    (item) => !isRealString(item?.strSupplierGUID)
   );
 
-  const hotels = flatData.filter(
-    (item) =>
-      isRealString(item?.strSupplierGUID) &&
-      isRealString(item?.strSupplierNameURL)
+  const hotels = flatData.filter((item) =>
+    isRealString(item?.strSupplierGUID)
   );
 
   if (isLoading) {

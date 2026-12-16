@@ -26,5 +26,20 @@
   "select": "Выбрать",
   "bookVehicle": "Забронировать авто",
   "departureDate": "Дата отправления",
-  "adultChildOption1": "1 взрослый - 0 детей"
+  "adultChildOption1": "1 взрослый - 0 детей",
+  "searchMode": "Режим поиска",
+  "listSuppliers": "Список поставщиков",
+  "listItineraries": "Список маршрутов",
+  "itineraryName": "Название маршрута",
+  "carType": "Тип автомобиля",
+  "totalVehicles": "Всего авто",
+  "totalCommission": "Общая комиссия",
+  "addToCart": "В корзину",
+  "sendRequest": "Отправить запрос",
+  "bookingRequestNote": "Запрос на бронирование",
+  "addToCartSuccess": "Успешно добавлено в корзину!",
+  "sendRequestSuccess": "Запрос успешно отправлен!",
+  "unableToLoadData": "Не удалось загрузить данные",
+  "reset": "Сбросить",
+  "save": "Отправить"
 }

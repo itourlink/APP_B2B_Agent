@@ -26,5 +26,20 @@
   "select": "Select",
   "bookVehicle": "Book Vehicle",
   "departureDate": "Departure Date",
-  "adultChildOption1": "1 Adult - 0 Child"
+  "adultChildOption1": "1 Adult - 0 Child",
+  "searchMode": "Search Mode",
+  "listSuppliers": "List Suppliers",
+  "listItineraries": "List Itineraries",
+  "itineraryName": "Itinerary Name",
+  "carType": "Vehicle Type",
+  "totalVehicles": "Total Vehicles",
+  "totalCommission": "Total Commission",
+  "addToCart": "Add to Cart",
+  "sendRequest": "Send Request",
+  "bookingRequestNote": "Booking Request",
+  "addToCartSuccess": "Added to cart successfully!",
+  "sendRequestSuccess": "Send request successfully!",
+  "unableToLoadData": "Unable to load data",
+  "reset": "Reset",
+  "save": "Send Request"
 }

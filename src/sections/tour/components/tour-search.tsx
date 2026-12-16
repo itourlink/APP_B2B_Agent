@@ -84,6 +84,7 @@ const TourSearch = () => {
       { label: t("git"), value: "2" },
       { label: t("excursion"), value: "100" },
       { label: t("transportPackages"), value: "101" },
+      { label: t("fastTrack"), value: "102" },
     ];
   };
 
@@ -98,6 +99,14 @@ const TourSearch = () => {
   const [draftFilters2, setDraftFilters2] = useState(DEFAULT_FILTERS2);
 
   const [selectedTour, setSelectedTour] = useState<any>(null);
+  const [debouncedKeyword, setDebouncedKeyword] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedKeyword(filters.strFilterDestinationName || "");
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [filters.strFilterDestinationName]);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -152,36 +161,15 @@ const TourSearch = () => {
 
 
   const searchPayload = {
-    intCurPage: filters.page,
-    intPageSize: filters.pageSize,
+    page: filters.page,
+    pageSize: filters.pageSize,
     isTourSeries: filters.isTourSeries,
-
-    strFilterDestinationName: normalizeDestinationSearch(
-      filters.strFilterDestinationName
-    ),
-
-    ...draftFilters2,
+    strFilterDestinationName: normalizeDestinationSearch(debouncedKeyword),
   };
-
-  // const searchPayload = {
-  //   intCurPage: filters.page,
-  //   intPageSize: filters.pageSize,
-
-  //   isTourSeries: filters.isTourSeries,
-  //   strFilterDestinationName: filters.strFilterDestinationName,
-
-  //   ...draftFilters2,
-  // };
 
   const { searchData, searchLoading } = useSearchTour(searchPayload);
 
   const handleSearch = () => {
-    const snapshot = {
-      filters,
-      draftFilters2,
-      selectedTour,
-    };
-
     if (selectedTour) {
       router.replaceParams(paths.shop.tour.detail, {
         item: selectedTour,
@@ -189,6 +177,21 @@ const TourSearch = () => {
 
       return;
     }
+
+    const manualTourKeyword = !draftFilters2.strLocationCode
+      ? filters.strFilterDestinationName.trim() || null
+      : null;
+
+    const nextDraftFilters = {
+      ...draftFilters2,
+      strFilterServiceName: manualTourKeyword,
+    };
+
+    const snapshot = {
+      filters,
+      draftFilters2: nextDraftFilters,
+      selectedTour,
+    };
 
     router.pushQuery(
       paths.shop.search,
@@ -200,7 +203,7 @@ const TourSearch = () => {
       {
         isTourSeries: filters.isTourSeries,
         isSearchTour: {
-          ...draftFilters2,
+          ...nextDraftFilters,
           strFilterDestinationName: filters.strFilterDestinationName,
         },
       },
@@ -273,6 +276,14 @@ const TourSearch = () => {
         ]}
         values={filters}
         onChange={(k, v) => {
+          if (k === "strFilterDestinationName") {
+            setSelectedTour(null);
+            setDraftFilters2((prev) => ({
+              ...prev,
+              strLocationCode: null,
+            }));
+          }
+
           setFilters((p: any) => {
             const next = { ...p, [k]: v };
 

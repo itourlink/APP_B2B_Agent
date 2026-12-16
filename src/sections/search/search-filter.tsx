@@ -28,6 +28,7 @@ type Props = {
   isSeries?: boolean;
   isHotel?: boolean;
   isBoat?: boolean;
+  isVehicle?: boolean;
   isQuick?: boolean;
   maxPriceOverride?: number;
   tourFilter: any;
@@ -41,6 +42,7 @@ export default function SearchFilter({
   isSeries,
   isHotel,
   isBoat,
+  isVehicle,
   maxPriceOverride,
   tourFilter,
   setTourFilter,
@@ -50,6 +52,7 @@ export default function SearchFilter({
 }: Props) {
   const { t } = useTranslate("search");
   const { t: tBoat } = useTranslate("boat");
+  const { t: tVehicle } = useTranslate("vehicle");
   const { selectedCurrency } = useListCurrency();
 
   const isVnd = selectedCurrency?.label === "VND";
@@ -136,7 +139,11 @@ export default function SearchFilter({
 
       <div className="mb-3">
         <label className="text-xs font-medium mb-1 block">
-          {isBoat ? tBoat("boatName") : t("tourOrHotelName")}
+          {isBoat
+            ? tBoat("boatName")
+            : isVehicle
+              ? tVehicle("vehicleName")
+              : t("tourOrHotelName")}
         </label>
 
         <input

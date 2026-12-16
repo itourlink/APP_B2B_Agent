@@ -26,5 +26,20 @@
   "select": "Chọn",
   "bookVehicle": "Đặt xe",
   "departureDate": "Ngày khởi hành",
-  "adultChildOption1": "1 N.Lớn - 0 T.Em"
+  "adultChildOption1": "1 N.Lớn - 0 T.Em",
+  "searchMode": "Chế độ tìm kiếm",
+  "listSuppliers": "Liệt kê nhà cung cấp",
+  "listItineraries": "Liệt kê hành trình",
+  "itineraryName": "Tên hành trình",
+  "carType": "Loại xe",
+  "totalVehicles": "Tổng số xe",
+  "totalCommission": "Tổng hoa hồng",
+  "addToCart": "Thêm vào giỏ hàng",
+  "sendRequest": "Gửi yêu cầu",
+  "bookingRequestNote": "Yêu cầu book đặt",
+  "addToCartSuccess": "Đã thêm vào giỏ hàng thành công!",
+  "sendRequestSuccess": "Gửi yêu cầu thành công!",
+  "unableToLoadData": "Không tải được dữ liệu",
+  "reset": "Đặt lại",
+  "save": "Gửi yêu cầu"
 }

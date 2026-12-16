@@ -5,6 +5,7 @@ import { useListCateByCompanyGUID, useListTourPublish, useListTourSeries } from 
 import { TourListCard } from "./tour-list-card";
 import { useListHotel, useSearchHotel } from "@/hooks/actions/useHotel";
 import { useListBoat } from "@/hooks/actions/useBoat";
+import { useListVehicle, useListVehicleMappingPrice } from "@/hooks/actions/useVehicle";
 import SearchFilter from "./search-filter";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LayoutGrid, List } from "lucide-react";
@@ -16,6 +17,12 @@ import TourSearch from "../tour/components/tour-search";
 import HotelSearch from "../hotel/components/hotel-search";
 import BoatSearch from "../boat/components/boat-search";
 import { BoatCard, BoatCardList } from "../boat/components/boat-list";
+import VehicleSearch from "../vehicle/components/vehicle-search";
+import {
+  VehicleCardGrid,
+  VehicleCardList,
+  VehicleItineraryCard,
+} from "../vehicle/components/vehicle-list";
 import { HotelCard } from "../hotel/components/hotel-card";
 import { useTranslate } from "@/locales";
 import { useCurrency } from "@/components/currency/useCurrency";
@@ -52,16 +59,32 @@ const SearchView = () => {
       return null;
     }
   }, [location.search]);
+  const vehicleSearchSnapshot = useMemo(() => {
+    const raw = urlParams.get("vehicleSearchState");
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }, [location.search]);
   const [pageSeries, setPageSeries] = useState(1);
   const [pageTour, setPageTour] = useState(1);
   const [pageHotel, setPageHotel] = useState(1);
   const [pageBoat, setPageBoat] = useState(1);
+  const [pageVehicle, setPageVehicle] = useState(1);
   const [boatViewMode, setBoatViewMode] = useState<"list" | "grid">("list");
+  const [vehicleViewMode, setVehicleViewMode] = useState<"list" | "grid">("list");
   const [boatMaxPrice, setBoatMaxPrice] = useState<number | undefined>(undefined);
+  const [vehicleMaxPrice, setVehicleMaxPrice] = useState<number | undefined>(undefined);
   const mode = state?.mode; // "quick" | "list"
   const isQuick = mode === "quick";
   const isSearchBoat = searchType === "boat" || Boolean(state?.isSearchBoat);
-  const isSearchHotel = !isSearchBoat && (mode === "quick" || Boolean(state?.isSearchHotel));
+  const isSearchVehicle = searchType === "vehicle" || Boolean(state?.isSearchVehicle);
+  const isSearchHotel =
+    !isSearchBoat &&
+    !isSearchVehicle &&
+    (mode === "quick" || Boolean(state?.isSearchHotel));
 
   const [pageSize, setPageSize] = useState(9);
 
@@ -71,6 +94,7 @@ const SearchView = () => {
     setPageTour(1);
     setPageHotel(1);
     setPageBoat(1);
+    setPageVehicle(1);
   };
 
   const getTotalPages = (listData: any, pageSize: number) => {
@@ -85,7 +109,7 @@ const SearchView = () => {
     intProductID: searchTourPayload?.intProductID ?? null,
 
     strNoOfDayRange: null,
-    strFilterServiceName: null,
+    strFilterServiceName: searchTourPayload?.strFilterServiceName ?? null,
     strListEasiaCateID: null,
     strListTransportOptionID: null,
 
@@ -105,7 +129,7 @@ const SearchView = () => {
     intProductID: searchTourPayload?.intProductID ?? null,
 
     strNoOfDayRange: null,
-    strFilterServiceName: null,
+    strFilterServiceName: searchTourPayload?.strFilterServiceName ?? null,
     strListEasiaCateID: null,
     strListTransportOptionID: null,
 
@@ -138,6 +162,12 @@ const SearchView = () => {
     strListEasiaCateID: null,
   });
 
+  const [vehicleFilter, setVehicleFilter] = useState({
+    strFilterSupplierName: null,
+    strPriceFromRange: null,
+    strListEasiaCateID: null,
+  });
+
   // ================= TEMP FILTER =================
   const [tempTourFilter, setTempTourFilter] = useState(tourFilter);
   const hotelParams =
@@ -148,10 +178,15 @@ const SearchView = () => {
     boatSearchSnapshot?.draftFilters ||
     state?.isSearchBoat ||
     {};
+  const vehicleParams =
+    vehicleSearchSnapshot?.draftFilters ||
+    state?.isSearchVehicle ||
+    {};
   const [tempSeriesFilter, setTempSeriesFilter] = useState(seriesFilter);
 
   const [tempHotelFilter, setTempHotelFilter] = useState(hotelFilter);
   const [tempBoatFilter, setTempBoatFilter] = useState(boatFilter);
+  const [tempVehicleFilter, setTempVehicleFilter] = useState(vehicleFilter);
 
   useEffect(() => {
     setTempHotelFilter(hotelFilter);
@@ -160,6 +195,10 @@ const SearchView = () => {
   useEffect(() => {
     setTempBoatFilter(boatFilter);
   }, [boatFilter]);
+
+  useEffect(() => {
+    setTempVehicleFilter(vehicleFilter);
+  }, [vehicleFilter]);
 
   useEffect(() => {
     setTempSeriesFilter(seriesFilter);
@@ -172,12 +211,16 @@ const SearchView = () => {
   // ================= API =================
 
   const isFixedTourSearch =
-    !isSeries && !isSearchHotel && !isSearchBoat && Number(tourFilter?.intCateID) === 33;
+    !isSeries &&
+    !isSearchHotel &&
+    !isSearchBoat &&
+    !isSearchVehicle &&
+    Number(tourFilter?.intCateID) === 33;
 
   useListCateByCompanyGUID(isFixedTourSearch);
 
   const { tdpData, tdpLoading } = useListTourPublish(
-    !isSeries && !isSearchHotel && !isSearchBoat
+    !isSeries && !isSearchHotel && !isSearchBoat && !isSearchVehicle
       ? {
         ...searchTourPayload,
         page: pageTour,
@@ -187,7 +230,7 @@ const SearchView = () => {
       : null,
   );
   const { tsData, tsLoading } = useListTourSeries(
-    isSeries && !isSearchBoat
+    isSeries && !isSearchBoat && !isSearchVehicle
       ? {
         ...searchTourPayload,
         ...seriesFilter,
@@ -292,6 +335,65 @@ const SearchView = () => {
     }
   }, [isSearchBoat, boatListItems, boatMaxPrice]);
 
+  // LIST VEHICLE (Supplier mode vs Itinerary mode)
+  const isVehicleItinerary = Boolean(vehicleParams?.isItinerary);
+
+  const listVehicle = useListVehicle(
+    isSearchVehicle && !isVehicleItinerary
+      ? {
+        strFilterLocationCode: vehicleParams?.strFilterLocationCode || null,
+        strFilterSupplierName:
+          vehicleFilter?.strFilterSupplierName ||
+          (!vehicleParams?.strFilterLocationCode
+            ? vehicleParams?.strFilterSupplierName
+            : null) ||
+          null,
+        strPriceFromRange: vehicleFilter?.strPriceFromRange || null,
+        strListEasiaCateID: vehicleFilter?.strListEasiaCateID || null,
+        dtmDateStart: vehicleParams?.dtmDateStart ?? undefined,
+        page: pageVehicle,
+        pageSize,
+        tblsReturn: "[0]",
+      }
+      : undefined,
+    isSearchVehicle && !isVehicleItinerary,
+  );
+
+  const listVehicleItinerary = useListVehicleMappingPrice(
+    isSearchVehicle && isVehicleItinerary
+      ? {
+        strFilterLocationCode: vehicleParams?.strFilterLocationCode || null,
+        strFilterItineraryName:
+          vehicleFilter?.strFilterSupplierName ||
+          (!vehicleParams?.strFilterLocationCode
+            ? vehicleParams?.strFilterItineraryName
+            : null) ||
+          null,
+        strPriceRange: vehicleFilter?.strPriceFromRange || null,
+        dtmDateStart: vehicleParams?.dtmDateStart ?? undefined,
+        page: pageVehicle,
+        pageSize,
+        tblsReturn: "[0][1]",
+      }
+      : undefined,
+    isSearchVehicle && isVehicleItinerary,
+  );
+
+  const vehicleListItems = isVehicleItinerary
+    ? listVehicleItinerary.mpData ?? []
+    : listVehicle.vehicleData ?? [];
+
+  useEffect(() => {
+    const apiMax = Number(
+      isVehicleItinerary
+        ? vehicleListItems?.[0]?.dblMaxPriceTo
+        : vehicleListItems?.[0]?.dblMaxPriceFrom,
+    );
+    if (isSearchVehicle && apiMax > 0 && !vehicleMaxPrice) {
+      setVehicleMaxPrice(apiMax);
+    }
+  }, [isSearchVehicle, isVehicleItinerary, vehicleListItems, vehicleMaxPrice]);
+
   const tsTotalPages = getTotalPages(tsData, pageSize);
   const tourTotalPages = getTotalPages(tdpData, pageSize);
   const quickHotelTotalPages = getTotalPages(
@@ -310,11 +412,13 @@ const SearchView = () => {
     setPageTour(1);
     setPageHotel(1);
     setPageBoat(1);
-  }, [isSeries, isSearchHotel, isSearchBoat]);
+    setPageVehicle(1);
+  }, [isSeries, isSearchHotel, isSearchBoat, isSearchVehicle]);
 
   // ================= RAW DATA =================
   const rawData = useMemo(() => {
     if (isSearchBoat) return boatListItems;
+    if (isSearchVehicle) return vehicleListItems;
     if (isSeries) return tsData || [];
 
     if (isSearchHotel) {
@@ -326,6 +430,7 @@ const SearchView = () => {
     return tdpData || [];
   }, [
     boatListItems,
+    vehicleListItems,
     tsData,
     tdpData,
     quickHotel.searchData,
@@ -333,6 +438,7 @@ const SearchView = () => {
     isSeries,
     isSearchHotel,
     isSearchBoat,
+    isSearchVehicle,
     isQuick,
   ]);
 
@@ -383,14 +489,32 @@ const SearchView = () => {
       : listHotel.hotelLoading
     : false;
 
+  const vehicleLoadingState = isVehicleItinerary
+    ? listVehicleItinerary.mpLoading
+    : listVehicle.vehicleLoading;
+
+  const vehicleTotalRecords = isVehicleItinerary
+    ? listVehicleItinerary.totalRecords
+    : listVehicle.totalRecords;
+
+  const vehicleTotalPages = isVehicleItinerary
+    ? listVehicleItinerary.totalPages
+    : listVehicle.totalPages;
+
   const loading =
     (isSearchBoat && listBoat.boatLoading) ||
-    (!isSearchBoat && !isSearchHotel && (tsLoading || tdpLoading)) ||
+    (isSearchVehicle && vehicleLoadingState) ||
+    (!isSearchBoat &&
+      !isSearchVehicle &&
+      !isSearchHotel &&
+      (tsLoading || tdpLoading)) ||
     hotelLoadingState;
 
   const resultCount = isSearchBoat
     ? listBoat.totalRecords
-    : rawData?.[0]?.intTotalRecords || 0;
+    : isSearchVehicle
+      ? vehicleTotalRecords
+      : rawData?.[0]?.intTotalRecords || 0;
 
   const [selectedDates, setSelectedDates] = useState<Record<string, string>>({});
   const prevLocationKeyRef = useRef(location.key);
@@ -399,6 +523,14 @@ const SearchView = () => {
     if (isSearchBoat) {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.BOAT.LIST_BOAT],
+      });
+    } else if (isSearchVehicle) {
+      queryClient.invalidateQueries({
+        queryKey: [
+          isVehicleItinerary
+            ? QUERY_KEYS.VEHICLE.LIST_MAPPING_PRICE
+            : QUERY_KEYS.VEHICLE.LIST_VEHICLE,
+        ],
       });
     } else if (isSeries) {
       queryClient.invalidateQueries({
@@ -427,7 +559,7 @@ const SearchView = () => {
       intCateID: nextPayload?.intCateID ?? null,
       intProductID: nextPayload?.intProductID ?? null,
       strNoOfDayRange: null,
-      strFilterServiceName: null,
+      strFilterServiceName: nextPayload?.strFilterServiceName ?? null,
       strListEasiaCateID: null,
       strListTransportOptionID: null,
       strLocationCode: nextPayload?.strLocationCode ?? null,
@@ -440,7 +572,7 @@ const SearchView = () => {
       intCateID: nextPayload?.intCateID ?? null,
       intProductID: nextPayload?.intProductID ?? null,
       strNoOfDayRange: null,
-      strFilterServiceName: null,
+      strFilterServiceName: nextPayload?.strFilterServiceName ?? null,
       strListEasiaCateID: null,
       strListTransportOptionID: null,
       strPriceFromRange: null,
@@ -469,10 +601,19 @@ const SearchView = () => {
     });
     setBoatMaxPrice(undefined);
 
+    // VEHICLE
+    setVehicleFilter({
+      strFilterSupplierName: null,
+      strPriceFromRange: null,
+      strListEasiaCateID: null,
+    });
+    setVehicleMaxPrice(undefined);
+
     setPageSeries(1);
     setPageTour(1);
     setPageHotel(1);
     setPageBoat(1);
+    setPageVehicle(1);
 
     if (prevLocationKeyRef.current !== location.key) {
       prevLocationKeyRef.current = location.key;
@@ -511,6 +652,10 @@ const SearchView = () => {
         {searchType === "boat" && (
           <BoatSearch />
         )}
+
+        {searchType === "vehicle" && (
+          <VehicleSearch />
+        )}
       </div>
 
       <div className="mt-20 max-w-7xl mx-auto px-4 pb-10">
@@ -519,25 +664,36 @@ const SearchView = () => {
           <div className="lg:col-span-3">
             <SearchFilter
               isSeries={isSeries}
-              isHotel={isSearchHotel || isSearchBoat}
+              isHotel={isSearchHotel || isSearchBoat || isSearchVehicle}
               isBoat={isSearchBoat}
+              isVehicle={isSearchVehicle}
               isQuick={isQuick}
-              maxPriceOverride={isSearchBoat ? boatMaxPrice : undefined}
+              maxPriceOverride={
+                isSearchBoat
+                  ? boatMaxPrice
+                  : isSearchVehicle
+                    ? vehicleMaxPrice
+                    : undefined
+              }
 
               tourFilter={
                 isSearchBoat
                   ? tempBoatFilter
-                  : isSearchHotel
-                    ? tempHotelFilter
-                    : tempTourFilter
+                  : isSearchVehicle
+                    ? tempVehicleFilter
+                    : isSearchHotel
+                      ? tempHotelFilter
+                      : tempTourFilter
               }
 
               setTourFilter={
                 isSearchBoat
                   ? setTempBoatFilter
-                  : isSearchHotel
-                    ? setTempHotelFilter
-                    : setTempTourFilter
+                  : isSearchVehicle
+                    ? setTempVehicleFilter
+                    : isSearchHotel
+                      ? setTempHotelFilter
+                      : setTempTourFilter
               }
 
               seriesFilter={tempSeriesFilter}
@@ -549,6 +705,11 @@ const SearchView = () => {
                     ...tempBoatFilter,
                   });
                   setPageBoat(1);
+                } else if (isSearchVehicle) {
+                  setVehicleFilter({
+                    ...tempVehicleFilter,
+                  });
+                  setPageVehicle(1);
                 } else if (isSeries) {
                   setSeriesFilter({
                     ...tempSeriesFilter,
@@ -585,13 +746,17 @@ const SearchView = () => {
                 {loading ? t("loading") : t("searchResultCount", { count: resultCount })}
               </div>
 
-              {isSearchBoat && (
+              {(isSearchBoat || isSearchVehicle) && (
                 <div className="flex items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 p-1">
                   <button
                     type="button"
-                    onClick={() => setBoatViewMode("grid")}
+                    onClick={() =>
+                      isSearchBoat
+                        ? setBoatViewMode("grid")
+                        : setVehicleViewMode("grid")
+                    }
                     className={`cursor-pointer rounded-md p-1.5 transition-all ${
-                      boatViewMode === "grid"
+                      (isSearchBoat ? boatViewMode : vehicleViewMode) === "grid"
                         ? "bg-[#2566b0] text-white shadow-sm"
                         : "text-gray-400 hover:bg-gray-200"
                     }`}
@@ -600,9 +765,13 @@ const SearchView = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setBoatViewMode("list")}
+                    onClick={() =>
+                      isSearchBoat
+                        ? setBoatViewMode("list")
+                        : setVehicleViewMode("list")
+                    }
                     className={`cursor-pointer rounded-md p-1.5 transition-all ${
-                      boatViewMode === "list"
+                      (isSearchBoat ? boatViewMode : vehicleViewMode) === "list"
                         ? "bg-[#2566b0] text-white shadow-sm"
                         : "text-gray-400 hover:bg-gray-200"
                     }`}
@@ -769,15 +938,75 @@ const SearchView = () => {
               </>
             )}
 
+            {/* VEHICLE */}
+            {isSearchVehicle && (
+              <>
+                {vehicleLoadingState ? (
+                  <div className="flex items-center justify-center py-20">
+                    <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
+                  </div>
+                ) : (
+                  <>
+                    {vehicleListItems.length > 0 ? (
+                      isVehicleItinerary ? (
+                        <div className="flex flex-col gap-4">
+                          {vehicleListItems.map((item: any, idx: number) => (
+                            <VehicleItineraryCard
+                              key={item?.strSupplierMappingPriceGUID || idx}
+                              itinerary={item}
+                              priceList={listVehicleItinerary.mpPriceList}
+                            />
+                          ))}
+                        </div>
+                      ) : vehicleViewMode === "grid" ? (
+                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                          {vehicleListItems.map((item: any) => (
+                            <VehicleCardGrid
+                              key={item?.strVehicleGUID || item?.strSupplierGUID}
+                              vehicle={item}
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="flex flex-col gap-4">
+                          {vehicleListItems.map((item: any) => (
+                            <VehicleCardList
+                              key={item?.strVehicleGUID || item?.strSupplierGUID}
+                              vehicle={item}
+                            />
+                          ))}
+                        </div>
+                      )
+                    ) : (
+                      <div className="flex w-full items-center justify-center py-20 text-gray-500">
+                        {t("noData")}
+                      </div>
+                    )}
+
+                    {vehicleTotalRecords > 0 && (
+                      <Pagination
+                        currentPage={pageVehicle}
+                        onPageChange={setPageVehicle}
+                        totalPages={vehicleTotalPages || 1}
+                        totalRecords={vehicleTotalRecords}
+                        recordsPerPage={pageSize}
+                        onRecordsPerPageChange={handlePageSizeChange}
+                      />
+                    )}
+                  </>
+                )}
+              </>
+            )}
+
             {/* TOUR */}
-            {!loading && !isSeries && !isSearchHotel && !isSearchBoat && (
+            {!loading && !isSeries && !isSearchHotel && !isSearchBoat && !isSearchVehicle && (
               <div className="grid grid-cols-3 gap-6">
                 {rawData.map((item: any) => (
                   <TourListCard key={item?.strTourGUID} tour={item} />
                 ))}
               </div>
             )}
-            {!isSeries && !isSearchHotel && !isSearchBoat && !tdpLoading && (
+            {!isSeries && !isSearchHotel && !isSearchBoat && !isSearchVehicle && !tdpLoading && (
               <Pagination
                 currentPage={pageTour}
                 onPageChange={setPageTour}

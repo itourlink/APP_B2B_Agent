@@ -484,9 +484,16 @@ export const useSearchDesHotel = (filters?: {
     const pageSize = filters?.pageSize ?? null;
 
     const query = useQuery({
-        queryKey: [QUERY_KEYS.HOTEL.LIST_SEARCH_DES_HOTEL, filters],
+        queryKey: [
+            QUERY_KEYS.HOTEL.LIST_SEARCH_DES_HOTEL,
+            user?.strUserGUID,
+            user?.strCompanyGUID,
+            coData?.strCompanyGUID,
+            filters,
+        ],
         queryFn: () =>
             fetchSearchDesHotel({
+                strUserGUID: user?.strUserGUID,
                 strCompanyPartnerGUID: user?.strCompanyGUID,
                 strCompanyOwnerGUID: coData?.strCompanyGUID,
                 intCateID: 1,
@@ -496,7 +503,7 @@ export const useSearchDesHotel = (filters?: {
                 strOrder: null,
                 tblsReturn: "[0]"
             }),
-        enabled: !!user || !!coData,
+        enabled: !!user && !!coData,
         placeholderData: keepPreviousData,
     });
 

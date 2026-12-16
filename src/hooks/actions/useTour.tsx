@@ -278,22 +278,32 @@ export const useSearchTour = (filters?: {
     const { coData } = useListCompanyOwner();
     const page = filters?.page ?? 1;
     const pageSize = filters?.pageSize ?? 10;
+    const keyword = filters?.strFilterDestinationName?.trim() || "";
 
     const query = useQuery({
-        queryKey: [QUERY_KEYS.TOUR.LIST_SEARCH_TOUR, filters],
+        queryKey: [
+            QUERY_KEYS.TOUR.LIST_SEARCH_TOUR,
+            page,
+            pageSize,
+            keyword,
+            Boolean(filters?.isTourSeries),
+            user?.strCompanyGUID,
+            coData?.strCompanyGUID,
+        ],
         queryFn: () =>
             fetchSearchTour({
+                strUserGUID: user?.strUserGUID,
                 strCompanyPartnerGUID: user?.strCompanyGUID,
                 strCompanyOwnerGUID: coData?.strCompanyGUID,
                 intCateID: null,
-                strFilterDestinationName: filters?.strFilterDestinationName,
-                isTourSeries: filters?.isTourSeries,
+                strFilterDestinationName: keyword,
+                IsTourSeries: Boolean(filters?.isTourSeries),
                 intCurPage: page,
                 intPageSize: pageSize,
                 strOrder: null,
                 tblsReturn: "[0]"
             }),
-        enabled: !!user,
+        enabled: !!user && !!coData && keyword.length > 0,
         placeholderData: keepPreviousData,
     });
 
