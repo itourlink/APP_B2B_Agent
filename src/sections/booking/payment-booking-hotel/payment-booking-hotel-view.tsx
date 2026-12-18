@@ -8,7 +8,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { format, isValid, parseISO } from 'date-fns';
 import { CalendarDays, X } from 'lucide-react';
 import { DatePopup } from '@/components/generic-filter/date-popup';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { paths } from '@/routes/paths';
 import PaymentCountdown from '../components/payment-countdown';
 import VoucherList from '../components/voucher-list';
 import { HOTEL_PAYMENT_SESSION_KEY } from '@/sections/hotel/components/booking-hotel-popup';
@@ -22,7 +23,7 @@ import { fCurrency } from '@/utils/format-number';
 import { useListCurrency } from '@/components/currency/useListCurrency';
 import { twMerge } from "tailwind-merge";
 import { getFlagClass } from '@/utils/utilts';
-import { addDays, formatISODateOnly, toStartOfDay } from '@/sections/hotel/utils/hotel-pricing';
+import { addDays, formatISODateOnly, toStartOfDay, toUtcMidnightIso } from '@/sections/hotel/utils/hotel-pricing';
 import i18next from 'i18next';
 import { z } from "zod";
 
@@ -45,6 +46,7 @@ const PaymentBookingHotelView: React.FC = () => {
     };
 
     const location = useLocation();
+    const navigate = useNavigate();
 
     const restoredSession = useMemo(() => {
         if (location.state?.bookingPayload) return null;
@@ -473,13 +475,9 @@ const PaymentBookingHotelView: React.FC = () => {
                     bookingPayload?.IsBookNotMinstay ?? null,
 
                 // DATE
-                dtmDateFrom: bookingPayload?.dtmDateFrom
-                    ? new Date(bookingPayload.dtmDateFrom).toISOString()
-                    : null,
+                dtmDateFrom: toUtcMidnightIso(bookingPayload?.dtmDateFrom),
 
-                dtmDateTo: bookingPayload?.dtmDateTo
-                    ? new Date(bookingPayload.dtmDateTo).toISOString()
-                    : null,
+                dtmDateTo: toUtcMidnightIso(bookingPayload?.dtmDateTo),
 
                 // CURRENCY
                 intCurrencyID: currencyId,
@@ -567,16 +565,39 @@ const PaymentBookingHotelView: React.FC = () => {
             try {
                 const res = await addBookingForHotelApi(payload);
 
+                // Parse result from the last table (matches legacy AddBookingForHotel response format)
+                const lastTable =
+                    Array.isArray(res) && res.length > 0
+                        ? res[res.length - 1]
+                        : null;
+                const bookingRes = Array.isArray(lastTable)
+                    ? lastTable[0]
+                    : res?.[0]?.[0];
+
+                if (bookingRes?.IsBookingSuccess === false) {
+                    showToast(
+                        "error",
+                        bookingRes?.strMess || t("bookingFailed")
+                    );
+                    bookingTab?.close();
+                    return;
+                }
+
                 showToast(
                     "success",
                     t("bookingSuccess")
                 );
 
                 const serviceGUID =
-                    res?.[0]?.[0]?.strListAgentHostServiceItemGUID;
+                    bookingRes?.strListAgentHostServiceItemGUID;
 
                 const intBK =
-                    res?.[0]?.[0]?.intStatusBk;
+                    bookingRes?.intStatusBk;
+
+                const ownerCompanyGUID =
+                    bookingRes?.strCompanyOwnerGUID ||
+                    payload.strCompanyOwnerGUID ||
+                    coData?.strCompanyGUID;
 
                 const activeTab =
                     statusTabMap[intBK] ?? "hold";
@@ -588,7 +609,7 @@ const PaymentBookingHotelView: React.FC = () => {
                         const emailTemplateRes =
                             await fetchGetEmailSendAGHByAGBApi({
                                 strBookingGUID: null,
-                                strCompanyGUID: coData?.strCompanyGUID,
+                                strCompanyGUID: ownerCompanyGUID,
                                 strListAgentHostServiceItemGUID: serviceGUID,
                                 intLangID: user?.intLangID,
                                 strEmailTemplateCode: "BKK",
@@ -620,21 +641,23 @@ const PaymentBookingHotelView: React.FC = () => {
                             });
                         }
 
-                        await listAGTMS({
-                            strCompanyGUID:
-                                coData?.strCompanyGUID,
+                        if (bookingRes?.IsTMSConnected) {
+                            await listAGTMS({
+                                strCompanyGUID:
+                                    ownerCompanyGUID,
 
-                            strListAgentHostServiceItemGUID:
-                                serviceGUID,
-                        });
+                                strListAgentHostServiceItemGUID:
+                                    serviceGUID,
+                            });
 
-                        await detailAGTMS({
-                            strAgentHostCompanyGUID:
-                                coData?.strCompanyGUID,
+                            await detailAGTMS({
+                                strAgentHostCompanyGUID:
+                                    ownerCompanyGUID,
 
-                            strListAgentHostServiceItemGUID:
-                                serviceGUID,
-                        });
+                                strListAgentHostServiceItemGUID:
+                                    serviceGUID,
+                            });
+                        }
                     }
 
                 } catch (e) {
@@ -646,6 +669,15 @@ const PaymentBookingHotelView: React.FC = () => {
                 // );
                 bookingTab?.location.replace(
                     `https://myagentmember.itourlink.com/service?activeTab=${activeTab}`
+                );
+
+                sessionStorage.removeItem(HOTEL_PAYMENT_SESSION_KEY);
+                navigate(
+                    {
+                        pathname: paths.shop.hotel.detail,
+                        search: location.search,
+                    },
+                    { replace: true }
                 );
 
             } catch (err) {

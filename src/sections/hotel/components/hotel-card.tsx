@@ -9,6 +9,7 @@ import { isValidValue } from "@/utils/utilts";
 import { Building2, MapPin, Star } from "lucide-react";
 import imgDefault from "@/assets/images/default-image.jpg";
 import { useListCurrency } from "@/components/currency/useListCurrency";
+import { useSupplierLocation } from "@/hooks/useSupplierLocation";
 
 type Props = {
     hotel: any;
@@ -30,6 +31,7 @@ export const HotelCard = ({
     const company = new URLSearchParams(location.search).get("company") || "";
 
     const [qtyByRoom, setQtyByRoom] = useState<Record<string, number>>({});
+    const displayLocation = useSupplierLocation(hotel);
 
     const handleGoDetail = () => {
         router.pushQuery(
@@ -101,7 +103,7 @@ export const HotelCard = ({
 
                             <div className="flex items-start gap-2 mt-1.5 text-sm text-gray-600">
                                 <MapPin size={14} className="text-gray-400 mt-0.5 shrink-0" />
-                                <span>{isValidValue(hotel?.strSupplierAddr)}</span>
+                                <span>{displayLocation}</span>
                             </div>
                         </div>
                     </div>
@@ -248,7 +250,7 @@ export const HotelCard = ({
                     <div className="flex items-start gap-2">
                         <MapPin size={14} className="text-gray-400 mt-0.5 shrink-0" />
                         <span className="line-clamp-3 leading-relaxed">
-                            {isValidValue(hotel?.strSupplierAddr)}
+                            {displayLocation}
                         </span>
                     </div>
                 </div>

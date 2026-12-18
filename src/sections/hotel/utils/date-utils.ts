@@ -35,6 +35,18 @@ export const formatISODateOnly = (date: Date): string => {
     return `${y}-${m}-${d}`;
 };
 
+/** Convert date input to UTC midnight ISO string (YYYY-MM-DDT00:00:00.000Z) without timezone shift */
+export const toUtcMidnightIso = (input: string | Date | null | undefined): string | null => {
+    if (!input) return null;
+    if (typeof input === "string") {
+        const match = input.match(/^(\d{4}-\d{2}-\d{2})(?:$|T00:00:00(?:\.000)?Z$)/);
+        if (match) return `${match[1]}T00:00:00.000Z`;
+    }
+    const d = input instanceof Date ? input : new Date(input);
+    if (Number.isNaN(d.getTime())) return null;
+    return `${formatISODateOnly(d)}T00:00:00.000Z`;
+};
+
 /** Format ngày hiển thị UI dạng DD/MM/YYYY */
 export const formatDisplayDate = (input: string | Date | null | undefined): string => {
     const d = toStartOfDay(input);

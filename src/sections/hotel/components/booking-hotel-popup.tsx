@@ -15,6 +15,7 @@ import {
     calculateFOCList,
     calculateSurcharges,
     formatSurchargeGuidString,
+    toUtcMidnightIso,
 } from "../utils/hotel-pricing";
 
 export const HOTEL_PAYMENT_SESSION_KEY = "hotel_payment_booking_payload";
@@ -45,12 +46,8 @@ const BookingHotelPopup = ({
     >({});
     const [isBookNotMinstay, setIsBookNotMinstay] = useState<boolean>(true);
 
-    const checkInIso = data?.dtmDateFrom
-        ? new Date(data.dtmDateFrom).toISOString()
-        : null;
-    const checkOutIso = data?.dtmDateTo
-        ? new Date(data.dtmDateTo).toISOString()
-        : null;
+    const checkInIso = toUtcMidnightIso(data?.dtmDateFrom);
+    const checkOutIso = toUtcMidnightIso(data?.dtmDateTo);
 
     useListSupplierPaymentTerm({
         strSupplierGUID: data?.strSupplierGUID,

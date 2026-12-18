@@ -8,6 +8,7 @@ import { useTranslate } from "@/locales";
 import { fCurrency } from "@/utils/format-number";
 import { useLocation } from "react-router-dom";
 import { useListCurrency } from "@/components/currency/useListCurrency";
+import { useSupplierLocation } from "@/hooks/useSupplierLocation";
 
 type Props = {
     hotel?: any;
@@ -34,6 +35,7 @@ const HotelListRowCard = ({ hotel, hotelLoading }: Props) => {
 
     const validImage = isValidValue(hotel?.strSupplierImage);
     const imageSrc = validImage ? getUrlImage(validImage) : imgDefault;
+    const displayLocation = useSupplierLocation(hotel);
 
     return (
         <div className="flex border border-slate-300 rounded-xl p-4 bg-white shadow-sm gap-4">
@@ -82,7 +84,7 @@ const HotelListRowCard = ({ hotel, hotelLoading }: Props) => {
                     />
 
                     <span className="line-clamp-3 leading-relaxed">
-                        {isValidValue(hotel?.strSupplierAddr)}
+                        {displayLocation}
                     </span>
                 </div>
 

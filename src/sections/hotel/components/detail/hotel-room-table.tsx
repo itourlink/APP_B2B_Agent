@@ -248,7 +248,7 @@ const HotelRoomTable = ({
         const strListItemTypeGUID = roomSelections
             .map((room) => {
                 const raw = room.raw;
-                return `${raw?.strItemTypeGUID}!${raw?.intSglDblID}!${room.qty}!${activeMealObj?.intMealIncludedTypeID ?? 0}!${raw?.strItemTypeDetailGUID}!0#`;
+                return `${raw?.strItemTypeGUID}!${raw?.intSglDblID}!${room.qty}!${activeMealObj?.intMealIncludedTypeID ?? 0}!${raw?.strItemTypeDetailGUID}!${raw?.intChildOptionID ?? 0}#`;
             })
             .join("");
 
@@ -298,8 +298,8 @@ const HotelRoomTable = ({
                 strCompanyOwnerGUID: effectiveCompanyOwnerGUID,
                 strPriceLevelGUID,
                 strPriceListGUID,
-                dtmDateFrom: effectiveCheckIn,
-                dtmDateTo: effectiveCheckOut,
+                dtmDateFrom: checkInIso,
+                dtmDateTo: checkOutIso,
                 intAdult: adultCount,
                 strListChildAge: formattedChildAges,
                 strListItemTypeGUID,

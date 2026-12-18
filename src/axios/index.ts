@@ -38,9 +38,33 @@ apiClient.interceptors.request.use(
 // tránh redirect nhiều lần
 let isRedirecting = false;
 
+// Normalize .NET XML-to-JSON empty objects ({}) to null to prevent React render crashes
+const normalizeEmptyObjects = (value: unknown): unknown => {
+  if (Array.isArray(value)) {
+    return value.map(normalizeEmptyObjects);
+  }
+
+  if (
+    value !== null &&
+    typeof value === "object" &&
+    Object.getPrototypeOf(value) === Object.prototype
+  ) {
+    const entries = Object.entries(value);
+    if (entries.length === 0) return null;
+
+    const normalized: Record<string, unknown> = {};
+    for (const [key, val] of entries) {
+      normalized[key] = normalizeEmptyObjects(val);
+    }
+    return normalized;
+  }
+
+  return value;
+};
+
 apiClient.interceptors.response.use(
   (response: AxiosResponse) => {
-    return response.data;
+    return normalizeEmptyObjects(response.data) as any;
   },
   (error) => {
 

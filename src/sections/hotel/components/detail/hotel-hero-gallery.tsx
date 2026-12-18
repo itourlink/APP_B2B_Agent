@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, MapPin, Star, X } from "lucide-react";
 import { useTranslate } from "@/locales";
+import { useSupplierLocation } from "@/hooks/useSupplierLocation";
 
 interface HotelHeroGalleryProps {
     hotel: any;
@@ -16,6 +17,7 @@ const HotelHeroGallery = ({
 }: HotelHeroGalleryProps) => {
     const { t } = useTranslate("hotel");
     const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
+    const displayLocation = useSupplierLocation(hotel);
 
     return (
         <>
@@ -45,7 +47,7 @@ const HotelHeroGallery = ({
 
                 <div className="flex items-center gap-2 mt-3 text-sm text-slate-600">
                     <MapPin size={14} className="text-[#2566b0]" />
-                    {hotel?.strSupplierAddr}
+                    {displayLocation}
                 </div>
             </div>
 

@@ -10,6 +10,7 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import imgDefault from "@/assets/images/default-image.jpg"
 import { useListCurrency } from '@/components/currency/useListCurrency';
+import { useSupplierLocation } from '@/hooks/useSupplierLocation';
 import Pagination from '@/components/pagination/pagination';
 
 const HotelList = () => {
@@ -159,6 +160,7 @@ const HotelItem = ({ hotel, viewMode, hotelLoading }: HotelItemProps) => {
     const company = new URLSearchParams(location.search).get("company") || "";
     const { t } = useTranslation("hotel");
     const { selectedCurrency } = useListCurrency();
+    const displayLocation = useSupplierLocation(hotel);
 
     const handleGoDetail = () => {
         router.pushQuery(
@@ -298,7 +300,7 @@ const HotelItem = ({ hotel, viewMode, hotelLoading }: HotelItemProps) => {
                                         : "line-clamp-2 leading-relaxed"
                                 }
                             >
-                                {isValidValue(hotel?.strSupplierAddr)}
+                                {displayLocation}
                             </span>
                         </div>
                     </div>

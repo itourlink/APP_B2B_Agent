@@ -4,6 +4,7 @@ export {
     addDays,
     diffDays,
     formatISODateOnly,
+    toUtcMidnightIso,
     formatDisplayDate,
 } from "./date-utils";
 

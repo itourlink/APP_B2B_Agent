@@ -20,6 +20,7 @@ import {
     calculateFOCList,
     calculateSurcharges,
     formatSurchargeGuidString,
+    toUtcMidnightIso,
 } from "../utils/hotel-pricing";
 
 type Props = {
@@ -59,12 +60,8 @@ const BookingHotelRequestPopup = ({
     const displayData = data?.displayData;
     const submitPayload = data?.submitPayload;
 
-    const checkInIso = displayData?.dtmDateFrom
-        ? new Date(displayData.dtmDateFrom).toISOString()
-        : null;
-    const checkOutIso = displayData?.dtmDateTo
-        ? new Date(displayData.dtmDateTo).toISOString()
-        : null;
+    const checkInIso = toUtcMidnightIso(displayData?.dtmDateFrom);
+    const checkOutIso = toUtcMidnightIso(displayData?.dtmDateTo);
 
     const { surchargeList, surchargePriceList } = useListSurchargeDateForAgent({
         strSupplierGUID: submitPayload?.strSupplierGUID,
