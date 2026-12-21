@@ -33,5 +33,7 @@
   "searchPlaceholder": "Search...",
   "checkInCheckOutDate": "Check-in date - Check-out date",
   "redirectingPage": "Redirecting...",
-  "adults": "Adults"
+  "adults": "Adults",
+  "checkInDate": "Date",
+  "guests": "Guests"
 }

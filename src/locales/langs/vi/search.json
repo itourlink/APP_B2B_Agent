@@ -33,5 +33,7 @@
   "searchPlaceholder": "Tìm kiếm...",
   "checkInCheckOutDate": "Ngày nhận phòng - Ngày trả phòng",
   "redirectingPage": "Đang chuyển trang...",
-  "adults": "Người lớn"
+  "adults": "Người lớn",
+  "checkInDate": "Ngày dùng bữa",
+  "guests": "Khách"
 }

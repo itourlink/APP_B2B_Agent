@@ -9,6 +9,9 @@ import {
 } from "lucide-react";
 
 import { useListRestaurant } from "@/hooks/actions/useRestaurant";
+import Pagination from "@/components/pagination/pagination";
+import imgDefault from "@/assets/images/default-image.jpg";
+import { useLocation } from "react-router-dom";
 
 import { useRouter } from "@/routes/hooks/use-router";
 import { paths } from "@/routes/paths";
@@ -25,12 +28,14 @@ const formatPriceFrom = (price: any, currency?: string) =>
 /* GRID CARD */
 /* ─────────────────────────────────────────────────────────── */
 
-const RestaurantCardGrid = ({
+export const RestaurantCardGrid = ({
   restaurant,
 }: {
   restaurant: any;
 }) => {
   const router = useRouter();
+  const location = useLocation();
+  const company = new URLSearchParams(location.search).get("company") || "";
   const { t } = useTranslate("restaurant");
   const { selectedCurrency } = useListCurrency();
 
@@ -40,12 +45,14 @@ const RestaurantCardGrid = ({
       <div className="relative h-52 overflow-hidden bg-gray-100">
         <img
           src={
-            restaurant?.strSupplierImage
-              ? getUrlImage(
-                restaurant?.strSupplierImage
-              )
-              : "https://placehold.co/600x400?text=Restaurant"
+            typeof restaurant?.strSupplierImage === "string" &&
+            restaurant.strSupplierImage.trim()
+              ? getUrlImage(restaurant.strSupplierImage)
+              : imgDefault
           }
+          onError={(e) => {
+            (e.currentTarget as HTMLImageElement).src = imgDefault;
+          }}
           alt={restaurant?.strSupplierName}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
         />
@@ -120,13 +127,12 @@ const RestaurantCardGrid = ({
 
           <button
             onClick={() =>
-              router.replaceParams(
-                paths.shop.restaurant.detail,
-                {
-                  item: restaurant,
-                }
-              )
-            }
+            router.pushQuery(
+              paths.shop.restaurant.detail,
+              { company, restaurantId: restaurant?.strSupplierGUID },
+              { item: restaurant }
+            )
+          }
             className="
             cursor-pointer
               rounded-lg
@@ -154,12 +160,14 @@ const RestaurantCardGrid = ({
 /* LIST CARD */
 /* ─────────────────────────────────────────────────────────── */
 
-const RestaurantCardList = ({
+export const RestaurantCardList = ({
   restaurant,
 }: {
   restaurant: any;
 }) => {
   const router = useRouter();
+  const location = useLocation();
+  const company = new URLSearchParams(location.search).get("company") || "";
   const { t } = useTranslate("restaurant");
   const { selectedCurrency } = useListCurrency();
 
@@ -254,13 +262,12 @@ const RestaurantCardList = ({
           {/* BUTTON */}
           <button
             onClick={() =>
-              router.replaceParams(
-                paths.shop.restaurant.detail,
-                {
-                  item: restaurant,
-                }
-              )
-            }
+            router.pushQuery(
+              paths.shop.restaurant.detail,
+              { company, restaurantId: restaurant?.strSupplierGUID },
+              { item: restaurant }
+            )
+          }
             className="
               rounded-xl
               bg-[#2563eb]
@@ -361,13 +368,14 @@ export const RestaurantList = () => {
     "grid" | "list"
   >("grid");
 
-  const [filters] = useState({
+  const [filters, setFilters] = useState({
     page: 1,
-    pageSize: 15,
+    pageSize: 12,
   });
 
   const {
     restaurantData = [],
+    totalPages = 1,
     restaurantLoading,
     restaurantError,
   } = useListRestaurant(filters);
@@ -458,6 +466,18 @@ export const RestaurantList = () => {
               )
           )}
       </div>
+      {/* PAGINATION */}
+      {!restaurantLoading && totalPages > 1 && (
+        <div className="mt-8 flex justify-center">
+          <Pagination
+            currentPage={filters.page}
+            totalPages={totalPages}
+            onPageChange={(newPage) =>
+              setFilters((prev) => ({ ...prev, page: newPage }))
+            }
+          />
+        </div>
+      )}
     </section>
   );
 };

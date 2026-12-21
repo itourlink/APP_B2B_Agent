@@ -33,5 +33,7 @@
   "searchPlaceholder": "Поиск...",
   "checkInCheckOutDate": "Дата заезда - Дата выезда",
   "redirectingPage": "Перенаправление...",
-  "adults": "Взрослые"
+  "adults": "Взрослые",
+  "checkInDate": "Дата",
+  "guests": "Гости"
 }
