@@ -774,7 +774,7 @@ const FlightDetail = () => {
                     max={Math.max(durationBounds[1], 1)}
                     value={draftDurationRange}
                     disabled={durationBounds[1] <= 0}
-                    onChange={(val) =>
+                    onChange={(val: number | readonly number[]) =>
                       setDraftDurationRange(val as [number, number])
                     }
                   />
@@ -796,7 +796,7 @@ const FlightDetail = () => {
                     max={Math.max(priceBounds[1], 1)}
                     value={draftPriceRange}
                     disabled={priceBounds[1] <= 0}
-                    onChange={(val) =>
+                    onChange={(val: number | readonly number[]) =>
                       setDraftPriceRange(val as [number, number])
                     }
                   />

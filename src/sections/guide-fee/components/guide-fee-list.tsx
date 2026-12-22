@@ -526,7 +526,9 @@ const GuideFeeList = () => {
                 max={Math.max(priceBounds[1], 1)}
                 value={draftPriceRange}
                 disabled={priceBounds[1] <= 0}
-                onChange={(val) => setDraftPriceRange(val as [number, number])}
+                onChange={(val: number | readonly number[]) =>
+                  setDraftPriceRange(val as [number, number])
+                }
               />
               <div className="mt-1 flex justify-between text-xs text-gray-600">
                 <span>
