@@ -13,6 +13,7 @@ import { format } from "date-fns";
 import ReactSlider from "react-slider";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
+import DOMPurify from "dompurify";
 
 import imgDefault from "@/assets/images/default-image.jpg";
 import { useListCurrency } from "@/components/currency/useListCurrency";
@@ -732,7 +733,7 @@ const RestaurantDetail = () => {
                   <div
                     className="leading-relaxed"
                     dangerouslySetInnerHTML={{
-                      __html: restaurant.strDescription,
+                      __html: DOMPurify.sanitize(restaurant.strDescription),
                     }}
                   />
                 ) : (

@@ -589,6 +589,10 @@ const SearchView = () => {
           isQuick ? QUERY_KEYS.HOTEL.LIST_SEARCH_HOTEL : QUERY_KEYS.HOTEL.LIST_HOTEL,
         ],
       });
+    } else if (isSearchRestaurant) {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.RESTAURANT.LIST_RESTAURANT],
+      });
     } else {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.TOUR.LIST_TOUR_PUBLISH],
