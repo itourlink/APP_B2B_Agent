@@ -7,6 +7,8 @@ import { useListHotel, useSearchHotel } from "@/hooks/actions/useHotel";
 import { useListBoat } from "@/hooks/actions/useBoat";
 import { useListVehicle, useListVehicleMappingPrice } from "@/hooks/actions/useVehicle";
 import { useListRestaurant } from "@/hooks/actions/useRestaurant";
+import { useListGuideFee } from "@/hooks/actions/useGuideFee";
+import { useListFlight } from "@/hooks/actions/useFilght";
 import SearchFilter from "./search-filter";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LayoutGrid, List } from "lucide-react";
@@ -28,6 +30,13 @@ import { RestaurantSearch } from "../restaurant/components/restaurant-search";
 import {
   RestaurantCardGrid,
 } from "../restaurant/components/restaurant-list";
+import { GuideFeeSearch } from "../guide-fee/components/guide-fee-search";
+import {
+  GuideCardGrid,
+  GuideCardList,
+} from "../guide-fee/components/guide-fee-list";
+import { FlightSearch } from "../flight/components/flight-search";
+import { FlightCard } from "../flight/components/flight-list";
 import { HotelCard } from "../hotel/components/hotel-card";
 import { useTranslate } from "@/locales";
 import { useCurrency } from "@/components/currency/useCurrency";
@@ -83,26 +92,58 @@ const SearchView = () => {
       return null;
     }
   }, [location.search]);
+
+  const guideSearchSnapshot = useMemo(() => {
+    const raw = urlParams.get("guideSearchState");
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }, [location.search]);
+
+  const flightSearchSnapshot = useMemo(() => {
+    const raw = urlParams.get("flightSearchState");
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }, [location.search]);
   const [pageSeries, setPageSeries] = useState(1);
   const [pageTour, setPageTour] = useState(1);
   const [pageHotel, setPageHotel] = useState(1);
   const [pageBoat, setPageBoat] = useState(1);
   const [pageVehicle, setPageVehicle] = useState(1);
   const [pageRestaurant, setPageRestaurant] = useState(1);
+  const [pageGuide, setPageGuide] = useState(1);
+  const [pageFlight, setPageFlight] = useState(1);
   const [boatViewMode, setBoatViewMode] = useState<"list" | "grid">("list");
   const [vehicleViewMode, setVehicleViewMode] = useState<"list" | "grid">("list");
+  const [guideViewMode, setGuideViewMode] = useState<"list" | "grid">("grid");
+  const [flightViewMode, setFlightViewMode] = useState<"list" | "grid">("grid");
   const [boatMaxPrice, setBoatMaxPrice] = useState<number | undefined>(undefined);
   const [vehicleMaxPrice, setVehicleMaxPrice] = useState<number | undefined>(undefined);
+  const [guideMaxPrice, setGuideMaxPrice] = useState<number | undefined>(undefined);
+  const [flightMaxPrice, setFlightMaxPrice] = useState<number | undefined>(undefined);
   const mode = state?.mode; // "quick" | "list"
   const isQuick = mode === "quick";
   const isSearchBoat = searchType === "boat" || Boolean(state?.isSearchBoat);
   const isSearchVehicle = searchType === "vehicle" || Boolean(state?.isSearchVehicle);
   const isSearchRestaurant =
     searchType === "restaurant" || Boolean(state?.isSearchRestaurant);
+  const isSearchGuide =
+    searchType === "guide" || Boolean(state?.isSearchGuide);
+  const isSearchFlight =
+    searchType === "flight" || Boolean(state?.isSearchFlight);
   const isSearchHotel =
     !isSearchBoat &&
     !isSearchVehicle &&
     !isSearchRestaurant &&
+    !isSearchGuide &&
+    !isSearchFlight &&
     (mode === "quick" || Boolean(state?.isSearchHotel));
 
   const [pageSize, setPageSize] = useState(9);
@@ -115,6 +156,8 @@ const SearchView = () => {
     setPageBoat(1);
     setPageVehicle(1);
     setPageRestaurant(1);
+    setPageGuide(1);
+    setPageFlight(1);
   };
 
   const getTotalPages = (listData: any, pageSize: number) => {
@@ -211,6 +254,18 @@ const SearchView = () => {
   const [tempHotelFilter, setTempHotelFilter] = useState(hotelFilter);
   const [tempBoatFilter, setTempBoatFilter] = useState(boatFilter);
   const [tempVehicleFilter, setTempVehicleFilter] = useState(vehicleFilter);
+  const [guideFilter, setGuideFilter] = useState({
+    strFilterSupplierName: null,
+    strPriceFromRange: null,
+    strListEasiaCateID: null,
+  });
+  const [tempGuideFilter, setTempGuideFilter] = useState(guideFilter);
+  const [flightFilter, setFlightFilter] = useState({
+    strFilterSupplierName: null,
+    strPriceFromRange: null,
+    strListEasiaCateID: null,
+  });
+  const [tempFlightFilter, setTempFlightFilter] = useState(flightFilter);
 
   useEffect(() => {
     setTempHotelFilter(hotelFilter);
@@ -223,6 +278,14 @@ const SearchView = () => {
   useEffect(() => {
     setTempVehicleFilter(vehicleFilter);
   }, [vehicleFilter]);
+
+  useEffect(() => {
+    setTempGuideFilter(guideFilter);
+  }, [guideFilter]);
+
+  useEffect(() => {
+    setTempFlightFilter(flightFilter);
+  }, [flightFilter]);
 
   useEffect(() => {
     setTempSeriesFilter(seriesFilter);
@@ -240,12 +303,14 @@ const SearchView = () => {
     !isSearchBoat &&
     !isSearchVehicle &&
     !isSearchRestaurant &&
+    !isSearchGuide &&
+    !isSearchFlight &&
     Number(tourFilter?.intCateID) === 33;
 
   useListCateByCompanyGUID(isFixedTourSearch);
 
   const { tdpData, tdpLoading } = useListTourPublish(
-    !isSeries && !isSearchHotel && !isSearchBoat && !isSearchVehicle && !isSearchRestaurant
+    !isSeries && !isSearchHotel && !isSearchBoat && !isSearchVehicle && !isSearchRestaurant && !isSearchGuide && !isSearchFlight
       ? {
         ...searchTourPayload,
         page: pageTour,
@@ -346,6 +411,64 @@ const SearchView = () => {
       }
       : { enabled: false }
   );
+
+  // LIST GUIDE FEE
+  const guideParams = guideSearchSnapshot?.draftFilters || {};
+  const listGuide = useListGuideFee(
+    isSearchGuide
+      ? {
+        strFilterLocationCode: guideParams?.strFilterLocationCode || null,
+        strFilterSupplierName:
+          guideFilter?.strFilterSupplierName ||
+          (!guideParams?.strFilterLocationCode
+            ? guideParams?.strFilterSupplierName
+            : null) ||
+          null,
+        strPriceFromRange: guideFilter?.strPriceFromRange || null,
+        strListEasiaCateID: guideFilter?.strListEasiaCateID || null,
+        dtmDateStart: guideParams?.dtmDateStart ?? null,
+        page: pageGuide,
+        pageSize,
+        enabled: true,
+      }
+      : { page: 1, pageSize, enabled: false },
+  );
+
+  useEffect(() => {
+    const apiMax = Number(listGuide.guideFeeData?.[0]?.dblMaxPriceFrom ?? 0);
+    if (isSearchGuide && apiMax > 0 && !guideMaxPrice) {
+      setGuideMaxPrice(apiMax);
+    }
+  }, [isSearchGuide, listGuide.guideFeeData, guideMaxPrice]);
+
+  // LIST FLIGHT
+  const flightParams = flightSearchSnapshot?.draftFilters || {};
+  const listFlight = useListFlight(
+    isSearchFlight
+      ? {
+        strFilterLocationCode: flightParams?.strFilterLocationCode || null,
+        strFilterSupplierName:
+          flightFilter?.strFilterSupplierName ||
+          (!flightParams?.strFilterLocationCode
+            ? flightParams?.strFilterSupplierName
+            : null) ||
+          null,
+        strPriceFromRange: flightFilter?.strPriceFromRange || null,
+        strListEasiaCateID: flightFilter?.strListEasiaCateID || null,
+        dtmDateStart: flightParams?.dtmDateStart ?? null,
+        page: pageFlight,
+        pageSize,
+        enabled: true,
+      }
+      : { page: 1, pageSize, enabled: false },
+  );
+
+  useEffect(() => {
+    const apiMax = Number(listFlight.flightData?.[0]?.dblMaxPriceFrom ?? 0);
+    if (isSearchFlight && apiMax > 0 && !flightMaxPrice) {
+      setFlightMaxPrice(apiMax);
+    }
+  }, [isSearchFlight, listFlight.flightData, flightMaxPrice]);
 
   // LIST BOAT
   const listBoat = useListBoat(
@@ -456,7 +579,9 @@ const SearchView = () => {
     setPageBoat(1);
     setPageVehicle(1);
     setPageRestaurant(1);
-  }, [isSeries, isSearchHotel, isSearchBoat, isSearchVehicle, isSearchRestaurant]);
+    setPageGuide(1);
+    setPageFlight(1);
+  }, [isSeries, isSearchHotel, isSearchBoat, isSearchVehicle, isSearchRestaurant, isSearchGuide, isSearchFlight]);
 
   // ================= RAW DATA =================
   const rawData = useMemo(() => {
@@ -548,9 +673,13 @@ const SearchView = () => {
     (isSearchBoat && listBoat.boatLoading) ||
     (isSearchVehicle && vehicleLoadingState) ||
     (isSearchRestaurant && listRestaurant.restaurantLoading) ||
+    (isSearchGuide && listGuide.guideFeeLoading) ||
+    (isSearchFlight && listFlight.flightLoading) ||
     (!isSearchBoat &&
       !isSearchVehicle &&
       !isSearchRestaurant &&
+      !isSearchGuide &&
+      !isSearchFlight &&
       !isSearchHotel &&
       (tsLoading || tdpLoading)) ||
     hotelLoadingState;
@@ -561,7 +690,11 @@ const SearchView = () => {
       ? vehicleTotalRecords
       : isSearchRestaurant
         ? listRestaurant.totalRecords
-        : rawData?.[0]?.intTotalRecords || 0;
+        : isSearchGuide
+          ? listGuide.totalRecords
+          : isSearchFlight
+            ? listFlight.totalRecords
+            : rawData?.[0]?.intTotalRecords || 0;
 
   const [selectedDates, setSelectedDates] = useState<Record<string, string>>({});
   const prevLocationKeyRef = useRef(location.key);
@@ -592,6 +725,14 @@ const SearchView = () => {
     } else if (isSearchRestaurant) {
       queryClient.invalidateQueries({
         queryKey: [QUERY_KEYS.RESTAURANT.LIST_RESTAURANT],
+      });
+    } else if (isSearchGuide) {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.GUIDE_FEE.LIST_GUIDE_FEE],
+      });
+    } else if (isSearchFlight) {
+      queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.FLIGHT.LIST_FLIGHT],
       });
     } else {
       queryClient.invalidateQueries({
@@ -666,6 +807,8 @@ const SearchView = () => {
     setPageBoat(1);
     setPageVehicle(1);
     setPageRestaurant(1);
+    setPageGuide(1);
+    setPageFlight(1);
 
     if (prevLocationKeyRef.current !== location.key) {
       prevLocationKeyRef.current = location.key;
@@ -712,6 +855,14 @@ const SearchView = () => {
         {searchType === "restaurant" && (
           <RestaurantSearch />
         )}
+
+        {searchType === "guide" && (
+          <GuideFeeSearch />
+        )}
+
+        {searchType === "flight" && (
+          <FlightSearch />
+        )}
       </div>
 
       <div className="mt-20 max-w-7xl mx-auto px-4 pb-10">
@@ -721,7 +872,7 @@ const SearchView = () => {
             <div className="lg:col-span-3">
               <SearchFilter
                 isSeries={isSeries}
-                isHotel={isSearchHotel || isSearchBoat || isSearchVehicle}
+                isHotel={isSearchHotel || isSearchBoat || isSearchVehicle || isSearchGuide || isSearchFlight}
                 isBoat={isSearchBoat}
                 isVehicle={isSearchVehicle}
                 isQuick={isQuick}
@@ -730,7 +881,11 @@ const SearchView = () => {
                     ? boatMaxPrice
                     : isSearchVehicle
                       ? vehicleMaxPrice
-                      : undefined
+                      : isSearchGuide
+                        ? guideMaxPrice
+                        : isSearchFlight
+                          ? flightMaxPrice
+                          : undefined
                 }
 
                 tourFilter={
@@ -738,9 +893,13 @@ const SearchView = () => {
                     ? tempBoatFilter
                     : isSearchVehicle
                       ? tempVehicleFilter
-                      : isSearchHotel
-                        ? tempHotelFilter
-                        : tempTourFilter
+                      : isSearchGuide
+                        ? tempGuideFilter
+                        : isSearchFlight
+                          ? tempFlightFilter
+                          : isSearchHotel
+                            ? tempHotelFilter
+                            : tempTourFilter
                 }
 
                 setTourFilter={
@@ -748,9 +907,13 @@ const SearchView = () => {
                     ? setTempBoatFilter
                     : isSearchVehicle
                       ? setTempVehicleFilter
-                      : isSearchHotel
-                        ? setTempHotelFilter
-                        : setTempTourFilter
+                      : isSearchGuide
+                        ? setTempGuideFilter
+                        : isSearchFlight
+                          ? setTempFlightFilter
+                          : isSearchHotel
+                            ? setTempHotelFilter
+                            : setTempTourFilter
                 }
 
                 seriesFilter={tempSeriesFilter}
@@ -767,6 +930,16 @@ const SearchView = () => {
                       ...tempVehicleFilter,
                     });
                     setPageVehicle(1);
+                  } else if (isSearchGuide) {
+                    setGuideFilter({
+                      ...tempGuideFilter,
+                    });
+                    setPageGuide(1);
+                  } else if (isSearchFlight) {
+                    setFlightFilter({
+                      ...tempFlightFilter,
+                    });
+                    setPageFlight(1);
                   } else if (isSeries) {
                     setSeriesFilter({
                       ...tempSeriesFilter,
@@ -804,16 +977,20 @@ const SearchView = () => {
                 {loading ? t("loading") : t("searchResultCount", { count: resultCount })}
               </div>
 
-              {(isSearchBoat || isSearchVehicle) && (
+              {(isSearchBoat || isSearchVehicle || isSearchGuide || isSearchFlight) && (
                 <div className="flex items-center gap-1 rounded-lg border border-gray-200 bg-gray-50 p-1">
                   <button
                     type="button"
                     onClick={() =>
                       isSearchBoat
                         ? setBoatViewMode("grid")
-                        : setVehicleViewMode("grid")
+                        : isSearchGuide
+                          ? setGuideViewMode("grid")
+                          : isSearchFlight
+                            ? setFlightViewMode("grid")
+                            : setVehicleViewMode("grid")
                     }
-                    className={`cursor-pointer rounded-md p-1.5 transition-all ${(isSearchBoat ? boatViewMode : vehicleViewMode) === "grid"
+                    className={`cursor-pointer rounded-md p-1.5 transition-all ${(isSearchBoat ? boatViewMode : isSearchGuide ? guideViewMode : isSearchFlight ? flightViewMode : vehicleViewMode) === "grid"
                         ? "bg-[#2566b0] text-white shadow-sm"
                         : "text-gray-400 hover:bg-gray-200"
                       }`}
@@ -825,9 +1002,13 @@ const SearchView = () => {
                     onClick={() =>
                       isSearchBoat
                         ? setBoatViewMode("list")
-                        : setVehicleViewMode("list")
+                        : isSearchGuide
+                          ? setGuideViewMode("list")
+                          : isSearchFlight
+                            ? setFlightViewMode("list")
+                            : setVehicleViewMode("list")
                     }
-                    className={`cursor-pointer rounded-md p-1.5 transition-all ${(isSearchBoat ? boatViewMode : vehicleViewMode) === "list"
+                    className={`cursor-pointer rounded-md p-1.5 transition-all ${(isSearchBoat ? boatViewMode : isSearchGuide ? guideViewMode : isSearchFlight ? flightViewMode : vehicleViewMode) === "list"
                         ? "bg-[#2566b0] text-white shadow-sm"
                         : "text-gray-400 hover:bg-gray-200"
                       }`}
@@ -1093,15 +1274,111 @@ const SearchView = () => {
               </>
             )}
 
+            {/* GUIDE FEE */}
+            {isSearchGuide && (
+              <>
+                {listGuide.guideFeeLoading ? (
+                  <div className="flex items-center justify-center py-20">
+                    <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
+                  </div>
+                ) : (
+                  <>
+                    {listGuide.guideFeeData.length > 0 ? (
+                      guideViewMode === "grid" ? (
+                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                          {listGuide.guideFeeData.map((guide: any) => (
+                            <GuideCardGrid
+                              key={guide?.strSupplierGUID}
+                              guide={guide}
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="flex flex-col gap-4">
+                          {listGuide.guideFeeData.map((guide: any) => (
+                            <GuideCardList
+                              key={guide?.strSupplierGUID}
+                              guide={guide}
+                            />
+                          ))}
+                        </div>
+                      )
+                    ) : (
+                      <div className="flex w-full items-center justify-center py-20 text-gray-500">
+                        {t("noData")}
+                      </div>
+                    )}
+
+                    {listGuide.totalRecords > 0 && (
+                      <Pagination
+                        currentPage={pageGuide}
+                        onPageChange={setPageGuide}
+                        totalPages={listGuide.totalPages || 1}
+                        totalRecords={listGuide.totalRecords}
+                        recordsPerPage={pageSize}
+                        onRecordsPerPageChange={handlePageSizeChange}
+                      />
+                    )}
+                  </>
+                )}
+              </>
+            )}
+
+            {/* FLIGHT */}
+            {isSearchFlight && (
+              <>
+                {listFlight.flightLoading ? (
+                  <div className="flex items-center justify-center py-20">
+                    <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600" />
+                  </div>
+                ) : (
+                  <>
+                    {listFlight.flightData.length > 0 ? (
+                      <div
+                        className={
+                          flightViewMode === "grid"
+                            ? "grid grid-cols-1 gap-5 md:grid-cols-2"
+                            : "flex flex-col gap-4"
+                        }
+                      >
+                        {listFlight.flightData.map((flight: any) => (
+                          <FlightCard
+                            key={flight?.strSupplierGUID}
+                            flight={flight}
+                            viewMode={flightViewMode}
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="flex w-full items-center justify-center py-20 text-gray-500">
+                        {t("noData")}
+                      </div>
+                    )}
+
+                    {listFlight.totalRecords > 0 && (
+                      <Pagination
+                        currentPage={pageFlight}
+                        onPageChange={setPageFlight}
+                        totalPages={listFlight.totalPages || 1}
+                        totalRecords={listFlight.totalRecords}
+                        recordsPerPage={pageSize}
+                        onRecordsPerPageChange={handlePageSizeChange}
+                      />
+                    )}
+                  </>
+                )}
+              </>
+            )}
+
             {/* TOUR */}
-            {!loading && !isSeries && !isSearchHotel && !isSearchBoat && !isSearchVehicle && !isSearchRestaurant && (
+            {!loading && !isSeries && !isSearchHotel && !isSearchBoat && !isSearchVehicle && !isSearchRestaurant && !isSearchGuide && !isSearchFlight && (
               <div className="grid grid-cols-3 gap-6">
                 {rawData.map((item: any) => (
                   <TourListCard key={item?.strTourGUID} tour={item} />
                 ))}
               </div>
             )}
-            {!isSeries && !isSearchHotel && !isSearchBoat && !isSearchVehicle && !isSearchRestaurant && !tdpLoading && (
+            {!isSeries && !isSearchHotel && !isSearchBoat && !isSearchVehicle && !isSearchRestaurant && !isSearchGuide && !isSearchFlight && !tdpLoading && (
               <Pagination
                 currentPage={pageTour}
                 onPageChange={setPageTour}

@@ -5,7 +5,8 @@ import { useListCompanyOwner } from "./useCompanyOwner";
 import { QUERY_KEYS } from "./query-keys";
 import { useCurrency } from "@/components/currency/useCurrency";
 
-const fetchListGuideFee = async (body: any) => {
+// ─── List ─────────────────────────────────────────────────────────────────────
+const fetchListGuideFee = async (body: Record<string, unknown>) => {
   const res = await apiClient.post("supplier/GetListSupplierByAgent", body);
   return res.data;
 };
@@ -13,36 +14,47 @@ const fetchListGuideFee = async (body: any) => {
 export const useListGuideFee = (filters: {
   page: number;
   pageSize: number;
+  strSupplierGUID?: string | null;
+  strFilterSupplierName?: string | null;
+  strFilterLocationCode?: string | null;
+  strPriceFromRange?: string | null;
+  dtmDateStart?: string | null;
+  strListEasiaCateID?: string | null;
+  strOrder?: string | null;
+  enabled?: boolean;
 }) => {
   const { user } = useUser();
   const { coData } = useListCompanyOwner();
   const { currencyId } = useCurrency();
+
   const query = useQuery({
     queryKey: [
       QUERY_KEYS.GUIDE_FEE.LIST_GUIDE_FEE,
       filters,
+      user?.strUserGUID,
       user?.strCompanyGUID,
       coData?.strCompanyGUID,
       currencyId,
     ],
     queryFn: () =>
       fetchListGuideFee({
-        strCompanyPartnerGUID: user?.strCompanyGUID,
-        strCompanyOwnerGUID: coData?.strCompanyGUID,
-        intCurrencyID: currencyId,
-        strSupplierGUID: null,
-        strFilterSupplierName: null,
-        strFilterLocationCode: null,
-        strPriceFromRange: null,
-        dtmDateStart: null,
+        strUserGUID: user?.strUserGUID ?? null,
+        strCompanyPartnerGUID: user?.strCompanyGUID ?? null,
+        strCompanyOwnerGUID: coData?.strCompanyGUID ?? null,
+        intCurrencyID: currencyId ?? null,
+        strSupplierGUID: filters.strSupplierGUID ?? null,
+        strFilterSupplierName: filters.strFilterSupplierName ?? null,
+        strFilterLocationCode: filters.strFilterLocationCode ?? null,
+        strPriceFromRange: filters.strPriceFromRange ?? null,
+        dtmDateStart: filters.dtmDateStart ?? null,
         intCateID: 8,
-        strListEasiaCateID: null,
+        strListEasiaCateID: filters.strListEasiaCateID ?? null,
         intCurPage: filters.page,
         intPageSize: filters.pageSize,
-        strOrder: null,
+        strOrder: filters.strOrder ?? null,
         tblsReturn: "[0]",
       }),
-    enabled: !!user && !!coData,
+    enabled: !!user && !!coData && (filters.enabled ?? true),
     placeholderData: keepPreviousData,
   });
 
@@ -54,12 +66,13 @@ export const useListGuideFee = (filters: {
     guideFeeData: listData,
     totalRecords,
     totalPages,
-    guideFeeLoading: query.isLoading,
+    guideFeeLoading: query.isFetching,
     guideFeeError: query.isError,
   };
 };
 
-const fetchDetailGuideFee = async (body: any) => {
+// ─── Detail ───────────────────────────────────────────────────────────────────
+const fetchDetailGuideFee = async (body: Record<string, unknown>) => {
   const res = await apiClient.post("supplier/GetListSupplierByAgent", body);
   return res.data;
 };
@@ -80,12 +93,14 @@ export const useDetailGuideFee = (filters?: {
     queryKey: [
       QUERY_KEYS.GUIDE_FEE.DETAIL_GUIDE_FEE,
       filters,
+      user?.strUserGUID,
       user?.strCompanyGUID,
       coData?.strCompanyGUID,
       currencyId,
     ],
     queryFn: () =>
       fetchDetailGuideFee({
+        strUserGUID: user?.strUserGUID ?? null,
         strCompanyPartnerGUID: user?.strCompanyGUID ?? null,
         strCompanyOwnerGUID: coData?.strCompanyGUID ?? null,
         strSupplierGUID: filters?.strSupplierGUID ?? null,
@@ -101,7 +116,7 @@ export const useDetailGuideFee = (filters?: {
         strOrder: null,
         tblsReturn: "[0][1]",
       }),
-    enabled: !!user && !!coData,
+    enabled: !!user && !!coData && !!filters?.strSupplierGUID,
     placeholderData: keepPreviousData,
   });
 
@@ -109,21 +124,18 @@ export const useDetailGuideFee = (filters?: {
   const totalRecords = listData?.[0]?.[0]?.intTotalRecords || 0;
   const totalPages = Math.ceil(totalRecords / pageSize);
 
-
   return {
     gfData: listData,
     totalPages,
     totalRecords,
-    dgfLoading: query.isLoading,
+    dgfLoading: query.isFetching,
     dgfError: query.isError,
     refetch: query.refetch,
   };
 };
 
-
-// tabe 
-
-const fetchMappingPrice = async (body: any) => {
+// ─── Mapping Price (Guide Fee Table) ──────────────────────────────────────────
+const fetchMappingPrice = async (body: Record<string, unknown>) => {
   const res = await apiClient.post(
     "supplier/GetListSupplierMappingPriceForGuideByAgent",
     body,
@@ -135,44 +147,179 @@ export const useListMappingPrice = (filters?: {
   page?: number | null;
   pageSize?: number | null;
   strSupplierGUID?: string | null;
-  tblsReturn?: any;
+  strCompanyOwnerGUID?: string | null;
+  strPriceLevelGUID?: string | null;
+  dtmDateStart?: string | null;
+  strFilterLocationCode?: string | null;
+  strFilterItemTypeName?: string | null;
+  intTotalPax?: number | null;
+  strDurationRange?: string | null;
+  strPriceRange?: string | null;
+  strOrder?: string | null;
+  tblsReturn?: string;
+  enabled?: boolean;
 }) => {
   const page = filters?.page ?? 1;
   const pageSize = filters?.pageSize ?? 10;
   const { user } = useUser();
   const { coData } = useListCompanyOwner();
+  const { currencyId } = useCurrency();
+
+  const effectiveCompanyOwnerGUID =
+    filters?.strCompanyOwnerGUID ?? coData?.strCompanyGUID ?? null;
+  const effectivePriceLevelGUID =
+    filters?.strPriceLevelGUID ?? coData?.strPriceLevelGUID ?? null;
 
   const query = useQuery({
-    queryKey: [QUERY_KEYS.BOAT.LIST_MAPPING_PRICE, filters],
+    queryKey: [
+      QUERY_KEYS.GUIDE_FEE.LIST_MAPPING_PRICE,
+      filters,
+      user?.strUserGUID,
+      user?.strCompanyGUID,
+      effectiveCompanyOwnerGUID,
+      effectivePriceLevelGUID,
+      currencyId,
+    ],
     queryFn: () =>
       fetchMappingPrice({
+        strUserGUID: user?.strUserGUID ?? null,
         strSupplierMappingPriceGUID: null,
-        strCompanyPartnerGUID: user?.strCompanyGUID,
-        strSupplierGUID: filters?.strSupplierGUID || null,
-        strPriceLevelGUID: coData?.strPriceLevelGUID,
-        strCompanyOwnerGUID: coData?.strCompanyGUID,
-        dtmDateStart: "2026-04-16",
-        strFilterLocationCode: null,
-        strFilterItemTypeName: null,
-        intTotalPax: 1,
-        strPriceRange: null,
+        strCompanyPartnerGUID: user?.strCompanyGUID ?? null,
+        strSupplierGUID: filters?.strSupplierGUID ?? null,
+        strPriceLevelGUID: effectivePriceLevelGUID,
+        strCompanyOwnerGUID: effectiveCompanyOwnerGUID,
+        dtmDateStart: filters?.dtmDateStart ?? null,
+        strFilterLocationCode: filters?.strFilterLocationCode ?? null,
+        strFilterItemTypeName: filters?.strFilterItemTypeName ?? null,
+        intTotalPax: filters?.intTotalPax ?? null,
+        strDurationRange: filters?.strDurationRange ?? null,
+        strPriceRange: filters?.strPriceRange ?? null,
         intCurPage: page,
         intPageSize: pageSize,
-        strOrder: null,
-        tblsReturn: filters?.tblsReturn,
+        strOrder: filters?.strOrder ?? null,
+        tblsReturn: filters?.tblsReturn ?? "[0]",
       }),
+    enabled:
+      !!user &&
+      !!effectiveCompanyOwnerGUID &&
+      !!filters?.strSupplierGUID &&
+      (filters?.enabled ?? true),
     placeholderData: keepPreviousData,
   });
 
   const listData = query.data?.[0] ?? [];
   const totalRecords = listData?.[0]?.intTotalRecords || 0;
-  const totalPages = Math.ceil(totalRecords / pageSize);
+  const totalPages = pageSize ? Math.ceil(totalRecords / pageSize) : 0;
 
   return {
     mpData: listData,
     totalRecords,
     totalPages,
-    mpLoading: query.isLoading,
+    mpLoading: query.isFetching,
     mpError: query.isError,
+    refetchMp: query.refetch,
+  };
+};
+
+// ─── Images ───────────────────────────────────────────────────────────────────
+const fetchListGuideFeeImage = async (body: Record<string, unknown>) => {
+  const res = await apiClient.post("supplier/GetListSupplierImageFile", body);
+  return res.data;
+};
+
+export const useListGuideFeeImage = (filters?: {
+  page?: number | null;
+  pageSize?: number | null;
+  strSupplierGUID?: string | null;
+}) => {
+  const { user } = useUser();
+
+  const query = useQuery({
+    queryKey: [
+      QUERY_KEYS.GUIDE_FEE.LIST_IMAGE,
+      user?.strUserGUID,
+      filters?.strSupplierGUID,
+    ],
+    queryFn: () =>
+      fetchListGuideFeeImage({
+        strUserGUID: user?.strUserGUID ?? null,
+        strSupplierImageFileGUID: null,
+        strSupplierGUID: filters?.strSupplierGUID ?? null,
+        strItemTypeGUID: null,
+        intCurPage: filters?.page ?? null,
+        intPageSize: filters?.pageSize ?? null,
+        strOrder: null,
+        tblsReturn: "[0]",
+      }),
+    enabled: !!user?.strUserGUID && !!filters?.strSupplierGUID,
+    placeholderData: keepPreviousData,
+  });
+
+  const listData = query.data?.[0] ?? [];
+  return {
+    imgData: listData,
+    imgLoading: query.isLoading,
+    imgError: query.isError,
+  };
+};
+
+// ─── Search Destinations (intCateID: 8) ───────────────────────────────────────
+const fetchSearchDesGuideFee = async (
+  endpoint: string,
+  body: Record<string, unknown>,
+) => {
+  const res = await apiClient.post(endpoint, body);
+  return res.data;
+};
+
+export const useSearchDesGuideFee = (filters?: {
+  page?: number;
+  pageSize?: number;
+  strFilterDestinationName?: string;
+  isItinerary?: boolean;
+}) => {
+  const { user } = useUser();
+  const { coData } = useListCompanyOwner();
+
+  const page = filters?.page ?? 1;
+  const pageSize = filters?.pageSize ?? 10;
+  const keyword = filters?.strFilterDestinationName?.trim() || "";
+  const isItinerary = Boolean(filters?.isItinerary);
+  const endpoint = isItinerary
+    ? "system/GetListDestinationForItineraryByAgent"
+    : "system/GetListDestinationForSuppByAgent";
+
+  const query = useQuery({
+    queryKey: [
+      QUERY_KEYS.GUIDE_FEE.LIST_GUIDE_FEE,
+      "search-destination",
+      endpoint,
+      keyword,
+      page,
+      pageSize,
+      user?.strUserGUID,
+      user?.strCompanyGUID,
+      coData?.strCompanyGUID,
+    ],
+    queryFn: () =>
+      fetchSearchDesGuideFee(endpoint, {
+        strUserGUID: user?.strUserGUID ?? null,
+        strCompanyPartnerGUID: user?.strCompanyGUID ?? null,
+        strCompanyOwnerGUID: coData?.strCompanyGUID ?? null,
+        intCateID: 8,
+        strFilterDestinationName: keyword || null,
+        intCurPage: page,
+        intPageSize: pageSize,
+        strOrder: null,
+        tblsReturn: "[0]",
+      }),
+    enabled: !!user && !!coData && keyword.length > 0,
+    placeholderData: keepPreviousData,
+  });
+
+  return {
+    searchDesData: query.data ?? [],
+    searchDesLoading: query.isFetching,
+    searchDesError: query.isError,
   };
 };

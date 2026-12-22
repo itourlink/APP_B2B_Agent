@@ -1,98 +1,119 @@
-import { useState } from "react";
-
+import { useEffect, useRef, useState } from "react";
 import {
-  Star,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Filter,
   LayoutGrid,
   List,
   MapPin,
+  RefreshCcw,
+  Star,
+  X,
 } from "lucide-react";
+import { format } from "date-fns";
+import ReactSlider from "react-slider";
 
+import imgDefault from "@/assets/images/default-image.jpg";
+import { useListCurrency } from "@/components/currency/useListCurrency";
+import { DatePopup } from "@/components/generic-filter/date-popup";
 import { useListFlight } from "@/hooks/actions/useFilght";
-
+import { useListSQLData } from "@/hooks/actions/useSql";
+import { useTranslate } from "@/locales";
 import { useRouter } from "@/routes/hooks/use-router";
 import { paths } from "@/routes/paths";
-
 import { getUrlImage } from "@/utils/format-image";
 import { fCurrency } from "@/utils/format-number";
-import { useListCurrency } from "@/components/currency/useListCurrency";
-import { useTranslate } from "@/locales";
+import { FlightSearch } from "./flight-search";
+
+const formatPriceFrom = (price: unknown, currency?: string) =>
+  Number(price) > 0 ? fCurrency(Number(price), currency) : "N/A";
+
+const useNavigateToFlightDetail = () => {
+  const router = useRouter();
+  return (flight: any) => {
+    const company = new URLSearchParams(window.location.search).get("company");
+    router.pushQuery(
+      paths.shop.flight.detail,
+      {
+        ...(company ? { company } : {}),
+        ...(flight?.strSupplierGUID
+          ? { supplierGuid: flight.strSupplierGUID }
+          : {}),
+      },
+      { item: flight },
+    );
+  };
+};
 
 /* ───────────────────────────────────────── */
-/* FLIGHT CARD */
+/* FLIGHT CARD (Grid & List) */
 /* ───────────────────────────────────────── */
 
-const FlightCard = ({
+export const FlightCard = ({
   flight,
   viewMode,
-}: any) => {
-  const router = useRouter();
+}: {
+  flight: any;
+  viewMode: "grid" | "list";
+}) => {
+  const navigateToDetail = useNavigateToFlightDetail();
   const { t } = useTranslate("flight");
   const { selectedCurrency } = useListCurrency();
-  const hasPrice = Number(flight?.dblPriceFrom) > 0;
+
+  const handleNavigate = () => navigateToDetail(flight);
 
   return (
     <div
-      className={`bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 group ${
+      className={`group overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:shadow-md ${
         viewMode === "grid"
           ? "flex h-full min-h-[195px]"
-          : "flex"
+          : "flex flex-col md:flex-row"
       }`}
     >
       {/* IMAGE */}
       <div
-        className={`relative overflow-hidden bg-gray-100 cursor-pointer shrink-0 ${
-          viewMode === "grid"
-            ? "w-1/2"
-            : "w-[320px] h-[210px]"
+        onClick={handleNavigate}
+        className={`relative shrink-0 cursor-pointer overflow-hidden bg-gray-100 ${
+          viewMode === "grid" ? "w-1/2" : "h-[210px] w-full md:w-[320px]"
         }`}
       >
         <img
           src={
             flight?.strSupplierImage
-              ? getUrlImage(
-                  flight?.strSupplierImage
-                )
-              : "https://placehold.co/600x400?text=Flight"
+              ? getUrlImage(flight.strSupplierImage)
+              : imgDefault
           }
-          alt={flight?.strSupplierName}
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+          alt={flight?.strSupplierName || "Flight"}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
         />
       </div>
 
       {/* CONTENT */}
       <div
-        className={`p-4 flex flex-col ${
-          viewMode === "grid"
-            ? "w-1/2"
-            : "flex-1"
+        className={`flex flex-col p-4 ${
+          viewMode === "grid" ? "w-1/2" : "flex-1"
         }`}
       >
-        {/* TITLE */}
         <h3
-          className={`font-bold uppercase cursor-pointer hover:text-[#2566b0] transition-colors ${
+          onClick={handleNavigate}
+          className={`cursor-pointer font-bold uppercase transition-colors hover:text-[#2566b0] ${
             viewMode === "grid"
-              ? "text-[#1a4a8d] text-[15px] leading-tight mb-3 line-clamp-2"
-              : "text-[#0f172a] text-[20px] leading-tight mb-4"
+              ? "mb-3 line-clamp-2 text-[15px] leading-tight text-[#1a4a8d]"
+              : "mb-4 text-[20px] leading-tight text-[#0f172a]"
           }`}
         >
-          {String(
-            flight?.strSupplierName || "---"
-          )}
+          {String(flight?.strSupplierName || "---")}
         </h3>
 
         {/* STAR */}
-        <div className="flex items-center gap-0.5 mb-3">
+        <div className="mb-3 flex items-center gap-0.5">
           {[...Array(5)].map((_, i) => (
             <Star
               key={i}
-              size={
-                viewMode === "grid"
-                  ? 13
-                  : 16
-              }
+              size={viewMode === "grid" ? 13 : 16}
               className={
-                i <
-                (flight?.intEasiaCateID || 0)
+                i < (flight?.intEasiaCateID || 0)
                   ? "fill-orange-400 text-orange-400"
                   : "text-gray-300"
               }
@@ -103,92 +124,51 @@ const FlightCard = ({
         {/* ADDRESS */}
         <div
           className={`flex items-start gap-2 ${
-            viewMode === "grid"
-              ? "mb-3"
-              : "mb-4"
+            viewMode === "grid" ? "mb-3" : "mb-4"
           }`}
         >
           <MapPin
-            size={
-              viewMode === "grid"
-                ? 13
-                : 15
-            }
-            className="text-gray-400 mt-0.5 shrink-0"
+            size={viewMode === "grid" ? 13 : 15}
+            className="mt-0.5 shrink-0 text-gray-400"
           />
-
           <p
-            className={`text-gray-600 leading-relaxed ${
-              viewMode === "grid"
-                ? "text-[12px] line-clamp-2"
-                : "text-[14px]"
+            className={`leading-relaxed text-gray-600 ${
+              viewMode === "grid" ? "line-clamp-2 text-[12px]" : "text-[14px]"
             }`}
           >
-            {String(
-              flight?.strSupplierAddr ||
-                t("updating")
-            )}
+            {String(flight?.strSupplierAddr || t("updating"))}
           </p>
         </div>
 
         {/* TAG */}
-        <div
-          className={
-            viewMode === "grid"
-              ? "mb-3"
-              : "mb-4"
-          }
-        >
-          <span className="inline-block bg-[#e6f0ff] text-[#3b82f6] text-[11px] font-medium px-3 py-1 rounded-full">
-            {typeof flight?.tag ===
-            "object"
+        <div className={viewMode === "grid" ? "mb-3" : "mb-4"}>
+          <span className="inline-block rounded-full bg-[#e6f0ff] px-3 py-1 text-[11px] font-medium text-[#3b82f6]">
+            {typeof flight?.tag === "object"
               ? t("featuredFlight")
               : flight?.tag || t("featuredFlight")}
           </span>
         </div>
 
         {/* FOOTER */}
-        <div className="mt-auto pt-3 border-t border-gray-100 flex items-end justify-between gap-2">
-          {/* PRICE */}
+        <div className="mt-auto flex items-end justify-between gap-2 border-t border-gray-100 pt-3">
           <div>
-            <p className="text-[11px] text-gray-500 mb-0.5">
-              {t("priceFrom")}
-            </p>
-
+            <p className="mb-0.5 text-[11px] text-gray-500">{t("priceFrom")}</p>
             <p
-              className={`text-[#2563eb] font-bold leading-none ${
-                viewMode === "grid"
-                  ? "text-lg"
-                  : "text-[38px]"
+              className={`font-bold leading-none text-[#2563eb] ${
+                viewMode === "grid" ? "text-lg" : "text-[32px] md:text-[38px]"
               }`}
             >
-              {!hasPrice ? (
-                <span className="text-gray-400">
-                  N/A
-                </span>
-              ) : (
-                fCurrency(
-                  flight?.dblPriceFrom,
-                  selectedCurrency?.label
-                )
-              )}
+              {formatPriceFrom(flight?.dblPriceFrom, selectedCurrency?.label)}
             </p>
           </div>
 
-          {/* BUTTON */}
           <button
-            onClick={() => {
-              router.replaceParams(
-                paths.shop.flight.detail,
-                {
-                  item: flight,
-                }
-              );
-            }}
-            className={`cursor-pointer font-medium transition-all whitespace-nowrap ${
+            type="button"
+            onClick={handleNavigate}
+            className={`cursor-pointer whitespace-nowrap font-medium transition-all ${
               viewMode === "grid"
-                ? "text-[#2566b0] border border-blue-600 hover:bg-blue-50 px-3 py-1.5 rounded-lg text-xs"
-                : "bg-[#2563eb] hover:bg-[#1d4ed8] text-white px-6 py-3 rounded-xl text-sm"
+                ? "rounded-lg border border-blue-600 px-3 py-1.5 text-xs text-[#2566b0] hover:bg-blue-50"
+                : "rounded-xl bg-[#2563eb] px-6 py-3 text-sm text-white hover:bg-[#1d4ed8]"
             }`}
           >
             {t("viewDetails")}
@@ -205,82 +185,384 @@ const FlightCard = ({
 
 const FlightList = () => {
   const { t } = useTranslate("flight");
-  const [viewMode, setViewMode] =
-    useState<"grid" | "list">(
-      "grid"
-    );
+  const navigateToDetail = useNavigateToFlightDetail();
+  const { selectedCurrency } = useListCurrency();
 
-  const filters = {
-    page: 1,
-    pageSize: 15,
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [page, setPage] = useState(1);
+  const pageSize = 12;
+
+  // Filter states (matching legacy module-src-rtl GetTabSupplier)
+  const [draftSupplierName, setDraftSupplierName] = useState("");
+  const [draftDateStart, setDraftDateStart] = useState<Date | null>(null);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const datePickerRef = useRef<HTMLDivElement>(null);
+
+  const [draftStarIds, setDraftStarIds] = useState<string[]>([]);
+  const [priceBounds, setPriceBounds] = useState<[number, number]>([0, 0]);
+  const [draftPriceRange, setDraftPriceRange] = useState<[number, number]>([
+    0, 0,
+  ]);
+
+  const [appliedFilters, setAppliedFilters] = useState<{
+    strFilterSupplierName: string | null;
+    strListEasiaCateID: string | null;
+    strPriceFromRange: string | null;
+    dtmDateStart: string | null;
+  }>({
+    strFilterSupplierName: null,
+    strListEasiaCateID: null,
+    strPriceFromRange: null,
+    dtmDateStart: null,
+  });
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        datePickerRef.current &&
+        !datePickerRef.current.contains(event.target as Node)
+      ) {
+        setShowDatePicker(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Star rating options from CM37
+  const { ctData: starOptionsRaw = [] } = useListSQLData({
+    strTableName: "CM37",
+    strFeildSelect: "CM37_EasiaCateID AS intID,CM37_EasiaCateName AS strName",
+    strWhere: "WHERE IsActive = 1 AND IsHotel = 1",
+  });
+  const starOptions: { intID: number; strName: string }[] = Array.isArray(
+    starOptionsRaw?.[0],
+  )
+    ? starOptionsRaw[0]
+    : starOptionsRaw;
+
+  const {
+    flightData = [],
+    totalPages,
+    flightLoading,
+  } = useListFlight({
+    page,
+    pageSize,
+    strFilterSupplierName: appliedFilters.strFilterSupplierName,
+    strListEasiaCateID: appliedFilters.strListEasiaCateID,
+    strPriceFromRange: appliedFilters.strPriceFromRange,
+    dtmDateStart: appliedFilters.dtmDateStart,
+  });
+
+  // Update price slider max from API response
+  useEffect(() => {
+    const apiMax = Number(flightData?.[0]?.dblMaxPriceFrom ?? 0);
+    if (apiMax > 0 && priceBounds[1] === 0) {
+      setPriceBounds([0, apiMax]);
+      setDraftPriceRange([0, apiMax]);
+    }
+  }, [flightData, priceBounds]);
+
+  // Legacy auto-redirect when list has exactly 1 supplier (module-home.js)
+  useEffect(() => {
+    const hasActiveFilter = Boolean(
+      appliedFilters.strFilterSupplierName ||
+        appliedFilters.strListEasiaCateID ||
+        appliedFilters.strPriceFromRange ||
+        appliedFilters.dtmDateStart,
+    );
+    if (flightLoading || hasActiveFilter || page !== 1) return;
+    if (flightData.length === 1 && flightData[0]?.strSupplierGUID) {
+      if (!sessionStorage.getItem("chkOneVal_Flight")) {
+        sessionStorage.setItem("chkOneVal_Flight", "true");
+        navigateToDetail(flightData[0]);
+      }
+    }
+  }, [flightData, flightLoading, appliedFilters, page, navigateToDetail]);
+
+  const handleToggleStar = (id: string) => {
+    setDraftStarIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
   };
 
-  const { flightData = [] } =
-    useListFlight(filters);
+  const handleApplyFilters = () => {
+    setPage(1);
+    const hasPriceChange =
+      priceBounds[1] > 0 &&
+      (draftPriceRange[0] > priceBounds[0] ||
+        draftPriceRange[1] < priceBounds[1]);
+
+    setAppliedFilters({
+      strFilterSupplierName: draftSupplierName.trim() || null,
+      strListEasiaCateID: draftStarIds.length ? draftStarIds.join(",") : null,
+      strPriceFromRange: hasPriceChange
+        ? `${draftPriceRange[0]},${draftPriceRange[1]}`
+        : null,
+      dtmDateStart: draftDateStart
+        ? format(draftDateStart, "yyyy-MM-dd")
+        : null,
+    });
+  };
+
+  const handleResetFilters = () => {
+    setPage(1);
+    setDraftSupplierName("");
+    setDraftDateStart(null);
+    setDraftStarIds([]);
+    setDraftPriceRange([priceBounds[0], priceBounds[1]]);
+    setAppliedFilters({
+      strFilterSupplierName: null,
+      strListEasiaCateID: null,
+      strPriceFromRange: null,
+      dtmDateStart: null,
+    });
+  };
 
   return (
-    <section className="max-w-7xl mx-auto px-6 mb-10 mt-6">
+    <section className="mx-auto mb-10 mt-6 max-w-7xl px-6">
+      {/* SEARCH BAR */}
+      <div className="mb-8">
+        <FlightSearch />
+      </div>
+
       {/* HEADER */}
-      <div className="flex justify-between items-center mb-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-2xl font-bold text-gray-800">
           {t("featuredFlights")}
         </h2>
 
-        {/* VIEW MODE */}
-        <div className="flex items-center gap-3 bg-white p-1.5 rounded-lg border border-gray-200 shadow-sm">
-          <span className="text-sm text-gray-500 ml-2">
-            {t("displayMode")}
-          </span>
-
-          {/* GRID */}
+        <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-1.5 shadow-sm">
+          <span className="ml-2 text-sm text-gray-500">{t("displayMode")}</span>
           <button
-            onClick={() =>
-              setViewMode("grid")
-            }
-            className={`p-1.5 rounded-md shadow-sm cursor-pointer transition-all ${
+            type="button"
+            onClick={() => setViewMode("grid")}
+            className={`cursor-pointer rounded-md p-1.5 shadow-sm transition-all ${
               viewMode === "grid"
                 ? "bg-[#2566b0] text-white"
                 : "text-gray-400 hover:bg-gray-100"
             }`}
+            aria-label="Grid view"
           >
             <LayoutGrid size={18} />
           </button>
 
-          {/* LIST */}
           <button
-            onClick={() =>
-              setViewMode("list")
-            }
-            className={`cursor-pointer p-1.5 rounded-md transition-colors ${
+            type="button"
+            onClick={() => setViewMode("list")}
+            className={`cursor-pointer rounded-md p-1.5 transition-colors ${
               viewMode === "list"
                 ? "bg-[#2566b0] text-white"
                 : "text-gray-400 hover:bg-gray-100"
             }`}
+            aria-label="List view"
           >
             <List size={18} />
           </button>
         </div>
       </div>
 
-      {/* LIST */}
-      <div
-        className={
-          viewMode === "grid"
-            ? "grid grid-cols-1 lg:grid-cols-2 gap-6"
-            : "flex flex-col gap-5"
-        }
-      >
-        {flightData?.map(
-          (flight: any) => (
-            <FlightCard
-              key={
-                flight?.strSupplierGUID
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* LEFT FILTER SIDEBAR */}
+        <aside className="lg:col-span-3">
+          <div className="space-y-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                {t("supplierName")}
+              </label>
+              <input
+                value={draftSupplierName}
+                onChange={(e) => setDraftSupplierName(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleApplyFilters()}
+                placeholder={t("supplierName")}
+                className="h-[38px] w-full rounded-lg border border-gray-300 px-3 text-sm focus:border-[#2566b0] focus:outline-none"
+              />
+            </div>
+
+            <div className="relative" ref={datePickerRef}>
+              <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                {t("departureDate")}
+              </label>
+              <button
+                type="button"
+                onClick={() => setShowDatePicker((prev) => !prev)}
+                className="flex h-[38px] w-full cursor-pointer items-center justify-between rounded-lg border border-gray-300 bg-white px-3 text-left text-sm"
+              >
+                <span
+                  className={draftDateStart ? "text-gray-800" : "text-gray-400"}
+                >
+                  {draftDateStart
+                    ? format(draftDateStart, "dd/MM/yyyy")
+                    : "dd/mm/yyyy"}
+                </span>
+                <div className="flex items-center gap-1.5 text-gray-400">
+                  {draftDateStart && (
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDraftDateStart(null);
+                      }}
+                      className="hover:text-gray-600"
+                    >
+                      <X size={14} />
+                    </span>
+                  )}
+                  <CalendarDays size={16} />
+                </div>
+              </button>
+              {showDatePicker && (
+                <div className="absolute left-0 top-full z-50 mt-1">
+                  <DatePopup
+                    isOpen={showDatePicker}
+                    value={draftDateStart}
+                    compact
+                    onApply={(date) => {
+                      setDraftDateStart(date);
+                      setShowDatePicker(false);
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+
+            {starOptions.length > 0 && (
+              <div>
+                <p className="mb-2 text-sm font-medium text-gray-700">
+                  {t("starRating")}
+                </p>
+                <div className="space-y-1.5">
+                  {starOptions.map((opt) => {
+                    const idStr = String(opt.intID);
+                    return (
+                      <label
+                        key={idStr}
+                        className="flex cursor-pointer items-center gap-2 text-sm text-gray-600"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={draftStarIds.includes(idStr)}
+                          onChange={() => handleToggleStar(idStr)}
+                          className="rounded border-gray-300 text-[#2566b0]"
+                        />
+                        <span>{opt.strName}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div>
+              <label className="mb-2 block text-sm font-medium text-gray-700">
+                {t("price")}
+              </label>
+              <ReactSlider
+                className="relative flex h-5 w-full items-center"
+                thumbClassName="h-4 w-4 cursor-pointer rounded-full border-2 border-[#2566b0] bg-white shadow focus:outline-none"
+                trackClassName="h-1.5 rounded-full bg-gray-200"
+                min={priceBounds[0]}
+                max={Math.max(priceBounds[1], 1)}
+                value={draftPriceRange}
+                disabled={priceBounds[1] <= 0}
+                onChange={(val) => setDraftPriceRange(val as [number, number])}
+              />
+              <div className="mt-1 flex justify-between text-xs text-gray-600">
+                <span>
+                  {fCurrency(draftPriceRange[0], selectedCurrency?.label)}
+                </span>
+                <span>
+                  {fCurrency(draftPriceRange[1], selectedCurrency?.label)}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={handleApplyFilters}
+                className="flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg bg-[#1b4998] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#163d80]"
+              >
+                <Filter className="h-4 w-4" />
+                {t("filter")}
+              </button>
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="flex cursor-pointer items-center justify-center rounded-lg border border-gray-300 bg-white p-2 text-gray-700 hover:bg-gray-50"
+                title={t("reset")}
+                aria-label={t("reset")}
+              >
+                <RefreshCcw className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        {/* RIGHT RESULTS */}
+        <div className="lg:col-span-9">
+          {flightLoading ? (
+            <div
+              className={
+                viewMode === "grid"
+                  ? "grid grid-cols-1 gap-6 md:grid-cols-2"
+                  : "flex flex-col gap-5"
               }
-              flight={flight}
-              viewMode={viewMode}
-            />
-          )
-        )}
+            >
+              {[...Array(4)].map((_, idx) => (
+                <div
+                  key={idx}
+                  className="h-52 animate-pulse rounded-xl border border-gray-200 bg-white"
+                />
+              ))}
+            </div>
+          ) : flightData.length === 0 ? (
+            <div className="rounded-2xl border border-gray-200 bg-white p-12 text-center text-gray-500">
+              {t("noData")}
+            </div>
+          ) : (
+            <div
+              className={
+                viewMode === "grid"
+                  ? "grid grid-cols-1 gap-6 md:grid-cols-2"
+                  : "flex flex-col gap-5"
+              }
+            >
+              {flightData.map((flight: any) => (
+                <FlightCard
+                  key={flight?.strSupplierGUID}
+                  flight={flight}
+                  viewMode={viewMode}
+                />
+              ))}
+            </div>
+          )}
+
+          {totalPages > 1 && (
+            <div className="mt-8 flex items-center justify-center gap-2">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="flex cursor-pointer items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <span className="px-3 text-sm font-medium text-gray-700">
+                {page} / {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="flex cursor-pointer items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
