@@ -25,11 +25,11 @@ const ShopView = () => {
     );
 
     if (!firstMenu) {
-        const agentCompanyUrl = company
-            ? `${paths.shop.agentCompany.list}?company=${company}`
+        const fallbackUrl = company
+            ? `${paths.shop.tour.list}?company=${company}`
             : paths.shop.agentCompany.list;
 
-        return <Navigate to={agentCompanyUrl} replace />;
+        return <Navigate to={fallbackUrl} replace />;
     }
 
     const redirectPath =
