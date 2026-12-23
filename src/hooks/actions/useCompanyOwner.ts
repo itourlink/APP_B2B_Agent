@@ -15,7 +15,7 @@ export const listCompanyOwner = async (body: any) => {
 };
 
 export const useListCompanyOwner = () => {
-    const { user } = useUser();
+    const { user, userLoading } = useUser();
     const [searchParams] = useSearchParams();
 
     const companyNameUrl = searchParams.get("company") || "";
@@ -30,7 +30,8 @@ export const useListCompanyOwner = () => {
         queryFn: () =>
             fetchListCompanyOwner({
                 strUserPartnerGUID: user?.strUserGUID,
-                strCompanyPartnerGUID: user?.strCompanyGUID,
+                // strCompanyPartnerGUID: user?.strCompanyGUID,
+                strCompanyPartnerGUID: null,
                 strCompanyOwnerGUID: null,
                 intCurPage: 1,
                 intPageSize: 1,
@@ -46,7 +47,7 @@ export const useListCompanyOwner = () => {
 
     return {
         coData: companyNameUrl ? (query.data?.[0]?.[0] ?? null) : null,
-        coLoading: !!companyNameUrl && query.isLoading,
+        coLoading: !!companyNameUrl && (userLoading || (!!user && query.isPending)),
         coError: !!companyNameUrl && query.isError,
     };
 };

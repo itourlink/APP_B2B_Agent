@@ -20,9 +20,8 @@ export const useCompanyOwnerListInfo = (params: {
     strCompanyNameUrl?: string | null;
     tblsReturn?: string | null;
 }) => {
-    const { user } = useUser();
+    const { user, userLoading } = useUser();
     const strUserPartnerGUID = asNonEmptyString(user?.strUserGUID);
-    const strCompanyPartnerGUID = asNonEmptyString(user?.strCompanyGUID);
 
     const query = useQuery({
         queryKey: [
@@ -31,12 +30,11 @@ export const useCompanyOwnerListInfo = (params: {
             params.pageSize,
             params.nameProvider,
             strUserPartnerGUID,
-            strCompanyPartnerGUID,
         ],
         queryFn: () =>
             fetchCompanyOwnerList({
                 strUserPartnerGUID,
-                strCompanyPartnerGUID,
+                strCompanyPartnerGUID: null,
                 strCompanyOwnerGUID: asNonEmptyString(params.strCompanyOwnerGUID),
                 intCurPage: params.page ?? null,
                 intPageSize: params.pageSize ?? null,
@@ -56,7 +54,7 @@ export const useCompanyOwnerListInfo = (params: {
     return {
         data: listData,
         totalRecords,
-        isLoading: query.isLoading,
+        isLoading: userLoading || (!!strUserPartnerGUID && query.isPending),
         isError: query.isError,
     };
 };

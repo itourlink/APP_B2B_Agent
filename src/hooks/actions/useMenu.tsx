@@ -10,7 +10,7 @@ const fetchListMenu = async (body: Record<string, unknown>) => {
 };
 
 export const useListMenu = () => {
-    const { user } = useUser();
+    const { user, userLoading } = useUser();
     const { coData, coLoading, coError } = useListCompanyOwner();
     const companyGUID = coData?.strCompanyGUID;
 
@@ -35,7 +35,10 @@ export const useListMenu = () => {
 
     return {
         menuData: listData,
-        menuLoading: coLoading || (!!companyGUID && query.isLoading),
+        menuLoading:
+            userLoading ||
+            coLoading ||
+            (!!user?.strUserGUID && !!companyGUID && query.isPending),
         menuError: coError || query.isError,
     };
 };
