@@ -22,6 +22,7 @@ export const useCompanyOwnerListInfo = (params: {
 }) => {
     const { user, userLoading } = useUser();
     const strUserPartnerGUID = asNonEmptyString(user?.strUserGUID);
+    const strCompanyPartnerGUID = asNonEmptyString(user?.strCompanyGUID);
 
     const query = useQuery({
         queryKey: [
@@ -30,11 +31,13 @@ export const useCompanyOwnerListInfo = (params: {
             params.pageSize,
             params.nameProvider,
             strUserPartnerGUID,
+            strCompanyPartnerGUID,
         ],
         queryFn: () =>
             fetchCompanyOwnerList({
                 strUserPartnerGUID,
-                strCompanyPartnerGUID: null,
+                strCompanyPartnerGUID,
+                // strCompanyPartnerGUID: null,
                 strCompanyOwnerGUID: asNonEmptyString(params.strCompanyOwnerGUID),
                 intCurPage: params.page ?? null,
                 intPageSize: params.pageSize ?? null,

@@ -30,8 +30,8 @@ export const useListCompanyOwner = () => {
         queryFn: () =>
             fetchListCompanyOwner({
                 strUserPartnerGUID: user?.strUserGUID,
-                // strCompanyPartnerGUID: user?.strCompanyGUID,
-                strCompanyPartnerGUID: null,
+                strCompanyPartnerGUID: user?.strCompanyGUID,
+                // strCompanyPartnerGUID: null,
                 strCompanyOwnerGUID: null,
                 intCurPage: 1,
                 intPageSize: 1,
