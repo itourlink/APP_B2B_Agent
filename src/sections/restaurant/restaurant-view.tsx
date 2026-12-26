@@ -1,13 +1,26 @@
-import BannerSlider from '@/components/banner/banner-slider';
-import { slidesRestaurant } from '@/components/banner/banner-data';
-import { RestaurantList } from './components/restaurant-list';
+import { useLocation } from "react-router-dom";
 
-const RestaurantView = () => (
-  <main className="min-h-screen bg-gray-50">
-    <BannerSlider slides={slidesRestaurant} />
-    <RestaurantList />
+import BannerSlider from "@/components/banner/banner-slider";
+import { slidesRestaurant } from "@/components/banner/banner-data";
 
-  </main>
-);
+import { RestaurantList } from "./components/restaurant-list";
+import RestaurantSearch from "./components/restaurant-search";
+
+const RestaurantView = () => {
+  const location = useLocation();
+
+  return (
+    <div className="relative">
+      <BannerSlider slides={slidesRestaurant} />
+      <div className="sticky top-30 z-[49] mt-[-50px]">
+        {/* Remount on URL change so the bar reflects back / forward navigation */}
+        <RestaurantSearch key={location.search} />
+      </div>
+      <div className="mt-20">
+        <RestaurantList />
+      </div>
+    </div>
+  );
+};
 
 export default RestaurantView;

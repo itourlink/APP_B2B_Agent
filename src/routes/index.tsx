@@ -16,6 +16,8 @@ const VehiclePage = lazy(() => import("@/pages/vehicle/list"));
 const VehicleDetailPage = lazy(() => import("@/pages/vehicle/detail"));
 const GuidePage = lazy(() => import("@/pages/guide-fee/list"));
 const GuideDetailPage = lazy(() => import("@/pages/guide-fee/detail"));
+const VisaPage = lazy(() => import("@/pages/visa/list"));
+const VisaDetailPage = lazy(() => import("@/pages/visa/detail"));
 const RestaurantPage = lazy(() => import("@/pages/restaurant/list"));
 const RestaurantDetailPage = lazy(() => import("@/pages/restaurant/detail"));
 const NotificationPage = lazy(() => import("@/pages/notification/notification"));
@@ -174,6 +176,15 @@ export function Router() {
             {
               path: paths.shop.guide.detail,
               element: <GuideDetailPage />,
+            },
+
+            {
+              path: paths.shop.visa.list,
+              element: <VisaPage />,
+            },
+            {
+              path: paths.shop.visa.detail,
+              element: <VisaDetailPage />,
             },
 
             {

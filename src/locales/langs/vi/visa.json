@@ -1,0 +1,21 @@
+{
+  "guideFee": "Visa",
+  "displayMode": "Hiển thị dạng:",
+  "updating": "Đang cập nhật...",
+  "priceFrom": "Giá từ",
+  "viewDetails": "Xem chi tiết",
+  "noData": "Không có dữ liệu",
+  "guideFeeDetail": "Chi tiết Visa",
+  "address": "Địa chỉ",
+  "description": "Mô tả",
+  "selectItinerary": "Chọn loại visa",
+  "guideName": "Tên visa",
+  "price": "Giá",
+  "filter": "Lọc",
+  "serialNumber": "STT",
+  "supplierName": "Tên nhà cung cấp",
+  "action": "Thao tác",
+  "bookGuide": "Đặt visa",
+  "departureDate": "Ngày khởi hành",
+  "adultChildOption1": "1 N.Lớn - 0 T.Em"
+}
