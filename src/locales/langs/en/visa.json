@@ -1,0 +1,21 @@
+{
+  "guideFee": "Visa",
+  "displayMode": "Display mode:",
+  "updating": "Updating...",
+  "priceFrom": "From",
+  "viewDetails": "View Details",
+  "noData": "No data available",
+  "guideFeeDetail": "Visa Details",
+  "address": "Address",
+  "description": "Description",
+  "selectItinerary": "Select Visa Type",
+  "guideName": "Visa Name",
+  "price": "Price",
+  "filter": "Filter",
+  "serialNumber": "No.",
+  "supplierName": "Supplier Name",
+  "action": "Action",
+  "bookGuide": "Book Visa",
+  "departureDate": "Departure Date",
+  "adultChildOption1": "1 Adult - 0 Child"
+}

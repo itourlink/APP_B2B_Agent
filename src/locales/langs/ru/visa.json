@@ -1,0 +1,21 @@
+{
+  "guideFee": "Виза",
+  "displayMode": "Режим отображения:",
+  "updating": "Обновляется...",
+  "priceFrom": "От",
+  "viewDetails": "Подробнее",
+  "noData": "Нет данных",
+  "guideFeeDetail": "Информация о визе",
+  "address": "Адрес",
+  "description": "Описание",
+  "selectItinerary": "Выберите тип визы",
+  "guideName": "Название визы",
+  "price": "Цена",
+  "filter": "Фильтр",
+  "serialNumber": "№",
+  "supplierName": "Название поставщика",
+  "action": "Действие",
+  "bookGuide": "Оформить визу",
+  "departureDate": "Дата отправления",
+  "adultChildOption1": "1 взрослый - 0 детей"
+}

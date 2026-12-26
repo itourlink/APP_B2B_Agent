@@ -39,6 +39,11 @@ export const paths = {
       detail: "/shop/guide-detail",
     },
 
+    visa: {
+      list: "/shop/visa",
+      detail: "/shop/visa-detail",
+    },
+
     restaurant: {
       list: "/shop/restaurant",
       detail: "/shop/restaurant-detail",

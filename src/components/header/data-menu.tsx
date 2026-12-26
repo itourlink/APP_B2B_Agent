@@ -5,6 +5,7 @@ import HotelIcon from "@/assets/icons/header/hotel-icon";
 import RestaurantIcon from "@/assets/icons/header/restaurant-icon";
 import TourIcon from "@/assets/icons/header/tour-icon";
 import TransportIcon from "@/assets/icons/header/transport-icon";
+import VisaIcon from "@/assets/icons/header/visa-icon";
 import VoucherIcon from "@/assets/icons/header/voucher-icon";
 
 import { paths } from "@/routes/paths";
@@ -100,5 +101,17 @@ export const menuConfigByGUID: Record<string, any> = {
       ...COMMON_MATCH,
     ],
     icon: <FlightIcon width="18px" height="18px" />,
+  },
+
+  // Visa: cần thêm dòng web menu có GUID này trong DB thì menu mới hiện.
+  "9b7a2657-18eb-4703-8573-fa43b8dda001": {
+    type: "visa",
+    link: paths.shop.visa.list,
+    match: [
+      paths.shop.visa.list,
+      paths.shop.visa.detail,
+      ...COMMON_MATCH,
+    ],
+    icon: <VisaIcon width="18px" height="18px" />,
   },
 };
