@@ -230,6 +230,7 @@ export const useListMappingPriceRestaurant = (
 ) => {
   const { user } = useUser();
   const { coData } = useListCompanyOwner();
+  const { currencyId } = useCurrency();
 
   const page = filters?.page ?? null;
   const pageSize = filters?.pageSize ?? null;
@@ -253,6 +254,7 @@ export const useListMappingPriceRestaurant = (
       totalPax,
       page,
       pageSize,
+      currencyId,
     ],
     queryFn: () =>
       fetchMappingPrice({
@@ -271,6 +273,7 @@ export const useListMappingPriceRestaurant = (
         strPriceRange: null,
         intCurPage: page,
         intPageSize: pageSize,
+        intCurrencyView: currencyId,
         strOrder: null,
         tblsReturn: "[0]",
       }),

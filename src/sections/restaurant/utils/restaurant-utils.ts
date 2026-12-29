@@ -115,6 +115,12 @@ const toNumber = (value: unknown) => {
   return Number.isFinite(num) ? num : 0;
 };
 
+const toCurrencyId = (value: unknown) => {
+  if (value === null || value === undefined || value === "") return null;
+  const num = Number(value);
+  return Number.isFinite(num) ? num : null;
+};
+
 /** Breakfast -> dblPrice, Lunch -> dblPrice1, Dinner -> dblPrice2 ... */
 export const getPriceForMeal = (row: any, mealTypeId: number) =>
   toNumber(mealTypeId <= 1 ? row?.dblPrice : row?.[`dblPrice${mealTypeId - 1}`]);
@@ -157,10 +163,9 @@ export const expandMenuRows = (
         mealTypeId,
         unitPrice: getPriceForMeal(row, mealTypeId),
         unitCommission: getCommissionForMeal(row, mealTypeId),
-        currencyId:
-          row?.intCurrencyID !== null && row?.intCurrencyID !== undefined
-            ? Number(row.intCurrencyID)
-            : null,
+        // Prices come converted to intCurrencyView (the selected currency);
+        // fall back to the price row's own currency when the API does not send it.
+        currencyId: toCurrencyId(row?.intCurrencyView ?? row?.intCurrencyID),
         raw: row,
       }));
   });
