@@ -29,6 +29,8 @@ export interface SelectedVehicleBookingItem {
   intQuantity: number;
   dblUnitPrice: number;
   dblUnitComPrice: number;
+  /** Currency of dblUnitPrice / dblUnitComPrice (the currency the price table was shown in). */
+  intPriceCurrencyID?: number | null;
 }
 
 export const cleanNullableString = (value: unknown): string | null => {
@@ -74,8 +76,12 @@ const VehicleRequestPopup = ({
 }: VehicleRequestPopupProps) => {
   const { t } = useTranslate("vehicle");
   const { user } = useUser();
-  const { selectedCurrency } = useListCurrency();
+  const { selectedCurrency, currencyData } = useListCurrency();
   const { showToast } = useToastStore();
+  const currencyLabelOf = (id?: number | null) =>
+    (id ? currencyData.find((c) => Number(c.value) === id)?.label : undefined) ??
+    selectedCurrency?.label;
+  const selectedCurrencyId = Number(selectedCurrency?.value) || null;
 
   const [requestNote, setRequestNote] = useState("");
 
@@ -91,8 +97,12 @@ const VehicleRequestPopup = ({
 
   if (!selectedItems.length) return null;
 
+  // Only prices in the selected currency are added up (see vehicle-detail: items not on the loaded page keep their old currency)
   const grandTotal = selectedItems.reduce(
-    (sum, item) => sum + item.intQuantity * item.dblUnitPrice,
+    (sum, item) =>
+      !item.intPriceCurrencyID || item.intPriceCurrencyID === selectedCurrencyId
+        ? sum + item.intQuantity * item.dblUnitPrice
+        : sum,
     0,
   );
 
@@ -188,12 +198,12 @@ const VehicleRequestPopup = ({
                   <td className="px-3 py-2.5">{item.strItemTypeName}</td>
                   <td className="px-3 py-2.5">{fDate(item.dtmDateStart)}</td>
                   <td className="px-3 py-2.5 text-right">
-                    {fCurrency(item.dblUnitPrice, selectedCurrency?.label)}
+                    {fCurrency(item.dblUnitPrice, currencyLabelOf(item.intPriceCurrencyID))}
                   </td>
                   <td className="px-3 py-2.5 text-right font-semibold">
                     {fCurrency(
                       item.intQuantity * item.dblUnitPrice,
-                      selectedCurrency?.label,
+                      currencyLabelOf(item.intPriceCurrencyID),
                     )}
                   </td>
                 </tr>

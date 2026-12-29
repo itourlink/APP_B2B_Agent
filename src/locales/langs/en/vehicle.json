@@ -41,5 +41,6 @@
   "sendRequestSuccess": "Send request successfully!",
   "unableToLoadData": "Unable to load data",
   "reset": "Reset",
-  "save": "Send Request"
+  "save": "Send Request",
+  "selectedCarsOtherCurrencyHint": "Some cars selected on another page are still shown in the previous currency and are not included in the total. Open their page again to update the price."
 }

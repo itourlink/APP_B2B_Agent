@@ -41,5 +41,6 @@
   "sendRequestSuccess": "Gửi yêu cầu thành công!",
   "unableToLoadData": "Không tải được dữ liệu",
   "reset": "Đặt lại",
-  "save": "Gửi yêu cầu"
+  "save": "Gửi yêu cầu",
+  "selectedCarsOtherCurrencyHint": "Một số xe đã chọn ở trang khác vẫn hiển thị theo tiền tệ cũ và chưa được cộng vào tổng giá. Mở lại trang chứa xe đó để cập nhật giá."
 }

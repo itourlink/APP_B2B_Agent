@@ -22,6 +22,7 @@ import ReactSlider from "react-slider";
 
 import imgDefault from "@/assets/images/default-image.jpg";
 import { useListCurrency } from "@/components/currency/useListCurrency";
+import { useCurrency } from "@/components/currency/useCurrency";
 import { DatePopup } from "@/components/generic-filter/date-popup";
 import GuestPopup from "@/components/generic-filter/guest-popup";
 import Pagination from "@/components/pagination/pagination";
@@ -120,7 +121,8 @@ interface RowDraftState {
 const VehicleDetail = () => {
   const { t } = useTranslate("vehicle");
   const { t: tFilter } = useTranslate("genericFilter");
-  const { selectedCurrency } = useListCurrency();
+  const { selectedCurrency, currencyData } = useListCurrency();
+  const { currencyId } = useCurrency();
   const { user } = useUser();
   const { showToast } = useToastStore();
   const queryClient = useQueryClient();
@@ -353,6 +355,15 @@ const VehicleDetail = () => {
     }));
   };
 
+  // Currency the price-table rows are in (the API converts them to the selected currency)
+  const getRowCurrencyId = (row: any): number | null => {
+    const value = Number(row?.intCurrencyView);
+    return Number.isFinite(value) && value > 0 ? value : currencyId;
+  };
+  const currencyLabelOf = (id?: number | null) =>
+    (id ? currencyData.find((c) => Number(c.value) === id)?.label : undefined) ??
+    selectedCurrency?.label;
+
   const handleSelectRow = (row: any, rowKey: string) => {
     const draft = getRowDraft(row, rowKey);
     if (draft.quantity <= 0) return;
@@ -404,6 +415,7 @@ const VehicleDetail = () => {
           intQuantity: draft.quantity,
           dblUnitPrice: unitPrice,
           dblUnitComPrice: unitComPrice,
+          intPriceCurrencyID: getRowCurrencyId(row),
         },
       ];
     });
@@ -489,17 +501,55 @@ const VehicleDetail = () => {
     );
   };
 
+  // Selected cars priced from the price table currently loaded, so the "Đặt xe" box follows the
+  // selected currency. A car that is not in the loaded table (another page or filter) keeps the
+  // price it was selected with, shown in that price's own currency.
+  const rowsCurrencyId = mpData?.length ? getRowCurrencyId(mpData[0]) : null;
+  const pricedSelectedItems: SelectedVehicleBookingItem[] = selectedItems.map(
+    (item) => {
+      if (mpLoading || !rowsCurrencyId || item.intPriceCurrencyID === rowsCurrencyId)
+        return item;
+      const itemKey = (item.strItineraryGUID || "").toUpperCase();
+      const row = (mpData || []).find(
+        (r: any) =>
+          (r?.strItineraryGUID || r?.strSupplierMappingPriceGUID || "").toUpperCase() ===
+          itemKey,
+      );
+      if (!row) return item;
+      const car = item.strItemTypeGUID
+        ? getRowPriceOptions(row).find(
+            (opt) =>
+              (opt?.strItemTypeGUID || "").toUpperCase() ===
+              item.strItemTypeGUID.toUpperCase(),
+          )
+        : undefined;
+      return {
+        ...item,
+        dblUnitPrice: Number(car?.dblPrice ?? row?.dblPrice) || 0,
+        dblUnitComPrice: Number(car?.dblComPrice ?? row?.dblComPrice) || 0,
+        intPriceCurrencyID: rowsCurrencyId,
+      };
+    },
+  );
+  const isInSelectedCurrency = (item: SelectedVehicleBookingItem) =>
+    !item.intPriceCurrencyID || item.intPriceCurrencyID === currencyId;
+  const hasOtherCurrencyItems = pricedSelectedItems.some(
+    (item) => !isInSelectedCurrency(item),
+  );
+
   // Totals for right sidebar
   const totalSelectedVehicles = selectedItems.reduce(
     (sum, item) => sum + item.intQuantity,
     0,
   );
-  const totalSelectedPrice = selectedItems.reduce(
-    (sum, item) => sum + item.intQuantity * item.dblUnitPrice,
+  const totalSelectedPrice = pricedSelectedItems.reduce(
+    (sum, item) =>
+      isInSelectedCurrency(item) ? sum + item.intQuantity * item.dblUnitPrice : sum,
     0,
   );
-  const totalSelectedCommission = selectedItems.reduce(
-    (sum, item) => sum + item.intQuantity * item.dblUnitComPrice,
+  const totalSelectedCommission = pricedSelectedItems.reduce(
+    (sum, item) =>
+      isInSelectedCurrency(item) ? sum + item.intQuantity * item.dblUnitComPrice : sum,
     0,
   );
 
@@ -1114,7 +1164,7 @@ const VehicleDetail = () => {
               {selectedItems.length > 0 && (
                 <div className="space-y-3 border-t-2 border-slate-200 pt-4">
                   <div className="max-h-60 space-y-2.5 overflow-y-auto pr-1">
-                    {selectedItems.map((item) => (
+                    {pricedSelectedItems.map((item) => (
                       <div
                         key={item.key}
                         className="relative rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs"
@@ -1134,7 +1184,7 @@ const VehicleDetail = () => {
                           {fDate(item.dtmDateStart)} &bull; {item.intQuantity} x{" "}
                           {fCurrency(
                             item.dblUnitPrice,
-                            selectedCurrency?.label,
+                            currencyLabelOf(item.intPriceCurrencyID),
                           )}
                         </div>
                       </div>
@@ -1151,6 +1201,11 @@ const VehicleDetail = () => {
                       {t("totalPrice")}:{" "}
                       {fCurrency(totalSelectedPrice, selectedCurrency?.label)}
                     </div>
+                    {hasOtherCurrencyItems && !mpLoading && (
+                      <div className="text-xs text-amber-600">
+                        {t("selectedCarsOtherCurrencyHint")}
+                      </div>
+                    )}
                     <div className="text-xs text-slate-500">
                       ({t("totalCommission")}:{" "}
                       {fCurrency(
@@ -1257,7 +1312,7 @@ const VehicleDetail = () => {
         onSubmitted={() => setSelectedItems([])}
         supplierGUID={vehicleId || ""}
         companyOwnerGUID={activeHost?.strCompanyOwnerGUID || null}
-        selectedItems={selectedItems}
+        selectedItems={pricedSelectedItems}
         departureDate={departureDate}
         guest={guest}
       />
