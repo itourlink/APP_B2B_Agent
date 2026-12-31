@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { format } from "date-fns";
 
 import { useListCurrency } from "@/components/currency/useListCurrency";
+import { useCurrency } from "@/components/currency/useCurrency";
 import PanelPopup from "@/components/popup/panel-popup";
 import { useUser } from "@/hooks/actions/useAuth";
 import { addSaleRequestFromB2B } from "@/hooks/actions/useBooking";
@@ -82,6 +83,7 @@ const VehicleRequestPopup = ({
     (id ? currencyData.find((c) => Number(c.value) === id)?.label : undefined) ??
     selectedCurrency?.label;
   const selectedCurrencyId = Number(selectedCurrency?.value) || null;
+  const { currencyId } = useCurrency();
 
   const [requestNote, setRequestNote] = useState("");
 
@@ -123,6 +125,7 @@ const VehicleRequestPopup = ({
           buildTransportMappingListParam(selectedItems),
         dtmDateStart: toBusinessDateIso(departureDate) ?? null,
         strBookingRequestDescription: requestNote.trim(),
+        intCurrencyView: currencyId ?? null,
       });
 
       const createdRequest = response?.[0]?.[0];

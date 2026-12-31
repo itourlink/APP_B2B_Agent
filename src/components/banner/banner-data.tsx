@@ -1,6 +1,24 @@
+import bannerRestaurant from "@/assets/images/restaurant/banner.png"
 import banner1 from "@/assets/images/tour/banner-01.png"
 import banner2 from "@/assets/images/tour/banner-02.png"
 import banner3 from "@/assets/images/tour/banner-03.png"
+import bannerHotel1 from "@/assets/images/hotel/banner-01.jpg"
+import bannerHotel2 from "@/assets/images/hotel/banner-02.jpg"
+import bannerHotel3 from "@/assets/images/hotel/banner-03.jpg"
+import bannerBoat1 from "@/assets/images/boat/banner-01.jpg"
+import bannerBoat2 from "@/assets/images/boat/banner-02.jpg"
+import bannerBoat3 from "@/assets/images/boat/banner-03.jpg"
+import bannerRestaurant2 from "@/assets/images/restaurant/banner-02.jpg"
+import bannerRestaurant3 from "@/assets/images/restaurant/banner-03.jpg"
+import bannerVehicle1 from "@/assets/images/vehicle/banner-01.jpg"
+import bannerVehicle2 from "@/assets/images/vehicle/banner-02.jpg"
+import bannerVehicle3 from "@/assets/images/vehicle/banner-03.jpg"
+import bannerFlight1 from "@/assets/images/flight/banner-01.jpg"
+import bannerFlight2 from "@/assets/images/flight/banner-02.jpg"
+import bannerFlight3 from "@/assets/images/flight/banner-03.jpg"
+import bannerGuideFee1 from "@/assets/images/guide-fee/banner-01.jpg"
+import bannerGuideFee2 from "@/assets/images/guide-fee/banner-02.jpg"
+import bannerGuideFee3 from "@/assets/images/guide-fee/banner-03.jpg"
 export const slidesTour = [
     {
         id: 1,
@@ -22,17 +40,17 @@ export const slidesTour = [
 export const slidesHotel = [
     {
         id: 1,
-        image: "https://images.unsplash.com/photo-1566073771259-6a8506099945",
+        image: bannerHotel1,
         key: "slidesHotel1",
     },
     {
         id: 2,
-        image: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa",
+        image: bannerHotel2,
         key: "slidesHotel2",
     },
     {
         id: 3,
-        image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b",
+        image: bannerHotel3,
         key: "slidesHotel3",
     },
 ];
@@ -40,17 +58,17 @@ export const slidesHotel = [
 export const slidesBoat = [
     {
         id: 1,
-        image: "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?q=80&w=1600",
+        image: bannerBoat1,
         key: "slidesBoat1",
     },
     {
         id: 2,
-        image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1600",
+        image: bannerBoat2,
         key: "slidesBoat2",
     },
     {
         id: 3,
-        image: "https://images.unsplash.com/photo-1493558103817-58b2924bce98?q=80&w=1600",
+        image: bannerBoat3,
         key: "slidesBoat3",
     },
 ];
@@ -58,17 +76,17 @@ export const slidesBoat = [
 export const slidesRestaurant = [
     {
         id: 1,
-        image: "https://images.unsplash.com/photo-1517248135467-4c7ed906c40a?q=80&w=1600",
+        image: bannerRestaurant,
         key: "slidesRestaurant1",
     },
     {
         id: 2,
-        image: "https://images.unsplash.com/photo-1552566626-52f8b828add9?q=80&w=1600",
+        image: bannerRestaurant2,
         key: "slidesRestaurant2",
     },
     {
         id: 3,
-        image: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?q=80&w=1600",
+        image: bannerRestaurant3,
         key: "slidesRestaurant3",
     },
 ];
@@ -76,17 +94,17 @@ export const slidesRestaurant = [
 export const slidesVehicle = [
     {
         id: 1,
-        image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?q=80&w=1600",
+        image: bannerVehicle1,
         key: "slidesVehicle1",
     },
     {
         id: 2,
-        image: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?q=80&w=1600",
+        image: bannerVehicle2,
         key: "slidesVehicle2",
     },
     {
         id: 3,
-        image: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?q=80&w=1600",
+        image: bannerVehicle3,
         key: "slidesVehicle3",
     },
 ];
@@ -94,17 +112,17 @@ export const slidesVehicle = [
 export const slidesFlight = [
     {
         id: 1,
-        image: "https://images.unsplash.com/photo-1436491865332-7a61a109c055?q=80&w=1600",
+        image: bannerFlight1,
         key: "slidesFlight1",
     },
     {
         id: 2,
-        image: "https://images.unsplash.com/photo-1507477338308-b7c4360176fb?q=80&w=1600",
+        image: bannerFlight2,
         key: "slidesFlight2",
     },
     {
         id: 3,
-        image: "https://images.unsplash.com/photo-1530521954074-e64f6810b32d?q=80&w=1600",
+        image: bannerFlight3,
         key: "slidesFlight3",
     },
 ];
@@ -112,17 +130,17 @@ export const slidesFlight = [
 export const slidesGuideFee = [
     {
         id: 1,
-        image: "https://images.unsplash.com/photo-1516738901171-8eb4fc13bd20?q=80&w=1600",
+        image: bannerGuideFee1,
         key: "slidesGuideFee1",
     },
     {
         id: 2,
-        image: "https://images.unsplash.com/photo-1527631746610-bca00a040d60?q=80&w=1600",
+        image: bannerGuideFee2,
         key: "slidesGuideFee2",
     },
     {
         id: 3,
-        image: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?q=80&w=1600",
+        image: bannerGuideFee3,
         key: "slidesGuideFee3",
     },
 ];

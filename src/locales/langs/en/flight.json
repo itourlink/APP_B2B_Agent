@@ -47,5 +47,6 @@
   "viewImage": "View Image",
   "prev": "Prev",
   "next": "Next",
-  "bookingGuestLocked": "Guest count cannot be changed while adding services to an existing booking."
+  "bookingGuestLocked": "Guest count cannot be changed while adding services to an existing booking.",
+  "selectedOtherCurrencyHint": "Some items selected on another page are still shown in the previous currency and are not included in the total. Open their page again to update the price."
 }

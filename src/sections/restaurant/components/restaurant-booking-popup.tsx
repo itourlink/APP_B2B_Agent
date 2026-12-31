@@ -18,6 +18,7 @@ import {
   type RestaurantGuestSelection,
   type RestaurantMenuRow,
 } from "../utils/restaurant-utils";
+import { useCurrency } from "@/components/currency/useCurrency";
 
 export interface SelectedMenuItem {
   row: RestaurantMenuRow;
@@ -54,6 +55,7 @@ const RestaurantBookingPopup = ({
   getCurrencyLabel,
 }: RestaurantBookingPopupProps) => {
   const { t, currentLang } = useTranslate("restaurant");
+  const { currencyId } = useCurrency();
   const { user } = useUser();
   const { showToast } = useToastStore();
   const [requestNote, setRequestNote] = useState("");
@@ -103,6 +105,7 @@ const RestaurantBookingPopup = ({
         dtmDateStart: toBusinessDateIso(bookingDate) ?? null,
         intLangID: langId,
         strBookingRequestDescription: requestNote.trim() || null,
+        intCurrencyView: currencyId ?? null,
       });
 
       // The procedure's result is the last table (master row first); search

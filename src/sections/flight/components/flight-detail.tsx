@@ -20,6 +20,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import imgDefault from "@/assets/images/default-image.jpg";
 import { useListCurrency } from "@/components/currency/useListCurrency";
+import { useCurrency } from "@/components/currency/useCurrency";
 import { DatePopup } from "@/components/generic-filter/date-popup";
 import GuestPopup from "@/components/generic-filter/guest-popup";
 import PanelPopup from "@/components/popup/panel-popup";
@@ -57,6 +58,7 @@ interface SelectedFlightItem {
   quantity: number;
   unitPrice: number;
   unitComPrice: number;
+  priceCurrencyId: number | null;
 }
 
 const toPositiveNumber = (value: unknown): number => {
@@ -101,7 +103,8 @@ const FlightDetail = () => {
   const { t, currentLang } = useTranslate("flight");
   const langId =
     currentLang?.value === "vi" ? 1 : currentLang?.value === "ru" ? 3 : 2;
-  const { selectedCurrency } = useListCurrency();
+  const { selectedCurrency, currencyData } = useListCurrency();
+  const { currencyId } = useCurrency();
   const { user } = useUser();
   const showToast = useToastStore((s) => s.showToast);
   const queryClient = useQueryClient();
@@ -307,6 +310,15 @@ const FlightDetail = () => {
   const [requestModalOpen, setRequestModalOpen] = useState(false);
   const [requestNote, setRequestNote] = useState("");
 
+  // Currency the price-table rows are in (the API converts them to the selected currency)
+  const getRowCurrencyId = (row: any): number | null => {
+    const value = Number(row?.intCurrencyView);
+    return Number.isFinite(value) && value > 0 ? value : (currencyId ?? null);
+  };
+  const currencyLabelOf = (id?: number | null) =>
+    (id ? currencyData.find((c) => Number(c.value) === id)?.label : undefined) ??
+    selectedCurrency?.label;
+
   const handleSelectFlightRow = (row: any) => {
     if (!dtmDateStartIso) {
       showToast("error", t("selectDateFirst"));
@@ -344,6 +356,7 @@ const FlightDetail = () => {
           quantity: 1,
           unitPrice: getUnitPrice(row),
           unitComPrice: getUnitComPrice(row),
+          priceCurrencyId: getRowCurrencyId(row),
         },
       ];
     });
@@ -365,16 +378,39 @@ const FlightDetail = () => {
     setSelectedItems((prev) => prev.filter((item) => item.key !== key));
   };
 
-  const totals = useMemo(() => {
-    return selectedItems.reduce(
-      (acc, item) => ({
-        tickets: acc.tickets + item.quantity,
-        price: acc.price + item.quantity * item.unitPrice,
-        commission: acc.commission + item.quantity * item.unitComPrice,
-      }),
-      { tickets: 0, price: 0, commission: 0 },
+  // Selected items priced from the price table currently loaded, so the booking box follows the
+  // selected currency. An item that is not in the loaded table (another page or filter) keeps the
+  // price it was selected with, shown in that price's own currency and left out of the totals.
+  const rowsCurrencyId = mpData?.length ? getRowCurrencyId(mpData[0]) : null;
+  const pricedItems: SelectedFlightItem[] = selectedItems.map((item) => {
+    if (mpLoading || !rowsCurrencyId || item.priceCurrencyId === rowsCurrencyId) return item;
+    const row = (mpData || []).find(
+      (r: any) =>
+        String(r?.strSupplierMappingPriceGUID || "").toUpperCase() ===
+        item.strSupplierMappingPriceGUID.toUpperCase(),
     );
-  }, [selectedItems]);
+    if (!row) return item;
+    return {
+      ...item,
+      unitPrice: getUnitPrice(row),
+      unitComPrice: getUnitComPrice(row),
+      priceCurrencyId: rowsCurrencyId,
+    };
+  });
+  const isInSelectedCurrency = (item: SelectedFlightItem) =>
+    !item.priceCurrencyId || item.priceCurrencyId === currencyId;
+  const hasOtherCurrencyItems = pricedItems.some((item) => !isInSelectedCurrency(item));
+
+  const totals = pricedItems.reduce(
+    (acc, item) => ({
+      tickets: acc.tickets + item.quantity,
+      price: isInSelectedCurrency(item) ? acc.price + item.quantity * item.unitPrice : acc.price,
+      commission: isInSelectedCurrency(item)
+        ? acc.commission + item.quantity * item.unitComPrice
+        : acc.commission,
+    }),
+    { tickets: 0, price: 0, commission: 0 },
+  );
 
   const buildMappingPriceString = () =>
     selectedItems
@@ -443,6 +479,7 @@ const FlightDetail = () => {
         strListSupplierMappingPriceGUID: buildMappingPriceString(),
         dtmDateStart: dtmDateStartIso,
         strBookingRequestDescription: requestNote.trim(),
+        intCurrencyView: currencyId ?? null,
       });
 
       const createdObj = res?.[0]?.[0];
@@ -971,7 +1008,7 @@ const FlightDetail = () => {
                     {t("selectedItems")}
                   </p>
 
-                  {selectedItems.map((item) => (
+                  {pricedItems.map((item) => (
                     <div
                       key={item.key}
                       className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs"
@@ -983,7 +1020,7 @@ const FlightDetail = () => {
                           </p>
                           <p className="text-gray-500">
                             {item.dtmDateStart} ·{" "}
-                            {fCurrency(item.unitPrice, selectedCurrency?.label)}
+                            {fCurrency(item.unitPrice, currencyLabelOf(item.priceCurrencyId))}
                           </p>
                         </div>
                         <button
@@ -1019,7 +1056,7 @@ const FlightDetail = () => {
                         <span className="font-semibold text-[#2563eb]">
                           {fCurrency(
                             item.quantity * item.unitPrice,
-                            selectedCurrency?.label,
+                            currencyLabelOf(item.priceCurrencyId),
                           )}
                         </span>
                       </div>
@@ -1037,6 +1074,11 @@ const FlightDetail = () => {
                         {fCurrency(totals.price, selectedCurrency?.label)}
                       </span>
                     </div>
+                    {hasOtherCurrencyItems && !mpLoading && (
+                      <div className="text-xs text-amber-600">
+                        {t("selectedOtherCurrencyHint")}
+                      </div>
+                    )}
                     {totals.commission > 0 && (
                       <div className="flex justify-between text-xs text-gray-500">
                         <span>{t("totalCommission")}:</span>
@@ -1146,7 +1188,7 @@ const FlightDetail = () => {
       >
         <div className="space-y-4">
           <div className="space-y-2">
-            {selectedItems.map((item) => (
+            {pricedItems.map((item) => (
               <div
                 key={item.key}
                 className="flex items-center justify-between rounded-lg border border-gray-200 p-2.5 text-sm"
@@ -1162,7 +1204,7 @@ const FlightDetail = () => {
                 <span className="font-semibold text-[#2563eb]">
                   {fCurrency(
                     item.quantity * item.unitPrice,
-                    selectedCurrency?.label,
+                    currencyLabelOf(item.priceCurrencyId),
                   )}
                 </span>
               </div>

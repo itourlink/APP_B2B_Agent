@@ -49,5 +49,6 @@
   "prev": "Trước",
   "next": "Sau",
   "starRating": "Hạng sao",
-  "bookingGuestLocked": "Không thể thay đổi số khách khi đang thêm dịch vụ vào booking có sẵn."
+  "bookingGuestLocked": "Không thể thay đổi số khách khi đang thêm dịch vụ vào booking có sẵn.",
+  "selectedOtherCurrencyHint": "Một số dịch vụ đã chọn ở trang khác vẫn hiển thị theo tiền tệ cũ và chưa được cộng vào tổng giá. Mở lại trang chứa dịch vụ đó để cập nhật giá."
 }

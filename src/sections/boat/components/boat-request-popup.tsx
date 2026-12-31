@@ -4,6 +4,7 @@ import { addDays } from "date-fns";
 import { Baby, Briefcase, User } from "lucide-react";
 
 import { useListCurrency } from "@/components/currency/useListCurrency";
+import { useCurrency } from "@/components/currency/useCurrency";
 import PanelPopup from "@/components/popup/panel-popup";
 import { useUser } from "@/hooks/actions/useAuth";
 import { addBookingRequestForBoat } from "@/hooks/actions/useBoat";
@@ -80,6 +81,7 @@ const BoatRequestPopup = ({
   const { t, currentLang } = useTranslate("boat");
   const { user } = useUser();
   const { selectedCurrency } = useListCurrency();
+  const { currencyId } = useCurrency();
   const { showToast } = useToastStore();
 
   const [requestNote, setRequestNote] = useState("");
@@ -134,6 +136,7 @@ const BoatRequestPopup = ({
         dtmDateFrom: toBusinessDateIso(departureDate) ?? null,
         dtmDateTo: toBusinessDateIso(endDate) ?? null,
         strBookingRequestDescription: requestNote.trim(),
+        intCurrencyView: currencyId ?? null,
         intLangID: langId,
       });
 

@@ -293,6 +293,8 @@ export interface AddBoatBookingRequestPayload {
   dtmDateTo: string | null;
   strBookingRequestDescription: string | null;
   intLangID?: number;
+  /** Currency the agent booked in: the request is stored in it */
+  intCurrencyView?: number | null;
 }
 
 export const addBookingRequestForBoat = async (

@@ -196,6 +196,7 @@ export const useListMappingPrice = (filters?: {
         strPriceRange: filters?.strPriceRange ?? null,
         intCurPage: page,
         intPageSize: pageSize,
+        intCurrencyView: currencyId ?? null,
         strOrder: filters?.strOrder ?? null,
         tblsReturn: filters?.tblsReturn ?? "[0]",
       }),

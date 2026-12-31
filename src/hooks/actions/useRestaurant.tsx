@@ -360,6 +360,8 @@ export interface AddBookingRequestForRestaurantPayload {
   dtmDateStart: string | null;
   intLangID?: number;
   strBookingRequestDescription: string | null;
+  /** Currency the agent booked in: the request is stored in it */
+  intCurrencyView?: number | null;
 }
 
 export const addBookingRequestForRestaurant = async (

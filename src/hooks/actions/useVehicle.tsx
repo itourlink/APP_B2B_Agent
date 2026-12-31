@@ -373,6 +373,8 @@ export interface AddTransportRequestPayload {
   strListSupplierMappingPriceGUID: string;
   dtmDateStart: string | null;
   strBookingRequestDescription: string;
+  /** Currency the agent booked in: the request is stored in it */
+  intCurrencyView?: number | null;
 }
 
 export const addBookingRequestForTransport = async (
